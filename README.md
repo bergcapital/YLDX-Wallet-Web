@@ -141,3 +141,7 @@ they are not orders or payments. English is the default, with Italian, Spanish
 and Russian. DeFi School has fifteen educational quiz levels and no monetary
 rewards. [Actual scope and integration gates](docs/SERVICE-WORKSPACE.md),
 [proposed production API contract](docs/SERVICE-API-CONTRACT.md).
+
+## 0.5.1 source candidate
+
+This revision expands DeFi School to 30 four-choice lessons and adds an interactive, non-blocking original-brand welcome. The post-task workspace prepares a selection and validates a public post URL locally; its campaign/claim adapter is unbound by default. Local drafts and learning points never establish payable rewards or a financial balance. Commercial providers and authenticated VPN subscriptions require separate configured credentials, contracts and acceptance.

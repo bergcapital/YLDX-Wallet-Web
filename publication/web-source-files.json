@@ -700,6 +700,36 @@
       "source": "docs/SERVICE-WORKSPACE.md",
       "path": "docs/SERVICE-WORKSPACE.md",
       "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-post-rewards-domain.mjs",
+      "path": "web/app-post-rewards-domain.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-post-rewards-view.mjs",
+      "path": "web/app-post-rewards-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-welcome-view.mjs",
+      "path": "web/app-welcome-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-post-rewards-domain.test.mjs",
+      "path": "test/app-post-rewards-domain.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-post-rewards-view.test.mjs",
+      "path": "test/app-post-rewards-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-welcome-view.test.mjs",
+      "path": "test/app-welcome-view.test.mjs",
+      "license": "Apache-2.0"
     }
   ]
 }
