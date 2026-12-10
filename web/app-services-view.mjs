@@ -4,6 +4,7 @@
 import {serviceAvailability} from './service-domain.mjs';
 import {mountDefiSchool} from './app-defi-school-view.mjs';
 import {mountAppPostRewards} from './app-post-rewards-view.mjs';
+import {mountAppCardsPublic} from './app-cards-public-view.mjs';
 import {prepareServiceIntent,reviewServiceIntent,cancelServiceIntent,serviceIntentReadiness,createServiceIntentStore,createUnavailableServiceProvider} from './app-service-intents.mjs';
 
 const freeze=value=>{
@@ -511,6 +512,7 @@ export function mountAppServices({document:doc,window:scope,container,getLocale=
       prepare(host,()=>({serviceId:'cards',preferences:{finish:face.getAttribute('data-finish')}}),()=>renderCards(face.getAttribute('data-finish')));
       const conditions=node('details','app-services-card-conditions'),summary=node('summary','',c.cardTerms);conditions.append(summary);
       note(conditions,c.cardsIntro);note(conditions,c.cardModuleNote);status(conditions,c.cardLocalStatus);heading(conditions,c.requirements);list(conditions,c.cardRequired);note(conditions,c.cardNote);note(conditions,c.cardAction);host.append(conditions);
+      const publicHost=node('div','app-cards-public-host');host.append(publicHost);const publicTerms=mountAppCardsPublic({document:doc,window:scope,container:publicHost,getLocale:lang});sheet.events.push(()=>publicTerms.dispose());
     }
     function renderFiat(selected=id,method='bank-card'){
       resetBody();const host=sheet.host;

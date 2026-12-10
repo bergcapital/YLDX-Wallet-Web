@@ -730,6 +730,36 @@
       "source": "test/app-welcome-view.test.mjs",
       "path": "test/app-welcome-view.test.mjs",
       "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/cards-public-proxy.mjs",
+      "path": "tool/cards-public-proxy.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-cards-public-view.mjs",
+      "path": "web/app-cards-public-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/cards-public-proxy.test.mjs",
+      "path": "test/cards-public-proxy.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-cards-public-view.test.mjs",
+      "path": "test/app-cards-public-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/cards-server.test.mjs",
+      "path": "test/cards-server.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/PUBLIC-CARD-API-2026-12-10.md",
+      "path": "docs/PUBLIC-CARD-API-2026-12-10.md",
+      "license": "Apache-2.0"
     }
   ]
 }

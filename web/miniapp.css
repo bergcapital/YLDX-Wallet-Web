@@ -262,3 +262,35 @@ html[data-theme=light] .app-promo{color:#f3eefb}html[data-theme=light] .app-home
 .app-post-rewards-draft{padding:17px;margin:14px 0;border:1px solid #c9b2ee30;border-radius:19px;background:linear-gradient(140deg,#a378cf11,#18131f);font-size:12px;line-height:1.6}
 .app-post-rewards :focus-visible{outline:2px solid #d9b8ff;outline-offset:3px}
 .app-services-card[data-service-id=post-rewards] .app-services-icon{background-position:0 50%}
+
+/* 0.5.2 quiz polish. Local educational feedback; no assets or animation timers. */
+.app-school-progress-wrap{display:grid;gap:8px;margin:17px 0 16px}.app-school-progress-label{font-size:10px;font-weight:550;letter-spacing:.045em;color:#d9cdf2}.app-school-progress-meter{appearance:none;-webkit-appearance:none;display:block;width:100%;height:8px;overflow:hidden;border:1px solid #bc9ffb32;border-radius:20px;background:#a892d512;color:#c1a8ff;box-shadow:inset 0 1px 4px #05050b75}.app-school-progress-meter::-webkit-progress-bar{border-radius:20px;background:#a892d512}.app-school-progress-meter::-webkit-progress-value{border-radius:20px;background:linear-gradient(90deg,#8778e9,#c8a9ff 66%,#b4eaf3);box-shadow:0 0 12px #b28aff55}.app-school-progress-meter::-moz-progress-bar{border-radius:20px;background:linear-gradient(90deg,#8778e9,#c8a9ff 66%,#b4eaf3);box-shadow:0 0 12px #b28aff55}
+.app-school-choice{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:11px;overflow:hidden;isolation:isolate;min-height:94px;padding:17px 14px;box-shadow:inset 0 1px 0 #f4eaff0b,0 6px 18px #02020b14;transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}.app-school-choice[hidden]{display:none}.app-school-choice-badge{display:grid;place-items:center;width:31px;height:34px;border:1px solid #e8d6ff55;border-radius:10px;font-size:13px;font-weight:650;line-height:1;color:#f8f2ff;background:linear-gradient(145deg,#c7b1f155,#7b5ca638 68%,#242033);box-shadow:inset 0 1px 1px #fff5,inset 0 -3px 4px #2c184448,0 4px 0 #282035,0 6px 10px #02020b30;text-shadow:0 1px 5px #1e0f3e80}.app-school-choice-text{display:block;min-width:0;overflow-wrap:anywhere;padding-top:4px;padding-right:2px}.app-school-choice-mark{position:absolute;right:9px;top:7px;font-size:12px;line-height:1;color:inherit}.app-school-choice[data-answer-state=correct]{border-color:#b9e8ffb3;box-shadow:inset 0 1px 0 #e8faff25,0 0 24px #8fbbf326}.app-school-choice[data-answer-state=incorrect]{border-color:#ec9ac7a6;box-shadow:inset 0 1px 0 #ffe4f31c,0 0 21px #d769a71c}.app-school-choice[data-answer-state=correct] .app-school-choice-badge{background:linear-gradient(145deg,#d9eaff70,#8b9bca55 70%,#2d2947);border-color:#d6f4ff99}.app-school-choice[data-answer-state=incorrect] .app-school-choice-badge{background:linear-gradient(145deg,#f1b1d45c,#9b55833d 70%,#332036);border-color:#f0bbd88f}.app-school-choice[data-answer-state=neutral]{opacity:.64}
+@media(prefers-reduced-motion:no-preference){.app-school[data-school-stage=question] .app-school-question,.app-school[data-school-stage=question] .app-school-choices{animation:school-question-arrive .24s ease-out 1 both}.app-school-choice[data-answer-state=correct]::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 15%,#f0e5ff19 48%,transparent 76%);animation:school-answer-shine .48s ease-out 1 both;pointer-events:none}}
+@keyframes school-question-arrive{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}@keyframes school-answer-shine{from{opacity:0;transform:translateX(-65%)}40%{opacity:1}to{opacity:0;transform:translateX(65%)}}
+@media(prefers-reduced-motion:reduce){.app-school-question,.app-school-choices,.app-school-choice,.app-school-choice::after{animation:none!important;transition:none!important;transform:none!important}}html[data-motion=reduce] .app-school-question,html[data-motion=reduce] .app-school-choices,html[data-motion=reduce] .app-school-choice,html[data-motion=reduce] .app-school-choice::after{animation:none!important;transition:none!important;transform:none!important}
+@media(max-width:350px){.app-school-choice{grid-template-columns:31px minmax(0,1fr);min-height:72px;padding:13px}.app-school-progress-wrap{margin:14px 0}}
+
+/* Optional scoped public card terms presentation. Append only through root CSS review. */
+.app-cards-public{display:grid;gap:12px;padding:18px;border:1px solid var(--app-border,rgba(170,170,210,.18));border-radius:24px;background:rgba(125,115,180,.055);min-width:0}
+.app-cards-public .app-cards-public-title{margin:0;font-size:1.04rem;letter-spacing:-.02em}
+.app-cards-public .app-cards-public-note,.app-cards-public .app-cards-public-time,.app-cards-public .app-cards-public-boundary{margin:0;color:var(--app-muted,#9294ad);font-size:.8rem;line-height:1.55;overflow-wrap:anywhere}
+.app-cards-public-button{min-height:44px;padding:11px 16px;border:1px solid rgba(168,155,255,.32);border-radius:16px;background:rgba(139,118,255,.16);color:inherit;font:inherit;font-weight:650;cursor:pointer}
+.app-cards-public-button:focus-visible{outline:2px solid #b5a2ff;outline-offset:3px}
+.app-cards-public-status{margin:0;font-size:.85rem;line-height:1.5}
+.app-cards-public-product{padding:14px;border:1px solid rgba(170,170,210,.14);border-radius:17px;min-width:0}
+.app-cards-public-product h4{margin:0 0 8px;font-size:.88rem}
+.app-cards-public-product p{margin:5px 0;font-size:.8rem;line-height:1.55;overflow-wrap:anywhere}
+.app-cards-public-product summary{min-height:34px;padding-top:8px;font-size:.8rem;cursor:pointer}
+.app-cards-public-sources{display:grid;gap:6px;min-width:0}
+.app-cards-public-sources h4{margin:0;font-size:.78rem}
+.app-cards-public-sources small{font-size:.7rem;overflow-wrap:anywhere;color:var(--app-muted,#9294ad)}
+.app-cards-public-boundary{padding-top:10px;border-top:1px solid rgba(170,170,210,.14);font-size:.73rem}
+
+/* Keep the four quiz choices together on phone screens during a lesson. */
+.app-school:is([data-school-stage=question],[data-school-stage=correct],[data-school-stage=lesson]) .app-school-hero{min-height:104px;padding:17px 16px;margin-bottom:12px}
+.app-school:is([data-school-stage=question],[data-school-stage=correct],[data-school-stage=lesson]) .app-school-mage{width:150px;height:150px;right:-5px;bottom:-29px}
+.app-school:is([data-school-stage=question],[data-school-stage=correct],[data-school-stage=lesson]) .app-school-title{font-size:27px;margin-bottom:0}
+.app-school:is([data-school-stage=question],[data-school-stage=correct],[data-school-stage=lesson]) .app-school-eyebrow{margin-bottom:10px;font-size:7px;max-width:175px}
+.app-school-progress-wrap{margin:12px 0}.app-school-score{font-size:17px;margin:9px 0}.app-school-ladder{margin-bottom:14px}.app-school-step{height:24px}
+.app-school-question{font-size:20px;margin-bottom:14px}.app-school-choice{min-height:88px}
