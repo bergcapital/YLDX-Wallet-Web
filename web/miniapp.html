@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -13,65 +13,63 @@
   <script type="module" src="./telegram-app.mjs"></script>
 </head>
 <body data-entry="miniapp">
-<a class="skip" href="#app-content">К содержимому</a>
+<a class="skip" href="#app-content">Skip to content</a>
 <div class="app-layout">
 <aside class="app-rail" aria-label="YLDX Terminal">
   <a class="app-rail-brand" href="./"><img src="./wordmark.svg" width="106" height="50" alt="YLDX"><span>WALLET TERMINAL</span></a>
   <span class="app-eyebrow" id="app-rail-label">ПРОСТРАНСТВО</span>
-  <nav id="app-desktop-nav"><button type="button" data-jump="home" aria-current="page"><span aria-hidden="true">◫</span><span id="app-rail-home">Кошелёк</span></button><button type="button" data-jump="services"><span aria-hidden="true">◇</span><span id="app-rail-services">Сервисы</span></button><button type="button" data-jump="activity"><span aria-hidden="true">↔</span><span id="app-rail-activity">История</span></button><button type="button" data-jump="profile"><span aria-hidden="true">◉</span><span id="app-rail-profile">Профиль</span></button></nav>
+  <nav id="app-desktop-nav"><button type="button" data-jump="home" aria-current="page"><span aria-hidden="true">◫</span><span id="app-rail-home">Кошелёк</span></button><button type="button" data-jump="services"><span aria-hidden="true">◇</span><span id="app-rail-services">Services</span></button><button type="button" data-jump="activity"><span aria-hidden="true">↔</span><span id="app-rail-activity">Activity</span></button><button type="button" data-jump="profile"><span aria-hidden="true">◉</span><span id="app-rail-profile">Profile</span></button></nav>
   <a class="app-rail-explorer" href="./portfolio.html"><span aria-hidden="true">⌕</span><span id="app-rail-explore">Обзор адреса ↗</span></a>
   <div class="app-rail-bottom"><span class="app-network">TON TESTNET</span><p id="app-rail-note">Ваши ключи.<br>Ваш внешний кошелёк.</p><a href="./sepolia.html">Sepolia workspace ↗</a></div>
 </aside>
 <div class="app-shell" id="app-shell">
   <header class="app-header">
     <a class="app-brand" href="./miniapp.html" aria-label="YLDX Wallet"><img src="./wordmark.svg" alt="YLDX" width="88" height="42"><span>WALLET</span></a>
-    <div class="app-header-actions"><span class="app-version">0.4.3</span><button type="button" class="app-avatar" id="app-profile-shortcut" aria-label="Профиль">Y</button></div>
+    <div class="app-header-actions"><span class="app-version">0.5.0</span><button type="button" class="app-avatar" id="app-profile-shortcut" aria-label="Профиль">Y</button></div>
   </header>
   <main id="app-content" tabindex="-1">
-    <noscript><p class="app-alert">Для интерактивного кошелька нужен JavaScript. <a href="./privacy.html">Конфиденциальность</a> · <a href="https://github.com/bergcapital/YLDX-Wallet-Web">Исходный код</a></p></noscript>
+    <noscript><p class="app-alert">Для интерактивного кошелька нужен JavaScript. <a href="./privacy.html">Privacy</a> · <a href="https://github.com/bergcapital/YLDX-Wallet-Web">Исходный код</a></p></noscript>
     <section id="app-home" aria-labelledby="app-home-title">
-      <div class="app-title-row"><div><p class="app-eyebrow" id="app-greeting">ВАШЕ ПРОСТРАНСТВО</p><h1 id="app-home-title">Кошелёк.</h1></div><span class="app-network">TON TESTNET</span></div>
-      <section class="app-ecosystem" aria-labelledby="app-ecosystem-title">
-        <div class="app-ecosystem-heading"><h2 id="app-ecosystem-title">ЭКОСИСТЕМА YLDX</h2><span id="app-ecosystem-hint">Листайте →</span></div>
-        <div class="app-ecosystem-track" id="app-ecosystem-track" tabindex="0" aria-label="Проекты экосистемы YLDX">
-          <a class="app-ecosystem-card app-ecosystem-alpha" href="https://alpha.yldx.ai/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-ecosystem="alpha">
-            <span class="app-ecosystem-copy"><small>01 / YLDX</small><strong>Alpha Platform</strong><span id="app-ecosystem-alpha-copy">Откройте экосистему Alpha.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-alpha-open">Открыть</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-brain" aria-hidden="true"><img src="./defiguru-brain.webp" alt="" width="1000" height="1000"></span>
-          </a>
-          <a class="app-ecosystem-card app-ecosystem-whitelabel" href="https://defiguru.ai/white-label" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-ecosystem="white-label">
-            <span class="app-ecosystem-copy"><small>02 / DEFIGURU</small><strong>White Label</strong><span id="app-ecosystem-whitelabel-copy">Ваша платформа. Ваш бренд.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-whitelabel-open">Открыть</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-stack" aria-hidden="true"><i></i><i></i><i><img src="./mark.svg" alt="" width="32" height="32"></i></span>
-          </a>
-          <a class="app-ecosystem-card app-ecosystem-trading" href="https://defiguru.ai/departments/trading" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-ecosystem="trading">
-            <span class="app-ecosystem-copy"><small>03 / DEFIGURU</small><strong>Trading</strong><span id="app-ecosystem-trading-copy">Терминал стратегий.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-trading-open">Открыть</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-chart" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="app-ecosystem-sprite"></span></span>
-          </a>
-          <a class="app-ecosystem-card app-ecosystem-prediction" href="https://defiguru.ai/departments/prediction" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-ecosystem="prediction">
-            <span class="app-ecosystem-copy"><small>04 / DEFIGURU</small><strong>Prediction Market</strong><span id="app-ecosystem-prediction-copy">Рынки событий.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-prediction-open">Открыть</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-orbits" aria-hidden="true"><i></i><i></i><span class="app-ecosystem-sprite"></span></span>
-          </a>
-          <a class="app-ecosystem-card app-ecosystem-terrasim" href="https://yldx.ai/terravault" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-ecosystem="terrasim">
-            <span class="app-ecosystem-copy"><small>05 / YLDX</small><strong>TerraSim</strong><span id="app-ecosystem-terrasim-copy">Мир реальных активов.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-terrasim-open">Открыть</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-terra" aria-hidden="true"><span class="app-ecosystem-sprite"></span><i></i></span>
-          </a>
-        </div>
-      </section>
+      <div class="app-title-row"><div><p class="app-eyebrow" id="app-greeting">YOUR SPACE</p><h1 id="app-home-title">Wallet.</h1></div><span class="app-network">TON TESTNET</span></div>
       <article class="app-balance-card">
-        <div class="app-balance-top"><span id="app-balance-label">Баланс TON</span><button id="app-hide-balance" class="app-icon-button" type="button" aria-label="Скрыть баланс" aria-pressed="false">◉</button></div>
+        <div class="app-balance-top"><span id="app-balance-label">TON balance</span><button id="app-hide-balance" class="app-icon-button" type="button" aria-label="Скрыть баланс" aria-pressed="false">◉</button></div>
         <div class="app-balance"><span id="app-balance-value" data-balance-state="disconnected">0</span><small>TON</small></div>
-        <p id="app-balance-context" class="app-muted">Кошелёк не подключён. Подключите его, чтобы увидеть баланс.</p>
-        <div class="app-balance-bottom"><button class="app-address" type="button" id="app-account">Подключить кошелёк ↗</button><button class="app-icon-button" type="button" id="app-refresh" aria-label="Обновить баланс" disabled>↻</button></div>
+        <p id="app-balance-context" class="app-muted">Wallet not connected. Connect it to see the balance.</p>
+        <div class="app-balance-bottom"><button class="app-address" type="button" id="app-account">Connect wallet ↗</button><button class="app-icon-button" type="button" id="app-refresh" aria-label="Refresh balance" disabled>↻</button></div>
         <span class="app-orb" aria-hidden="true"><img src="./defiguru-brain.webp" alt="" width="1000" height="1000"></span>
       </article>
-      <button type="button" class="app-ton-watch-link" id="app-watch-ton">Баланс TON по адресу ↗</button>
+      <button type="button" class="app-ton-watch-link" id="app-watch-ton">TON balance по адресу ↗</button>
       <div class="app-quick-actions" id="app-quick-actions">
-        <button type="button" data-action="send"><span aria-hidden="true">↗</span><span id="app-send-label">Отправить</span></button>
-        <button type="button" data-action="receive"><span aria-hidden="true">＋</span><span id="app-receive-label">Пополнить</span></button>
-        <button type="button" data-action="exchange"><span aria-hidden="true">⇄</span><span id="app-exchange-label">Обменять</span></button>
-        <button type="button" data-action="services"><span aria-hidden="true">▦</span><span id="app-services-label">Сервисы</span></button>
+        <button type="button" data-action="send"><span aria-hidden="true">↗</span><span id="app-send-label">Send</span></button>
+        <button type="button" data-action="receive"><span aria-hidden="true">＋</span><span id="app-receive-label">Add funds</span></button>
+        <button type="button" data-action="exchange"><span aria-hidden="true">⇄</span><span id="app-exchange-label">Exchange</span></button>
+        <button type="button" data-action="services"><span aria-hidden="true">▦</span><span id="app-services-label">Services</span></button>
       </div>
-      <section class="app-promotions" id="app-promotions" aria-label="Возможности YLDX">
-        <button type="button" id="app-promo-play" class="app-promo app-promo-play"><span class="app-promo-copy"><strong id="app-promo-play-title">Время для Play</strong><small id="app-promo-play-copy">Найдите все пары</small></span><span class="app-promo-art" aria-hidden="true"><span class="app-promo-spark">✦</span><img src="./defiguru-brain.webp" alt="" width="1000" height="1000"></span></button>
-        <button type="button" id="app-promo-install" class="app-promo app-promo-install"><span class="app-promo-copy"><strong id="app-promo-install-title">Всегда под рукой</strong><small id="app-promo-install-copy">На главном экране</small></span><span class="app-promo-art" aria-hidden="true"><span class="app-promo-device"><img src="./mark.svg" alt="" width="46" height="46"></span></span></button>
-        <button type="button" id="app-promo-steam" class="app-promo app-promo-steam"><span class="app-promo-copy"><strong id="app-promo-steam-title">Ваш игровой мир</strong><small id="app-promo-steam-copy">Знакомство со Steam</small></span><span class="app-promo-art" aria-hidden="true"><span class="app-promo-gamepad">◉</span><span class="app-promo-spark">✧</span></span></button>
+      <section class="app-ecosystem" aria-labelledby="app-ecosystem-title">
+        <div class="app-ecosystem-heading"><h2 id="app-ecosystem-title">YLDX ECOSYSTEM</h2><span id="app-ecosystem-hint">Swipe to explore →</span></div>
+        <div class="app-ecosystem-track" id="app-ecosystem-track" tabindex="0" aria-label="Проекты экосистемы YLDX">
+          <button type="button" class="app-ecosystem-card app-ecosystem-alpha" data-ecosystem="alpha">
+            <span class="app-ecosystem-copy"><small>01 / YLDX</small><strong>Alpha Platform</strong><span id="app-ecosystem-alpha-copy">Explore the Alpha ecosystem.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-alpha-open">Explore</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-strategist" aria-hidden="true"><img src="./defiguru-strategist.webp" alt="" width="900" height="900"></span>
+          </button>
+          <button type="button" class="app-ecosystem-card app-ecosystem-whitelabel" data-ecosystem="white-label">
+            <span class="app-ecosystem-copy"><small>02 / DEFIGURU</small><strong>White Label</strong><span id="app-ecosystem-whitelabel-copy">Your platform. Your brand.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-whitelabel-open">Explore</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-stack" aria-hidden="true"><i></i><i></i><i><img src="./mark.svg" alt="" width="32" height="32"></i></span>
+          </button>
+          <button type="button" class="app-ecosystem-card app-ecosystem-trading" data-ecosystem="trading">
+            <span class="app-ecosystem-copy"><small>03 / DEFIGURU</small><strong>Trading</strong><span id="app-ecosystem-trading-copy">The strategy terminal.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-trading-open">Explore</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-chart" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="app-ecosystem-sprite"></span></span>
+          </button>
+          <button type="button" class="app-ecosystem-card app-ecosystem-prediction" data-ecosystem="prediction">
+            <span class="app-ecosystem-copy"><small>04 / DEFIGURU</small><strong>Prediction Market</strong><span id="app-ecosystem-prediction-copy">Explore event markets.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-prediction-open">Explore</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-orbits" aria-hidden="true"><i></i><i></i><span class="app-ecosystem-sprite"></span></span>
+          </button>
+          <button type="button" class="app-ecosystem-card app-ecosystem-terrasim" data-ecosystem="terrasim">
+            <span class="app-ecosystem-copy"><small>05 / YLDX</small><strong>TerraSim</strong><span id="app-ecosystem-terrasim-copy">The world of real assets.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-terrasim-open">Explore</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-terra" aria-hidden="true"><span class="app-ecosystem-sprite"></span><i></i></span>
+          </button>
+          <button type="button" class="app-ecosystem-card app-ecosystem-vpn" data-ecosystem="vpn">
+            <span class="app-ecosystem-copy"><small>06 / DEFIGURU</small><strong>DeFiGuru VPN</strong><span id="app-ecosystem-vpn-copy">Private access. One ecosystem.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-vpn-open">Explore</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-vpn-art" aria-hidden="true"><span class="app-ecosystem-sprite"></span></span>
+          </button>
+        </div>
       </section>
-      <section class="app-home-tools" aria-labelledby="app-tools-title"><div class="app-section-title"><h2 id="app-tools-title">Сервисы</h2><button type="button" class="app-text-button" id="app-all-services">Все сервисы ↗</button></div><div class="app-tools-grid" id="app-tools"></div></section>
-      <section class="app-home-history" id="app-home-history" aria-labelledby="app-home-history-title"><div class="app-section-title"><h2 id="app-home-history-title">История</h2><button type="button" class="app-text-button" id="app-home-history-open">Весь журнал ↗</button></div><div id="app-home-history-content" aria-live="polite"><div class="app-home-history-empty"><span aria-hidden="true">↔</span><p>Пока нет переводов</p></div></div><p class="app-home-history-note" id="app-home-history-note">Локальные записи TON testnet, не полная история блокчейна.</p></section>
+      <section class="app-home-tools" aria-labelledby="app-tools-title"><div class="app-section-title"><h2 id="app-tools-title">Сервисы</h2><button type="button" class="app-text-button" id="app-all-services">All services ↗</button></div><div class="app-tools-grid" id="app-tools"></div></section>
+      <section class="app-home-history" id="app-home-history" aria-labelledby="app-home-history-title"><div class="app-section-title"><h2 id="app-home-history-title">История</h2><button type="button" class="app-text-button" id="app-home-history-open">All activity ↗</button></div><div id="app-home-history-content" aria-live="polite"><div class="app-home-history-empty"><span aria-hidden="true">↔</span><p>No transfers yet</p></div></div><p class="app-home-history-note" id="app-home-history-note">Локальные записи TON testnet, не полная история блокчейна.</p></section>
       <details class="app-secondary-workspace" id="app-secondary-workspace"><summary id="app-secondary-summary">Активы, карты и обзор адресов</summary><div class="app-secondary-content">
         <div class="app-section-title"><h2 id="app-cards-title">Карты</h2><button class="app-text-button" id="app-card-details" type="button">Подробнее ↗</button></div>
         <button class="app-card-offer" id="app-card-offer" type="button">
@@ -84,17 +82,18 @@
       </div></details>
       <p class="app-footnote" id="app-home-disclosure">Ключи остаются во внешнем кошельке. Здесь нет ввода seed-фразы. Переводы доступны только в TON testnet; коммерческие сервисы ещё не подключены.</p>
     </section>
+    <section id="app-ecosystem-detail" hidden aria-label="Ecosystem product" tabindex="-1"></section>
     <section id="app-services" hidden aria-labelledby="app-services-title"><div class="app-title-row"><div><p class="app-eyebrow">YLDX ECOSYSTEM</p><h1 id="app-services-title">Сервисы.</h1></div></div><div id="app-services-content"></div></section>
     <section id="app-activity" hidden aria-labelledby="app-activity-title"><div class="app-title-row"><div><p class="app-eyebrow">TON TESTNET</p><h1 id="app-activity-title">История.</h1></div></div><div id="app-activity-content"></div></section>
     <section id="app-profile" hidden aria-labelledby="app-profile-title"><div class="app-title-row"><div><p class="app-eyebrow">YOUR SPACE</p><h1 id="app-profile-title">Профиль.</h1></div></div><div id="app-profile-content"></div></section>
     <div class="app-toast" id="app-status" role="status" aria-live="polite" hidden></div>
-    <footer class="app-footer"><a href="./privacy.html" id="app-privacy-link">Конфиденциальность</a><a href="https://github.com/bergcapital/YLDX-Wallet-Web" target="_blank" rel="noopener noreferrer" id="app-source-link">Open source ↗</a></footer>
+    <footer class="app-footer"><a href="./privacy.html" id="app-privacy-link">Privacy</a><a href="https://github.com/bergcapital/YLDX-Wallet-Web" target="_blank" rel="noopener noreferrer" id="app-source-link">Open source ↗</a></footer>
   </main>
-  <nav class="app-bottom-nav" aria-label="Навигация" id="app-nav">
+  <nav class="app-bottom-nav" aria-label="Navigation" id="app-nav">
     <button type="button" data-tab="home" aria-current="page"><span aria-hidden="true">◫</span><span data-nav-label="home">Кошелёк</span></button>
-    <button type="button" data-tab="services"><span aria-hidden="true">◇</span><span data-nav-label="services">Сервисы</span></button>
-    <button type="button" data-tab="activity"><span aria-hidden="true">↔</span><span data-nav-label="activity">История</span></button>
-    <button type="button" data-tab="profile"><span aria-hidden="true">◉</span><span data-nav-label="profile">Профиль</span></button>
+    <button type="button" data-tab="services"><span aria-hidden="true">◇</span><span data-nav-label="services">Services</span></button>
+    <button type="button" data-tab="activity"><span aria-hidden="true">↔</span><span data-nav-label="activity">Activity</span></button>
+    <button type="button" data-tab="profile"><span aria-hidden="true">◉</span><span data-nav-label="profile">Profile</span></button>
   </nav>
 </div>
 <aside class="app-context-panel" aria-label="Workspace information">
@@ -107,7 +106,7 @@
 <dialog class="app-sheet" id="app-sheet" aria-labelledby="app-sheet-title"><div class="app-sheet-handle" aria-hidden="true"></div><header><h2 id="app-sheet-title"></h2><button id="app-sheet-close" type="button" class="app-icon-button" aria-label="Закрыть">×</button></header><p id="app-sheet-description" class="app-muted" hidden></p><div id="app-sheet-content"></div></dialog>
 <dialog id="app-welcome" class="app-welcome" aria-labelledby="app-welcome-title">
   <div class="app-welcome-orbit" aria-hidden="true"></div><img class="app-welcome-brain" src="./defiguru-brain.webp" width="1000" height="1000" alt="" aria-hidden="true">
-  <div class="app-welcome-copy"><span class="app-eyebrow">DEFIGURU × YLDX WALLET</span><h1 id="app-welcome-title">Ваше пространство Web3.</h1><p id="app-welcome-description">Кошелёк, карты и сервисы. Под вашим контролем, в одном пространстве.</p><button id="app-welcome-start" class="button app-welcome-start" type="button">Открыть кошелёк ↗</button><small id="app-welcome-note">Переводы · TON testnet. Ключи остаются во внешнем кошельке.</small></div>
+  <div class="app-welcome-copy"><span class="app-eyebrow">DEFIGURU × YLDX WALLET</span><h1 id="app-welcome-title">Your Web3 space.</h1><p id="app-welcome-description">Wallet, cards and services. Under your control, in one space.</p><button id="app-welcome-start" class="button app-welcome-start" type="button">Open wallet ↗</button><small id="app-welcome-note">Transfers · TON testnet. Keys stay in your external wallet.</small></div>
 </dialog>
 </body>
 </html>

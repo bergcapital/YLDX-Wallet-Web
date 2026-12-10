@@ -277,6 +277,22 @@ class PublicSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'license'):
             verify.verify(folder)
 
+    def test_exact_strategist_exports_verifies_and_cannot_reclassify_brand_license(self):
+        name = export.STRATEGIST
+        data = (ROOT / name).read_bytes()
+        self.rows.append({'source': name, 'path': name, 'license': 'LicenseRef-YLDX-Brand'})
+        self.put(name, data)
+        self.write_policy()
+        self.commit()
+        payload, manifest = self.snapshot()
+        self.assertEqual(payload[name][0], data)
+        folder, manifest = self.extracted()
+        self.assertEqual(verify.verify(folder)['status'], 'INTEGRITY_VERIFIED')
+        next(row for row in manifest['files'] if row['path'] == name)['license'] = 'Apache-2.0'
+        (folder / export.MANIFEST).write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'license'):
+            verify.verify(folder)
+
     def add_service_atlas(self):
         name = export.SERVICE_ICONS
         data = (ROOT / name).read_bytes()
@@ -291,7 +307,7 @@ class PublicSourceTests(unittest.TestCase):
         self.assertGreater(len(data), export.MAX_FILE)
         payload, manifest = self.snapshot()
         self.assertEqual(payload[name][0], data)
-        self.assertEqual(len(data), 1853121)
+        self.assertEqual(len(data), 1931995)
         self.assertEqual(export.sha(data), export.BRAND[name])
         self.assertEqual(next(row for row in manifest['files'] if row['path'] == name)['license'],
                          'LicenseRef-YLDX-Brand')
@@ -512,6 +528,53 @@ class ServiceAtlasPublicationBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'license'):
             export.policy_rows(json.dumps({'schema': 'yldx.web-publication-policy.v1',
                                            'files': changed}).encode())
+
+
+class StrategistPublicationBoundaryTests(unittest.TestCase):
+    def test_only_exact_path_bytes_and_container_are_accepted_by_independent_pins(self):
+        name = export.STRATEGIST
+        data = (ROOT / name).read_bytes()
+        self.assertEqual(export.safe_path(name), name)
+        export.scan(name, data)
+        verify.verify_strategist(data)
+        for bad in (data + b'x', data[:-1], data[:-1] + bytes([data[-1] ^ 1]), b'not an image'):
+            with self.subTest(length=len(bad)):
+                with self.assertRaisesRegex(ValueError, 'WebP'):
+                    export.scan(name, bad)
+                with self.assertRaisesRegex(ValueError, 'WebP'):
+                    verify.verify_strategist(bad)
+        for alias in ('web/strategist.webp', 'docs/defiguru-strategist.webp', 'web/defiguru-strategist.png'):
+            with self.assertRaisesRegex(ValueError, 'boundary'):
+                export.safe_path(alias)
+
+    def test_updated_pin_cannot_admit_changed_webp_canvas_or_container(self):
+        name = export.STRATEGIST
+        data = (ROOT / name).read_bytes()
+        for offset, replacement in [(0, b'RIFX'), (4, (len(data)-9).to_bytes(4, 'little')),
+                                    (8, b'AVI '), (12, b'VP8L'),
+                                    (16, (len(data)-21).to_bytes(4, 'little')),
+                                    (23, b'bad'), (26, (899).to_bytes(2, 'little')),
+                                    (28, (899).to_bytes(2, 'little'))]:
+            bad = bytearray(data)
+            bad[offset:offset+len(replacement)] = replacement
+            bad = bytes(bad)
+            with self.subTest(offset=offset):
+                with patch.dict(export.BRAND, {name: export.sha(bad)}):
+                    with self.assertRaisesRegex(ValueError, 'WebP'):
+                        export.scan(name, bad)
+                with patch.object(verify, 'STRATEGIST_SHA256', export.sha(bad)):
+                    with self.assertRaisesRegex(ValueError, 'WebP'):
+                        verify.verify_strategist(bad)
+
+    def test_brand_policy_rejects_source_destination_aliases_and_apache_reclassification(self):
+        rows = export.policy_rows((ROOT / export.POLICY).read_bytes())
+        name = export.STRATEGIST
+        self.assertEqual(next(row['license'] for row in rows if row['source'] == name), 'LicenseRef-YLDX-Brand')
+        for field, value in [('path', 'web/app.mjs'), ('source', 'web/app.mjs'), ('license', 'Apache-2.0')]:
+            changed = copy.deepcopy(rows)
+            next(row for row in changed if row['source'] == name)[field] = value
+            with self.assertRaises(ValueError):
+                export.policy_rows(json.dumps({'schema':'yldx.web-publication-policy.v1', 'files':changed}).encode())
 
 
 if __name__ == '__main__':

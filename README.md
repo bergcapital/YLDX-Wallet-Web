@@ -54,7 +54,7 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.4.3
+## Integrated Telegram Mini App 0.5.0
 
 `/` is the responsive desktop terminal and `/miniapp.html` is the integrated mobile-first home, services, activity and local
 profile. TON testnet external-wallet selection, balances, receive addresses,
@@ -125,4 +125,19 @@ unknown, never an invented zero. Exact observed units remain unchanged.
 
 The 0.4.2 home composition has four primary actions, three original-art promotions, ten compact service shortcuts and a bounded local-history summary. Service exploration is separate from fulfilment: commercial providers remain unconfigured. Native Telegram header/background/bottom-bar styling and a version-gated, explicitly requested home-screen shortcut are presentation features. A hosted page alone does not establish a configured Telegram bot or real iOS/Android Telegram acceptance.
 
-The 0.4.3 home adds an ordered top rail for Alpha Platform, White Label, Trading, Prediction Market and TerraSim. Fixed public links open only on an explicit click, without appended account/launch data, payment or wallet authority. The rail uses the existing local brand illustrations and CSS artwork; no new tracking, external image dependency or advertising SDK is introduced.
+The 0.4.4 home adds an ordered top rail for Alpha Platform, White Label, Trading, Prediction Market and TerraSim. Fixed public links open only on an explicit click, without appended account/launch data, payment or wallet authority. The rail uses the existing local brand illustrations and CSS artwork; no new tracking, external image dependency or advertising SDK is introduced.
+
+Version 0.4.4 adds violet, magenta and cyan lighting to the original 15-icon
+transparent atlas and the CSS-drawn promotional objects. The brain, typography,
+service routes and wallet authority remain unchanged. The atlas is local brand
+artwork, not Apache-2.0 code; its exact reviewed identity remains allowlisted.
+
+## Integrated service workspace 0.5.0
+
+One ecosystem shelf below the wallet actions opens six native product pages,
+including internal VPN public-plan loading and selection. Local service drafts
+support prepare/review/save/reopen/edit/remove/cancel with honest API readiness;
+they are not orders or payments. English is the default, with Italian, Spanish
+and Russian. DeFi School has fifteen educational quiz levels and no monetary
+rewards. [Actual scope and integration gates](docs/SERVICE-WORKSPACE.md),
+[proposed production API contract](docs/SERVICE-API-CONTRACT.md).

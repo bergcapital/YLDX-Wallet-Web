@@ -62,14 +62,14 @@ other binary images and renamed copies are not admitted by this exception.
 
 ## Original service icon atlas — 10 December 2026
 
-The service grid uses a new original project-generated atlas of fifteen 3D
+The service grid uses an original project-generated atlas of fifteen 3D
 illustrations in the YLDX palette. It is not copied competitor artwork and
 adds no third-party library, font or remote asset. The supplied PNG is retained
 byte for byte; the interface selects regions of this local image.
 
 | Shipped path | Format / dimensions | Bytes | SHA-256 |
 |---|---|---:|---|
-| `web/service-icons-3d.png` | PNG / 1619 × 971 / 8-bit RGBA | 1853121 | `ecbdd4f56809b4e5b5bf5395f28f2126d4e9daa5816564541b44ac03ec98f583` |
+| `web/service-icons-3d.png` | PNG / 1619 × 971 / 8-bit RGBA | 1931995 | `4a409f6823370ea2f052bf0c0f7c66ab33f1b9e6e36f50e3881a409ab8dbe875` |
 
 This atlas is separately classified as `LicenseRef-YLDX-Brand`, not Apache-2.0
 application code; its inclusion grants no trademark rights. The export and
@@ -78,3 +78,26 @@ byte length, SHA-256, PNG signature and IHDR dimensions/type. Only this file
 has a size exception up to 2 MiB; other publication inputs retain the 1 MiB
 limit. A renamed, recompressed, modified or substituted atlas must be reviewed
 again before publication. Existing brain, mark and wordmark pins are unchanged.
+
+The 0.4.4 edition was edited with built-in image generation from the original
+project atlas, using the existing brain as a violet/magenta/cyan light reference.
+The fifteen forms, 5-by-3 cell order, dimensions and alpha channel are preserved.
+The generated PNG is copied byte for byte without recompression or recolouring.
+The prior 0.4.2/0.4.3 atlas remains in Git history under its historical identity.
+
+## Existing DeFiGuru strategist v2 — Alpha promotion
+
+The owner requested the existing second landing character for the Alpha Platform
+card, avoiding a repeated brain next to the balance. It is reused byte for byte
+from the project's `frontend/public/images/defiguru/strategist-v2.webp`, referenced
+by `frontend/components/neural-map/neural-map.tsx` in the landing's alternate
+character and mission portrait. No competitor asset or image transformation is
+introduced; the balance brain stays unchanged.
+
+| Shipped path | Format / dimensions | Bytes | SHA-256 |
+|---|---|---:|---|
+| `web/defiguru-strategist.webp` | WebP VP8 / 900 × 900 | 99828 | `c2cead7191652a6150cb419490857abde3d2002d2a70a8b261b8941b17e21afc` |
+
+This owner-authorized brand artwork remains `LicenseRef-YLDX-Brand`, separate
+from Apache-2.0 code, without a trademark grant. Only its exact path, bytes,
+hash and reviewed WebP container/dimensions are admitted by publication guards.

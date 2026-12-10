@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import {WatchController} from './watch-controller.mjs';
-import {NETWORKS,units} from './watch-domain.mjs';
+import {NETWORKS,units,publicAddress} from './watch-domain.mjs';
+function parseWatchPrefill(fragment){
+  const prefix='#yldx-watch?';
+  if(typeof fragment!=='string'||!fragment.startsWith(prefix))return null;
+  if(fragment.length>160)throw new Error('Unsupported address prefill.');
+  const fields=new URLSearchParams(fragment.slice(prefix.length)),keys=[...fields.keys()];
+  if(keys.length!==2||new Set(keys).size!==2||!keys.includes('network')||!keys.includes('address')||!Object.hasOwn(NETWORKS,fields.get('network')))throw new Error('Unsupported address prefill.');
+  return {network:fields.get('network'),address:publicAddress(fields.get('address'))};
+}
 const byId=id=>document.getElementById(id);
 const node=(tag,value,className)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(className)e.className=className;return e;};
 const externalLinksEnabled=document.body?.getAttribute('data-external-links')!=='off';
@@ -102,6 +110,12 @@ const controller=new WatchController(state=>{
   }
   renderNavigation();
 });
+// A profile link fills a validated public selection only. It never grants
+// consent, submits, requests data, or consumes Telegram launch parameters.
+try{
+  const prefill=parseWatchPrefill(window.location?.hash);
+  if(prefill){byId('watch-address').value=prefill.address;byId('watch-network').value=prefill.network;byId('watch-consent').checked=false;byId('watch-submit').disabled=true;byId('watch-status').textContent='Saved address filled. Review the network, allow the public lookup and search explicitly. No data has been requested.';}
+}catch{byId('watch-status').textContent='The saved-address link was not accepted. Enter a public address and network manually. No data has been requested.';}
 for(const view of Object.keys(views))byId('watch-view-'+view).addEventListener('click',()=>selectView(view));
 byId('watch-search').addEventListener('submit',event=>{event.preventDefault();controller.search({owner:byId('watch-address').value,key:byId('watch-network').value,consent:byId('watch-consent').checked});});
 byId('watch-consent').addEventListener('change',()=>{if(!byId('watch-consent').checked){selectedView='assets';controller.cancel();}byId('watch-submit').disabled=!byId('watch-consent').checked||latest.busy||!!latest.inspecting;});

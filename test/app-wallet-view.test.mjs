@@ -62,21 +62,21 @@ function fixture({store=journal(),port=new Port(),factory,locale='ru'}={}){
   const doc={createElement(tag){const element=new Element(tag);created.push(element);return element;}};
   win.location={origin:'https://wallet.yldx.ai'};win.navigator={clipboard:{async writeText(value){clipboard.push(value);}}};
   let factories=0,currentSheet=null;
-  const view=createAppWallet({document:doc,window:win,journal:store,now:()=>NOW,getLocale:()=>locale,
+  const view=createAppWallet({document:doc,window:win,journal:store,now:()=>NOW,...(locale===null?{}:{getLocale:()=>locale}),
     createPort:async onLink=>{factories++;port.link=onLink;return factory?factory(onLink):port;},
     showSheet(options){const container=new Element(),sheet={options,container,closed:false};sheets.push(sheet);currentSheet=sheet;options.render(container);return()=>{if(sheet.closed)return;sheet.closed=true;options.onClose?.();};},
     onChange:state=>changes.push(structuredClone(state)),
   });
   const byAction=action=>{const matches=all(currentSheet.container).filter(el=>el.getAttribute('data-wallet-action')===action);assert.equal(matches.length,1,'Expected one action '+action);return matches[0];};
   return {view,port,store,win,created,clipboard,changes,sheets,byAction,get factories(){return factories;},get sheet(){return currentSheet;},close(){currentSheet.closed=true;currentSheet.options.onClose?.();},
-    async consent(value=true){const el=byAction('consent');el.checked=value;await el.emit('change');await flush();},
+    setLocale(value){locale=value;},async consent(value=true){const el=byAction('consent');el.checked=value;await el.emit('change');await flush();},
   };
 }
 async function connect(f){f.view.openConnect();await f.consent();await f.byAction('load').click();await f.byAction('connect').click();await flush();}
 async function prepare(f,amount='1'){f.view.openSend();const recipient=f.byAction('recipient'),value=f.byAction('amount');recipient.value=RECIPIENT;value.value=amount;await recipient.emit('input');await value.emit('input');await f.byAction('transfer-form').emit('submit');await flush();}
 
 test('construction and opening every sheet perform no SDK/registry/account/balance calls',async()=>{
-  const f=fixture();assert.equal(f.factories,0);assert.deepEqual(f.port.calls,[]);assert.deepEqual(f.view.snapshot(),{account:null,balance:null,history:[],busy:false});
+  const f=fixture();assert.equal(f.factories,0);assert.deepEqual(f.port.calls,[]);assert.deepEqual(f.view.snapshot(),{account:null,balance:null,history:[],busy:false,balanceReadFailed:false});
   for(const name of ['openReceive','openSend','openHistory','openConnect'])f.view[name]();
   assert.equal(f.factories,0);assert.deepEqual(f.port.calls,[]);assert.equal(f.byAction('load').disabled,true);
   await f.byAction('load').emit('click');assert.equal(f.factories,0);
@@ -184,4 +184,57 @@ test('wrong network, address, provider failure, overflow and excessive bodies re
 test('closing or changing a mainnet lookup aborts and fences late data without retry or hidden requests',async()=>{
  const gate=deferred(),f=fixture();let reads=0,signal;f.win.fetch=async(u,o)=>{reads++;signal=o.signal;return gate.promise;};await watchConsent(f);const pending=f.byAction('watch-balance').click();await flush();const oldSheet=f.sheet;f.close();assert.equal(signal.aborted,true);f.view.openReceive();gate.resolve(mainnetResponse({nanoTon:'5000000000'}));await pending;assert.doesNotMatch(f.sheet.container.textContent,/5 TON/);assert.equal(reads,1);assert.equal(f.factories,0);assert.equal(f.store.saves,0);assert.equal(oldSheet.closed,true);f.view.dispose();
  const g=fixture(),late=deferred();let count=0;g.win.fetch=async()=>{count++;return late.promise;};await watchConsent(g);const request=g.byAction('watch-balance').click();const input=g.byAction('watch-address');input.value=OTHER;await input.emit('input');late.resolve(mainnetResponse());await request;assert.doesNotMatch(g.sheet.container.textContent,/0 TON/);assert.equal(count,1);g.view.dispose();
+});
+
+
+test('failed explicit refresh retains the dated observation with a failure state until a genuine new success',async()=>{
+  const f=fixture();await connect(f);f.close();await f.view.refreshBalance();const observed=f.view.snapshot().balance;
+  f.port.handlers.set('readBalance',()=>{throw new Error('SYNTHETIC_OFFLINE_FAILURE');});await f.view.refreshBalance();
+  assert.deepEqual(f.view.snapshot().balance,observed);assert.equal(f.view.snapshot().balanceReadFailed,true);assert.equal(f.view.snapshot().busy,false);assert.equal(f.port.count('sendTransaction'),0);
+  f.view.openReceive();assert.match(f.sheet.container.textContent,/прежнее наблюдение/);f.close();assert.equal(f.view.snapshot().balanceReadFailed,true);
+  f.port.handlers.delete('readBalance');await f.view.refreshBalance();assert.equal(f.view.snapshot().balanceReadFailed,false);await f.view.disconnect();assert.equal(f.view.snapshot().balanceReadFailed,false);f.view.dispose();
+});
+
+test('full public history identifies sender, local id and timestamps and offers explicit connection after disconnect',async()=>{
+  const f=fixture();await connect(f);await prepare(f);await f.byAction('confirm-send').click();const saved=f.store.raw.records[0];await f.view.disconnect();f.view.openHistory();
+  for(const text of [saved.owner,saved.recipient,saved.id,new Date(saved.createdAt*1000).toISOString(),new Date(saved.updatedAt*1000).toISOString()])assert.ok(f.sheet.container.textContent.includes(text),text);
+  assert.ok(f.byAction('history-connect'));assert.equal(f.port.count('sendTransaction'),1);await f.byAction('history-connect').click();assert.equal(f.sheet.options.title,'Подключить кошелёк');assert.equal(f.port.count('connect'),1);f.view.dispose();
+});
+
+const LANGUAGE_EXPECTATIONS={
+  en:{connect:'Connect wallet',load:'Show wallets',scope:'Do not enter a recovery phrase',receive:'Receive test TON',receiveNote:'Do not send real assets',review:'Review the transfer',cancel:'Cancel review',badAddress:'checksum',badAmount:'at most 9 decimal places',balanceFailure:'previous one, not a fresh check',history:'TON history',owner:'Sender:',created:'Created:',manual:'no verified message hash',connection:'Saved records remain readable without connecting',uncertain:'Unknown outcome · retry blocked',unknown:'Balance unavailable. This is not a zero balance.',mainnet:'TON mainnet · read only'},
+  it:{connect:'Collega portafoglio',load:'Mostra portafogli',scope:'Non inserire qui una frase di recupero',receive:'Ricevi test TON',receiveNote:'Non inviare asset reali',review:'Verifica il trasferimento',cancel:'Annulla verifica',badAddress:'checksum',badAmount:'al massimo 9 cifre decimali',balanceFailure:'non è una verifica aggiornata né un saldo pari a zero',history:'Cronologia TON',owner:'Mittente:',created:'Creato:',manual:'non ha un hash del messaggio verificato',connection:'I dati salvati restano leggibili senza collegamento',uncertain:'Esito sconosciuto · nuovo tentativo bloccato',unknown:'Saldo non disponibile. Non significa che sia zero.',mainnet:'TON mainnet · sola lettura'},
+  es:{connect:'Conectar cartera',load:'Mostrar carteras',scope:'No introduzcas aquí una frase de recuperación',receive:'Recibir test TON',receiveNote:'No envíes activos reales',review:'Revisa la transferencia',cancel:'Cancelar revisión',badAddress:'suma de comprobación',badAmount:'un máximo de 9 decimales',balanceFailure:'no es una comprobación reciente ni un saldo cero',history:'Historial TON',owner:'Remitente:',created:'Creado:',manual:'no tiene un hash de mensaje verificado',connection:'Los registros guardados se pueden leer sin conexión',uncertain:'Resultado desconocido · reintento bloqueado',unknown:'Saldo no disponible. Esto no significa que sea cero.',mainnet:'TON mainnet · solo lectura'},
+  ru:{connect:'Подключить кошелёк',load:'Показать кошельки',scope:'Seed-фразу сюда вводить не нужно',receive:'Получить test TON',receiveNote:'Не отправляйте реальные активы',review:'Проверьте перевод',cancel:'Отменить проверку',badAddress:'контрольную сумму',badAmount:'не более 9 знаков',balanceFailure:'это не свежая проверка и не нулевой баланс',history:'История TON',owner:'Отправитель:',created:'Создано:',manual:'нет проверенного хэша сообщения',connection:'Записи доступны без подключения',uncertain:'Результат неизвестен · повтор заблокирован',unknown:'Баланс недоступен. Это не нулевой баланс.',mainnet:'TON mainnet · только просмотр'},
+};
+
+test('English is the default and unsupported runtime locales fall back to English without initiating authority',()=>{
+  for(const locale of [null,'de','en-US','toString',undefined]){
+    const f=fixture({locale:locale===undefined?'unsupported':locale});f.view.openConnect();assert.equal(f.sheet.options.title,'Connect wallet');assert.equal(f.byAction('load').textContent,'Show wallets');assert.equal(f.byAction('load').disabled,true);assert.match(f.sheet.container.textContent,/Do not enter a recovery phrase/);assert.equal(f.factories,0);assert.deepEqual(f.port.calls,[]);assert.equal(f.store.saves,0);f.view.dispose();
+  }
+});
+
+test('four languages cover consent, receive, exact review, validation and stale-balance warnings with identical safety boundaries',async()=>{
+  for(const [locale,copy]of Object.entries(LANGUAGE_EXPECTATIONS)){
+    const f=fixture({locale});f.view.openConnect();assert.equal(f.sheet.options.title,copy.connect);assert.equal(f.byAction('load').textContent,copy.load);assert.ok(f.sheet.container.textContent.includes(copy.scope));assert.equal(f.factories,0);assert.equal(f.byAction('load').disabled,true);await connect(f);
+    f.view.openReceive();assert.equal(f.sheet.options.title,copy.receive);assert.ok(f.sheet.container.textContent.includes(copy.receiveNote));assert.match(f.sheet.container.textContent,/—/);assert.equal(f.port.count('readBalance'),0);
+    f.view.openSend();f.byAction('recipient').value='invalid';f.byAction('amount').value='1';await f.byAction('transfer-form').emit('submit');assert.ok(f.sheet.container.textContent.includes(copy.badAddress));assert.equal(f.port.count('readBalance'),0);
+    f.byAction('recipient').value=RECIPIENT;f.byAction('amount').value='0.0000000001';await f.byAction('transfer-form').emit('submit');assert.ok(f.sheet.container.textContent.includes(copy.badAmount));assert.equal(f.port.count('sendTransaction'),0);
+    await prepare(f,'1.000000001');assert.ok(f.sheet.container.textContent.includes(copy.review));assert.ok(f.sheet.container.textContent.includes('1000000001 nanoTON'));assert.ok(f.sheet.container.textContent.includes(OWNER));assert.ok(f.sheet.container.textContent.includes(RECIPIENT));assert.equal(f.byAction('cancel-review').textContent,copy.cancel);assert.equal(f.port.count('sendTransaction'),0);assert.equal(f.store.saves,0);await f.byAction('cancel-review').click();
+    await f.view.refreshBalance();const observed=f.view.snapshot().balance;f.port.handlers.set('readBalance',()=>{throw new Error('PRIVATE_VENDOR_DETAIL');});await f.view.refreshBalance();f.view.openReceive();assert.deepEqual(f.view.snapshot().balance,observed);assert.equal(f.view.snapshot().balanceReadFailed,true);assert.ok(f.sheet.container.textContent.includes(copy.balanceFailure));assert.equal(f.sheet.container.textContent.includes('PRIVATE_VENDOR_DETAIL'),false);assert.equal(f.port.count('sendTransaction'),0);assert.equal(f.store.saves,0);f.view.dispose();
+  }
+});
+
+test('all four localized histories preserve unknown reservations, public record identity and manual-review gates',async()=>{
+  for(const [locale,copy]of Object.entries(LANGUAGE_EXPECTATIONS)){
+    const f=fixture({locale});f.port.handlers.set('sendTransaction',()=>{throw new Error('PRIVATE_UNKNOWN_RESULT');});await connect(f);await prepare(f);await f.byAction('confirm-send').click();const saved=f.store.raw.records[0];assert.equal(saved.status,'unknown');assert.equal(f.port.count('sendTransaction'),1);await f.view.disconnect();f.view.openHistory();
+    assert.equal(f.sheet.options.title,copy.history);for(const text of [copy.owner,copy.created,copy.manual,copy.connection,copy.uncertain,saved.owner,saved.recipient,saved.id])assert.ok(f.sheet.container.textContent.includes(text),locale+': '+text);assert.equal(f.sheet.container.textContent.includes('PRIVATE_UNKNOWN_RESULT'),false);assert.ok(f.byAction('history-connect'));assert.equal(f.port.count('reconcile'),0);assert.equal(f.store.raw.records[0].status,'unknown');assert.equal(f.port.count('sendTransaction'),1);f.view.dispose();
+  }
+});
+
+test('localized mainnet public reads distinguish failed lookups from observed zero without signer or journal authority',async()=>{
+  for(const [locale,copy]of Object.entries(LANGUAGE_EXPECTATIONS)){
+    const f=fixture({locale});let reads=0;f.win.fetch=async()=>{reads++;throw new Error('PRIVATE_VENDOR_DETAIL');};f.view.openMainnetBalance();assert.equal(f.sheet.options.description,copy.mainnet);assert.equal(reads,0);await watchConsent(f);await f.byAction('watch-balance').click();assert.ok(f.sheet.container.textContent.includes(copy.unknown));assert.doesNotMatch(f.sheet.container.textContent,/0 TON|PRIVATE_VENDOR_DETAIL/);
+    f.win.fetch=async()=>{reads++;return mainnetResponse();};await f.byAction('watch-balance').click();assert.match(f.sheet.container.textContent,/0 TON/);assert.match(f.sheet.container.textContent,/2023-/);assert.equal(reads,2);assert.equal(f.view.snapshot().account,null);assert.equal(f.view.snapshot().balance,null);assert.equal(f.factories,0);assert.equal(f.store.saves,0);assert.deepEqual(f.port.calls,[]);f.view.dispose();
+  }
 });

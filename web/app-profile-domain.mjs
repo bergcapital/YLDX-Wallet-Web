@@ -8,10 +8,11 @@ export const APP_PROFILE_STORAGE_KEY='yldx-miniapp-public-profile-v1';
 export const APP_PROFILE_SCHEMA='yldx.local-public-profile.v1';
 export const APP_PROFILE_ADDRESS_LIMIT=32;
 export const APP_PROFILE_NETWORKS=Object.freeze(['ton-testnet','ethereum','base','sepolia']);
-export const DEFAULT_APP_PREFERENCES=Object.freeze({locale:'ru',theme:'dark',displayCurrency:'USD',reducedMotion:'system',alias:''});
+export const APP_PROFILE_LOCALES=Object.freeze(['en','it','es','ru']);
+export const DEFAULT_APP_PREFERENCES=Object.freeze({locale:'en',theme:'dark',displayCurrency:'USD',reducedMotion:'system',alias:''});
 const MAX_STORED_CHARS=16384;
 const PREFERENCES=Object.keys(DEFAULT_APP_PREFERENCES);
-const choices={locale:['ru','en'],theme:['dark','light','system'],displayCurrency:['USD','EUR','RUB','TON'],reducedMotion:['system','reduce']};
+const choices={locale:APP_PROFILE_LOCALES,theme:['dark','light','system'],displayCurrency:['USD','EUR','RUB','TON'],reducedMotion:['system','reduce']};
 const fail=code=>{throw Object.assign(new Error(code),{code});};
 function plain(value,required,optional=[]){
   if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))fail('INVALID_PUBLIC_PROFILE');

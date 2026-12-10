@@ -23,3 +23,8 @@ is separate YLDX brand artwork under LicenseRef-YLDX-Brand. No competitor
 artwork or new third-party dependency is included in this asset. Its exact
 identity is recorded in docs/BRAND-APPLICATION.md. It is not relicensed under
 Apache-2.0 and grants no trademark rights.
+
+The existing DeFiGuru strategist v2 in web/defiguru-strategist.webp is reused
+unchanged at the owner's request, separately under LicenseRef-YLDX-Brand.
+Its identity and project provenance are recorded in docs/BRAND-APPLICATION.md.
+This inclusion does not relicense it as Apache-2.0 or grant trademark rights.

@@ -23,8 +23,12 @@ ROOT_FILES = {'LICENSE', 'NOTICE', 'SECURITY.md', 'THIRD_PARTY.md',
 ROOTS = {'web', 'test', 'tool', 'docs', 'publication', '.github'}
 EXTENSIONS = {'.md', '.mjs', '.py', '.json', '.html', '.css', '.svg', '.yml'}
 FORBIDDEN_NAMES = {'DECISIONS.md', 'HANDOFF.md', 'MIGRATION-MAP.md'}
+STRATEGIST = 'web/defiguru-strategist.webp'
+STRATEGIST_BYTES = 99828
+STRATEGIST_SHA256 = 'c2cead7191652a6150cb419490857abde3d2002d2a70a8b261b8941b17e21afc'
 BRAND = {
-    SERVICE_ICONS: 'ecbdd4f56809b4e5b5bf5395f28f2126d4e9daa5816564541b44ac03ec98f583',
+    STRATEGIST: STRATEGIST_SHA256,
+    SERVICE_ICONS: '4a409f6823370ea2f052bf0c0f7c66ab33f1b9e6e36f50e3881a409ab8dbe875',
     'web/defiguru-brain.webp': 'c55a3403b0553b8f54b2ea6552c7d9a91c1fb5dc5485cfa01aaa6d32be6b37bc',
     'web/ton-icon-180.png': 'a6f520d978f619a1feeb6d1f93e1a76bb2e3344efc3f7fe5a20b3525d3ac55c0',
     'web/mark.svg': 'd271e511c9a769f81548c3c3656bc6aa508acfdeb54460e05c9576e39bf84e31',
@@ -66,8 +70,18 @@ def safe_path(value):
 
 
 def scan(path, data):
+    if path == STRATEGIST:
+        if (len(data) != STRATEGIST_BYTES or sha(data) != BRAND[path] or
+                data[:4] != b'RIFF' or data[8:16] != b'WEBPVP8 ' or
+                int.from_bytes(data[4:8], 'little') != len(data) - 8 or
+                int.from_bytes(data[16:20], 'little') != len(data) - 20 or
+                data[23:26] != b'\x9d\x01\x2a' or
+                int.from_bytes(data[26:28], 'little') & 0x3fff != 900 or
+                int.from_bytes(data[28:30], 'little') & 0x3fff != 900):
+            raise ValueError('Unreviewed DeFiGuru strategist WebP.')
+        return
     if path == SERVICE_ICONS:
-        if (len(data) != 1853121 or len(data) > MAX_SERVICE_ICONS_FILE or
+        if (len(data) != 1931995 or len(data) > MAX_SERVICE_ICONS_FILE or
                 sha(data) != BRAND[path] or
                 data[:16] != b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR' or
                 int.from_bytes(data[16:20], 'big') != 1619 or
@@ -118,7 +132,7 @@ def policy_rows(data):
         safe_path(row['source']); safe_path(row['path'])
         if SERVICE_ICONS in (row['source'], row['path']) and row['path'] != row['source']:
             raise ValueError('The reviewed service atlas PNG path cannot be renamed.')
-        if row['source'] == 'web/defiguru-brain.webp' and row['path'] != row['source']:
+        if any(name in (row['source'], row['path']) and row['path'] != row['source'] for name in ('web/defiguru-brain.webp', STRATEGIST)):
             raise ValueError('The reviewed brand WebP path cannot be renamed.')
         if row['path'] in paths or row['path'] == MANIFEST:
             raise ValueError('Duplicate or reserved publication path.')

@@ -34,8 +34,8 @@ function fixture(){
 
 test('local profile shows accurate unavailable accounts, devices, notifications and security without fake toggles',()=>{
   const f=fixture(),text=f.container.textContent;
-  assert.match(text,/Локальный профиль/);assert.match(text,/Вход через Telegram, Apple и Google не подключён/);
-  assert.match(text,/Биометрия и 2FA приложения не реализованы/);assert.match(text,/серверных сессий аккаунта нет/);
+  assert.match(text,/Local profile/);assert.match(text,/Telegram, Apple and Google sign-in are not connected/);
+  assert.match(text,/App biometrics and 2FA are not implemented/);assert.match(text,/there are no account server sessions/);
   assert.equal(all(f.container).some(item=>item.type==='password'||item.type==='checkbox'),false);
   const hrefs=all(f.container).filter(item=>item.tagName==='A').map(item=>item.getAttribute('href'));
   assert.ok(hrefs.includes('./privacy.html'));assert.ok(hrefs.includes('https://github.com/bergcapital/YLDX-Wallet-Web/blob/main/docs/THREAT-MODEL.md'));
@@ -51,6 +51,26 @@ test('preference save persists real choices and rerenders the entire profile in 
   assert.equal(named(f.container,'theme').value,'light');assert.equal(named(f.container,'displayCurrency').value,'EUR');f.dispose();
 });
 
+test('English is the unwritten base and all four language options rerender labels, errors and local-only limits',()=>{
+  const f=fixture();assert.equal(f.store.readPreferences().locale,'en');assert.equal(f.map.has(APP_PROFILE_STORAGE_KEY),false);assert.equal(f.container.children[0].getAttribute('lang'),'en');
+  const expected={
+    en:{title:'Profile',saved:'Preferences saved in this browser.',address:'Public address',error:'Check the complete public address',security:'App biometrics and 2FA are not implemented',legal:'Self-custody alone does not establish an exemption'},
+    it:{title:'Profilo',saved:'Preferenze salvate in questo browser.',address:'Indirizzo pubblico',error:'Controlla l’indirizzo pubblico completo',security:'Biometria e 2FA dell’app non sono implementate',legal:'La sola autocustodia non dimostra un’esenzione'},
+    es:{title:'Perfil',saved:'Preferencias guardadas en este navegador.',address:'Dirección pública',error:'Comprueba la dirección pública completa',security:'La biometría y el 2FA de la aplicación no están implementados',legal:'La autocustodia por sí sola no acredita una exención'},
+    ru:{title:'Профиль',saved:'Настройки сохранены в этом браузере.',address:'Публичный адрес',error:'Проверьте полный публичный адрес',security:'Биометрия и 2FA приложения не реализованы',legal:'Некостодиальный подход сам по себе не подтверждает освобождение'},
+  };
+  for(const [locale,copy]of Object.entries(expected)){
+    const language=named(f.container,'locale');assert.deepEqual(language.children.map(item=>[item.value,item.textContent]),[['en','English'],['it','Italiano'],['es','Español'],['ru','Русский']]);language.value=locale;form(f.container,'preferences').fire('submit');
+    const root=f.container.children[0];assert.equal(root.getAttribute('lang'),locale);assert.equal(root.getAttribute('aria-label'),copy.title);assert.ok(root.textContent.includes(copy.saved));assert.ok(root.textContent.includes(copy.address));assert.ok(root.textContent.includes(copy.security));assert.ok(root.textContent.includes(copy.legal));assert.equal(root.textContent.includes('undefined'),false);
+    named(f.container,'network').value='ethereum';named(f.container,'address').value='invalid';form(f.container,'address').fire('submit');assert.ok(f.container.textContent.includes(copy.error));assert.deepEqual(f.store.listAddresses(),[]);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'FENCE');
+  }f.dispose();
+});
+
+test('stored Russian remains honored; unsupported stored locales fail closed without replacement',()=>{
+  const f=fixture();f.store.patchPreferences({locale:'ru',alias:'Сохранено'});const raw=f.map.get(APP_PROFILE_STORAGE_KEY);f.dispose.refresh();assert.equal(f.container.children[0].getAttribute('lang'),'ru');assert.match(f.container.textContent,/Локальный профиль/);assert.equal(f.map.get(APP_PROFILE_STORAGE_KEY),raw);
+  f.map.set(APP_PROFILE_STORAGE_KEY,JSON.stringify({...JSON.parse(raw),preferences:{...JSON.parse(raw).preferences,locale:'xx'}}));const unsupported=f.map.get(APP_PROFILE_STORAGE_KEY);f.win.fire('languagechange');assert.equal(form(f.container,'preferences'),undefined);assert.equal(f.map.get(APP_PROFILE_STORAGE_KEY),unsupported);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'FENCE');f.dispose();
+});
+
 test('address form saves a public chain-bound address, watches only via callback, and removes it',()=>{
   const f=fixture();named(f.container,'network').value='base';named(f.container,'address').value=ADDRESS;named(f.container,'label').value='<img src=x>';
   form(f.container,'address').fire('submit');assert.equal(f.store.listAddresses().length,1);
@@ -61,7 +81,7 @@ test('address form saves a public chain-bound address, watches only via callback
 
 test('invalid address is rejected without a wallet, identity or network request',()=>{
   const f=fixture();named(f.container,'network').value='ethereum';named(f.container,'address').value='not an address';form(f.container,'address').fire('submit');
-  assert.deepEqual(f.store.listAddresses(),[]);assert.match(f.container.textContent,/Проверьте полный публичный адрес/);assert.equal(f.map.has(APP_PROFILE_STORAGE_KEY),false);f.dispose();
+  assert.deepEqual(f.store.listAddresses(),[]);assert.match(f.container.textContent,/Check the complete public address/);assert.equal(f.map.has(APP_PROFILE_STORAGE_KEY),false);f.dispose();
 });
 
 test('export emits only public profile JSON and revokes its object URL',()=>{
@@ -71,20 +91,20 @@ test('export emits only public profile JSON and revokes its object URL',()=>{
 
 test('clear is explicitly scoped and requires its own second UI action, preserving transfer fences',()=>{
   const f=fixture();f.store.patchPreferences({alias:'Local'});f.store.addAddress({network:'base',address:ADDRESS});f.dispose.refresh();
-  action(f.container,'clear-profile').click();assert.equal(f.store.listAddresses().length,1);assert.match(f.container.textContent,/история переводов TON и EVM останется/);
+  action(f.container,'clear-profile').click();assert.equal(f.store.listAddresses().length,1);assert.match(f.container.textContent,/TON and EVM transfer journals will remain/);
   action(f.container,'cancel-clear').click();assert.equal(f.store.listAddresses().length,1);
   action(f.container,'clear-profile').click();action(f.container,'confirm-clear').click();
   assert.equal(f.store.readPreferences().alias,'');assert.equal(f.store.listAddresses().length,0);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'FENCE');assert.equal(f.map.has(APP_PROFILE_STORAGE_KEY),false);f.dispose();
 });
 
 test('corrupted profile renders an explicit own-key recovery without overwriting stored data',()=>{
-  const f=fixture();f.map.set(APP_PROFILE_STORAGE_KEY,'BROKEN');f.dispose.refresh();assert.match(f.container.textContent,/Он не был перезаписан/);assert.equal(form(f.container,'preferences'),undefined);assert.equal(f.map.get(APP_PROFILE_STORAGE_KEY),'BROKEN');
+  const f=fixture();f.map.set(APP_PROFILE_STORAGE_KEY,'BROKEN');f.dispose.refresh();assert.match(f.container.textContent,/It has not been overwritten/);assert.equal(form(f.container,'preferences'),undefined);assert.equal(f.map.get(APP_PROFILE_STORAGE_KEY),'BROKEN');
   action(f.container,'clear-profile').click();action(f.container,'confirm-clear').click();assert.ok(form(f.container,'preferences'));assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'FENCE');f.dispose();
 });
 
 test('storage/language refresh remains local, responds to current stored locale, and disposal removes listeners',()=>{
-  const f=fixture();f.store.patchPreferences({locale:'en',theme:'system'});f.win.fire('storage',{key:'unrelated'});assert.match(f.container.textContent,/Локальный профиль/);
-  f.win.fire('storage',{key:APP_PROFILE_STORAGE_KEY});assert.match(f.container.textContent,/Local profile/);assert.equal(f.preferences[0].theme,'system');
+  const f=fixture();f.store.patchPreferences({locale:'it',theme:'system'});f.win.fire('storage',{key:'unrelated'});assert.match(f.container.textContent,/Local profile/);
+  f.win.fire('storage',{key:APP_PROFILE_STORAGE_KEY});assert.match(f.container.textContent,/Profilo locale/);assert.equal(f.preferences[0].theme,'system');
   f.store.patchPreferences({locale:'ru'});f.win.fire('languagechange');assert.match(f.container.textContent,/Локальный профиль/);
   f.dispose();f.dispose();assert.equal(f.container.children.length,0);assert.equal(f.win.listeners.get('storage').size,0);assert.equal(f.win.listeners.get('languagechange').size,0);f.win.fire('storage',{key:APP_PROFILE_STORAGE_KEY});assert.equal(f.container.children.length,0);
 });
