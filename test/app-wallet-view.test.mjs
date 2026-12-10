@@ -161,3 +161,27 @@ test('bfcache cancels review but retains connection; ordinary pagehide disposes 
   const f=fixture();await connect(f);await prepare(f);assert.ok(f.byAction('confirm-send'));await f.win.emit('pagehide',{persisted:true});assert.ok(f.byAction('transfer-form'));assert.equal(f.view.snapshot().account.address,OWNER);assert.equal(f.port.count('dispose'),0);
   await f.win.emit('pagehide',{persisted:false});assert.equal(f.port.count('dispose'),1);const calls=f.port.calls.length;await f.view.refreshBalance();f.view.openConnect();f.view.dispose();assert.equal(f.port.calls.length,calls);assert.equal(f.port.listeners.size,0);
 });
+
+// Mainnet observation is a separate public read and never a connected signer.
+async function watchConsent(f,address=OWNER){f.view.openMainnetBalance();const input=f.byAction('watch-address');input.value=address;await input.emit('input');const check=f.byAction('watch-consent');check.checked=true;await check.emit('change');}
+const mainnetResponse=(overrides={})=>new Response(JSON.stringify({network:'-239',address:OWNER,nanoTon:'0',...overrides}),{headers:{'content-type':'application/json'}});
+test('mainnet viewer requires explicit address and separate public-read consent without SDK authority',async()=>{
+ const f=fixture();let reads=0;f.win.fetch=async()=>{reads++;return mainnetResponse();};f.view.openMainnetBalance();assert.match(f.sheet.options.description,/mainnet.*просмотр/);assert.equal(reads,0);await f.byAction('watch-balance').emit('click');assert.equal(reads,0);
+ const check=f.byAction('watch-consent');check.checked=true;await check.emit('change');for(const invalid of ['','secret recovery phrase',FRIENDLY,'https://example.com']){const input=f.byAction('watch-address');input.value=invalid;await input.emit('input');await f.byAction('watch-balance').emit('click');assert.equal(reads,0);}
+ assert.equal(f.factories,0);assert.deepEqual(f.port.calls,[]);assert.equal(f.store.saves,0);f.view.dispose();
+});
+test('mainnet observation preserves exact units and observed zero without changing testnet account or journal',async()=>{
+ const f=fixture(),calls=[];f.win.fetch=async(u,o)=>{calls.push({u:new URL(u),o});return mainnetResponse({nanoTon:'9007199254740993'});};await watchConsent(f);await f.byAction('watch-balance').click();
+ assert.match(f.sheet.container.textContent,/9007199\.254740993 TON/);assert.match(f.sheet.container.textContent,/Toncenter/);assert.match(f.sheet.container.textContent,/2023-/);assert.equal(calls.length,1);assert.equal(calls[0].u.origin,'https://wallet.yldx.ai');assert.equal(calls[0].u.pathname,'/api/ton/mainnet/balance');assert.deepEqual([...calls[0].u.searchParams],[['address',OWNER]]);assert.equal(calls[0].o.credentials,'omit');assert.equal(calls[0].o.redirect,'error');assert.equal(calls[0].o.body,undefined);
+ assert.equal(f.view.snapshot().account,null);assert.equal(f.view.snapshot().balance,null);assert.equal(f.store.saves,0);assert.equal(f.factories,0);
+ f.win.fetch=async()=>mainnetResponse();await f.byAction('watch-balance').click();assert.match(f.sheet.container.textContent,/0 TON/);assert.match(f.sheet.container.textContent,/2023-/);f.view.dispose();
+});
+test('wrong network, address, provider failure, overflow and excessive bodies remain unavailable',async()=>{
+ for(const response of [mainnetResponse({network:'-3'}),mainnetResponse({address:OTHER}),mainnetResponse({nanoTon:'18446744073709551616'}),mainnetResponse({nanoTon:0}),mainnetResponse({nanoTon:'01'}),new Response('provider secret',{status:429}),new Response('x'.repeat(4097),{headers:{'content-type':'application/json'}})]){
+  const f=fixture({locale:'en'});f.win.fetch=async()=>response;await watchConsent(f);await f.byAction('watch-balance').click();assert.match(f.sheet.container.textContent,/Balance unavailable/);assert.doesNotMatch(f.sheet.container.textContent,/0 TON|provider secret/);assert.equal(f.view.snapshot().balance,null);assert.equal(f.store.saves,0);f.view.dispose();
+ }
+});
+test('closing or changing a mainnet lookup aborts and fences late data without retry or hidden requests',async()=>{
+ const gate=deferred(),f=fixture();let reads=0,signal;f.win.fetch=async(u,o)=>{reads++;signal=o.signal;return gate.promise;};await watchConsent(f);const pending=f.byAction('watch-balance').click();await flush();const oldSheet=f.sheet;f.close();assert.equal(signal.aborted,true);f.view.openReceive();gate.resolve(mainnetResponse({nanoTon:'5000000000'}));await pending;assert.doesNotMatch(f.sheet.container.textContent,/5 TON/);assert.equal(reads,1);assert.equal(f.factories,0);assert.equal(f.store.saves,0);assert.equal(oldSheet.closed,true);f.view.dispose();
+ const g=fixture(),late=deferred();let count=0;g.win.fetch=async()=>{count++;return late.promise;};await watchConsent(g);const request=g.byAction('watch-balance').click();const input=g.byAction('watch-address');input.value=OTHER;await input.emit('input');late.resolve(mainnetResponse());await request;assert.doesNotMatch(g.sheet.container.textContent,/0 TON/);assert.equal(count,1);g.view.dispose();
+});

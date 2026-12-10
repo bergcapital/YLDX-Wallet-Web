@@ -13,7 +13,7 @@ function fixture(version='8.0'){
   select('assets');
   let backHandler,forbiddenReads=0;
   const BackButton={show(){calls.push('back.show');},hide(){calls.push('back.hide');},onClick(f){backHandler=f;calls.push('back.on');},offClick(f){assert.equal(f,backHandler);backHandler=null;calls.push('back.off');}};
-  const api={isVersionAtLeast(v){return Number(version)>=Number(v);},ready(){calls.push('ready');},expand(){calls.push('expand');},setHeaderColor(c){calls.push('header:'+c);},setBackgroundColor(c){calls.push('background:'+c);},BackButton,viewportHeight:720,viewportStableHeight:700,safeAreaInset:{top:10,bottom:12,left:0,right:0},contentSafeAreaInset:{top:20,bottom:4,left:0,right:0},onEvent(k,f){events.set(k,f);},offEvent(k,f){assert.equal(events.get(k),f);events.delete(k);}};
+  const api={isVersionAtLeast(v){const a=version.split('.').map(Number),b=String(v).split('.').map(Number);return a[0]>b[0]||(a[0]===b[0]&&(a[1]||0)>=(b[1]||0));},ready(){calls.push('ready');},expand(){calls.push('expand');},setHeaderColor(c){calls.push('header:'+c);},setBackgroundColor(c){calls.push('background:'+c);},setBottomBarColor(c){calls.push('bottom:'+c);},BackButton,viewportHeight:720,viewportStableHeight:700,safeAreaInset:{top:10,bottom:12,left:0,right:0},contentSafeAreaInset:{top:20,bottom:4,left:0,right:0},onEvent(k,f){events.set(k,f);},offEvent(k,f){assert.equal(events.get(k),f);events.delete(k);}};
   for(const name of ['initData','initDataUnsafe','user','CloudStorage','DeviceStorage','SecureStorage','BiometricManager','LocationManager','sendData','openInvoice','requestContact','requestWriteAccess'])Object.defineProperty(api,name,{get(){forbiddenReads++;throw Error('Forbidden identity, authority or payment capability');}});
   const win=element();win.queueMicrotask=f=>microtasks.push(f);
   const doc={getElementById:byId,documentElement:{style:{setProperty:(k,v)=>properties.set(k,v),getPropertyValue:k=>properties.get(k),removeProperty:k=>properties.delete(k)}}};
@@ -30,7 +30,7 @@ test('ordinary browsers and old clients keep the portfolio usable without Telegr
 
 test('the shell reads only presentation fields and never touches identity, storage, payments or authority',()=>{
   const f=fixture();const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});
-  assert.deepEqual(f.calls.slice(0,4),['ready','expand','header:#16181f','background:#16181f']);
+  assert.deepEqual(f.calls.slice(0,4),['ready','expand','header:#0c0d12','background:#0c0d12']);
   assert.equal(f.forbiddenReads(),0);assert.equal(f.byId('telegram-shell-status').textContent,'Review preview');
   assert.equal(f.properties.get('--miniapp-safe-top'),'10px');
   assert.equal(f.properties.get('--miniapp-content-safe-bottom'),'4px');
@@ -92,4 +92,10 @@ test('native Telegram Back follows integrated app selection and returns through 
   const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});
   assert.equal(f.calls.at(-1),'back.hide');selected='profile';f.byId('app-nav').fire('click');f.flush();assert.equal(f.calls.at(-1),'back.show');
   f.nativeBack();f.flush();assert.equal(homeClicks,1);assert.equal(selected,'home');assert.equal(f.calls.at(-1),'back.hide');selected='services';f.byId('app-desktop-nav').fire('click');f.flush();assert.equal(f.calls.at(-1),'back.show');f.nativeBack();f.flush();assert.equal(homeClicks,2);assert.equal(selected,'home');assert.equal(f.forbiddenReads(),0);stop();
+});
+
+// Native bottom-bar branding must never access an unsupported client capability.
+test('bottom-bar styling is guarded at Telegram 7.10 without authority access',()=>{
+  for(const version of ['6.1','7.9']){const f=fixture(version);Object.defineProperty(f.api,'setBottomBarColor',{get(){assert.fail('unsupported bottom-bar capability accessed');}});const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});assert.equal(f.forbiddenReads(),0);stop();}
+  const f=fixture('7.10');const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});assert.ok(f.calls.includes('bottom:#0c0d12'));assert.equal(f.forbiddenReads(),0);stop();
 });

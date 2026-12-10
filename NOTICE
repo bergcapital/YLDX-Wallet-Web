@@ -17,3 +17,9 @@ unchanged at the owner's request. It remains separate brand artwork under
 LicenseRef-YLDX-Brand, with its source and exact identity recorded in
 docs/BRAND-APPLICATION.md; it is not relicensed under Apache-2.0 and grants no
 trademark rights.
+
+The original project-generated service icon atlas in web/service-icons-3d.png
+is separate YLDX brand artwork under LicenseRef-YLDX-Brand. No competitor
+artwork or new third-party dependency is included in this asset. Its exact
+identity is recorded in docs/BRAND-APPLICATION.md. It is not relicensed under
+Apache-2.0 and grants no trademark rights.

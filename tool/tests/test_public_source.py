@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 import io
+import zlib
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -276,6 +277,70 @@ class PublicSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'license'):
             verify.verify(folder)
 
+    def add_service_atlas(self):
+        name = export.SERVICE_ICONS
+        data = (ROOT / name).read_bytes()
+        self.rows.append({'source': name, 'path': name, 'license': 'LicenseRef-YLDX-Brand'})
+        self.put(name, data)
+        self.write_policy()
+        self.commit()
+        return name, data
+
+    def test_exact_large_service_atlas_exports_archives_and_verifies_under_brand_license(self):
+        name, data = self.add_service_atlas()
+        self.assertGreater(len(data), export.MAX_FILE)
+        payload, manifest = self.snapshot()
+        self.assertEqual(payload[name][0], data)
+        self.assertEqual(len(data), 1853121)
+        self.assertEqual(export.sha(data), export.BRAND[name])
+        self.assertEqual(next(row for row in manifest['files'] if row['path'] == name)['license'],
+                         'LicenseRef-YLDX-Brand')
+        with zipfile.ZipFile(io.BytesIO(export.archive_bytes(payload))) as archive:
+            self.assertEqual(archive.read(name), data)
+        folder, _ = self.extracted()
+        self.assertEqual(verify.verify(folder)['status'], 'INTEGRITY_VERIFIED')
+
+    def test_service_atlas_over_two_mib_is_rejected_before_blob_contents_are_read(self):
+        name, _ = self.add_service_atlas()
+        self.put(name, b'x' * (export.MAX_SERVICE_ICONS_FILE + 1))
+        self.commit()
+        original_git = export.git
+        reads = []
+
+        def guarded_git(repo, *args):
+            reads.append(args)
+            return original_git(repo, *args)
+
+        atlas_blob = self.git('rev-parse', 'HEAD:' + name)
+        with patch.object(export, 'git', side_effect=guarded_git):
+            with self.assertRaisesRegex(ValueError, 'Oversized'):
+                self.snapshot()
+        self.assertNotIn(('cat-file', 'blob', atlas_blob), reads)
+
+    def test_service_atlas_verifier_rejects_rewritten_manifest_for_changed_bytes(self):
+        name, data = self.add_service_atlas()
+        folder, manifest = self.extracted()
+        changed = data[:-1] + bytes([data[-1] ^ 1])
+        (folder / name).write_bytes(changed)
+        # A self-consistent manifest still cannot replace the independent asset pin.
+        row = next(item for item in manifest['files'] if item['path'] == name)
+        row['sha256'] = export.sha(changed)
+        (folder / export.MANIFEST).write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'atlas PNG'):
+            verify.verify(folder)
+
+    def test_service_atlas_verifier_rejects_source_alias_and_license_reclassification(self):
+        name, _ = self.add_service_atlas()
+        folder, original = self.extracted()
+        for field, value, reason in [('source', 'web/app.mjs', 'renamed'),
+                                     ('license', 'Apache-2.0', 'license')]:
+            with self.subTest(field=field):
+                manifest = copy.deepcopy(original)
+                next(item for item in manifest['files'] if item['path'] == name)[field] = value
+                (folder / export.MANIFEST).write_text(json.dumps(manifest))
+                with self.assertRaisesRegex(ValueError, reason):
+                    verify.verify(folder)
+
 
 
 class TonPublicationBoundaryTests(unittest.TestCase):
@@ -364,6 +429,89 @@ class BrainPublicationBoundaryTests(unittest.TestCase):
             next(row for row in changed if row['source'] == source)['license'] = ('Apache-2.0' if source == name else 'LicenseRef-YLDX-Brand')
             with self.assertRaisesRegex(ValueError, 'license'):
                 export.policy_rows(json.dumps({'schema': 'yldx.web-publication-policy.v1', 'files': changed}).encode())
+
+
+class ServiceAtlasPublicationBoundaryTests(unittest.TestCase):
+    def test_only_exact_service_atlas_bytes_and_path_are_permitted(self):
+        name = export.SERVICE_ICONS
+        data = (ROOT / name).read_bytes()
+        self.assertEqual(export.safe_path(name), name)
+        export.scan(name, data)
+        verify.verify_service_icons(data)
+        for bad in [data[:-1], data + b'x', data[:-1] + bytes([data[-1] ^ 1]),
+                    b'not a PNG', b'\x89PNG\r\n\x1a\n']:
+            with self.subTest(length=len(bad)):
+                with self.assertRaisesRegex(ValueError, 'atlas PNG'):
+                    export.scan(name, bad)
+                with self.assertRaisesRegex(ValueError, 'atlas PNG'):
+                    verify.verify_service_icons(bad)
+        for other in ['web/service-icons-3d-copy.png', 'web/service-icons-3d.webp',
+                      'docs/service-icons-3d.png']:
+            with self.subTest(path=other):
+                with self.assertRaises(ValueError):
+                    export.safe_path(other)
+        with self.assertRaisesRegex(ValueError, 'binary'):
+            export.scan('web/service-icons-3d.mjs', data)
+
+    def test_service_atlas_header_is_checked_independently_of_the_hash_pin(self):
+        name = export.SERVICE_ICONS
+        data = (ROOT / name).read_bytes()
+        changes = [(0, b'\x88'), (8, (12).to_bytes(4, 'big')), (12, b'JHDR'),
+                   (16, (1620).to_bytes(4, 'big')), (20, (972).to_bytes(4, 'big')),
+                   (24, b'\x10'), (25, b'\x02'), (26, b'\x01'), (27, b'\x01'),
+                   (28, b'\x01'), (29, b'\x00\x00\x00\x00')]
+        for offset, replacement in changes:
+            changed = bytearray(data)
+            changed[offset:offset + len(replacement)] = replacement
+            if offset != 29:
+                # Keep the header checksum valid so it cannot hide a missing
+                # signature, dimensions, bit-depth or color-type check.
+                changed[29:33] = zlib.crc32(changed[12:29]).to_bytes(4, 'big')
+            bad = bytes(changed)
+            with self.subTest(offset=offset):
+                with patch.dict(export.BRAND, {name: export.sha(bad)}):
+                    with self.assertRaisesRegex(ValueError, 'atlas PNG'):
+                        export.scan(name, bad)
+                with patch.object(verify, 'SERVICE_ICONS_SHA256', export.sha(bad)):
+                    with self.assertRaisesRegex(ValueError, 'atlas PNG'):
+                        verify.verify_service_icons(bad)
+
+    def test_service_atlas_policy_rejects_destination_and_source_aliases(self):
+        name = export.SERVICE_ICONS
+        original = export.policy_rows((ROOT / export.POLICY).read_bytes())
+        for field, value in [('path', 'web/service-icons-3d.mjs'),
+                             ('path', 'docs/service-icons-3d.png'),
+                             ('source', 'web/app.mjs')]:
+            changed = copy.deepcopy(original)
+            next(row for row in changed if row['path'] == name)[field] = value
+            with self.subTest(field=field, value=value):
+                with self.assertRaises(ValueError):
+                    export.policy_rows(json.dumps({'schema': 'yldx.web-publication-policy.v1',
+                                                   'files': changed}).encode())
+
+    def test_service_atlas_size_exception_does_not_expand_other_inputs_or_brand_pins(self):
+        name = export.SERVICE_ICONS
+        self.assertEqual(export.file_limit(name), 2 * 1024 * 1024)
+        self.assertEqual(verify.file_limit(name), 2 * 1024 * 1024)
+        for other in ['web/app.mjs', 'web/service-icons-3d.mjs', 'web/ton-icon-180.png',
+                      'web/defiguru-brain.webp']:
+            with self.subTest(path=other):
+                self.assertEqual(export.file_limit(other), 1024 * 1024)
+                self.assertEqual(verify.file_limit(other), 1024 * 1024)
+        oversized = b'x' * (1024 * 1024 + 1)
+        with self.assertRaisesRegex(ValueError, 'Oversized'):
+            export.scan('web/app.mjs', oversized)
+        for other in ['web/defiguru-brain.webp', 'web/ton-icon-180.png',
+                      'web/mark.svg', 'web/wordmark.svg']:
+            export.scan(other, (ROOT / other).read_bytes())
+        rows = export.policy_rows((ROOT / export.POLICY).read_bytes())
+        row = next(item for item in rows if item['source'] == name)
+        self.assertEqual(row, {'source': name, 'path': name, 'license': 'LicenseRef-YLDX-Brand'})
+        changed = copy.deepcopy(rows)
+        next(item for item in changed if item['source'] == name)['license'] = 'Apache-2.0'
+        with self.assertRaisesRegex(ValueError, 'license'):
+            export.policy_rows(json.dumps({'schema': 'yldx.web-publication-policy.v1',
+                                           'files': changed}).encode())
 
 
 if __name__ == '__main__':

@@ -100,8 +100,9 @@ export function mountTelegramShell({api,document:doc,window:win}={}){
 
   call(api,'ready');
   call(api,'expand');
-  call(api,'setHeaderColor','#16181f');
-  call(api,'setBackgroundColor','#16181f');
+  call(api,'setHeaderColor','#0c0d12');
+  call(api,'setBackgroundColor','#0c0d12');
+  if(atLeast('7.10'))call(api,'setBottomBarColor','#0c0d12');
   if(call(back,'onClick',nativeBack))cleanups.push(()=>call(back,'offClick',nativeBack));
   for(const [id,type] of DOM_EVENTS)listen(byId(id),type,queueSync);
   const events=['viewportChanged',...(atLeast('8.0')?['safeAreaChanged','contentSafeAreaChanged']:[])];

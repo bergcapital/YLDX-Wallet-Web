@@ -36,7 +36,7 @@ function harness(handler){
 }
 function status(code){return error=>{assert.equal(error instanceof TonReadError,true);assert.equal(error.status,code);assert.ok(!/sensitive|secret|private|raw provider/i.test(error.message));return true;};}
 
-test('only exact testnet public read routes and one canonical query field are allowed',()=>{
+test('only exact public balance and testnet trace read routes and one canonical query field are allowed',()=>{
   assert.deepEqual(tonReadRequest(url('/api/ton/testnet/balance?address='+encodeURIComponent(ADDRESS))),balanceRequest(ADDRESS));
   assert.deepEqual(tonReadRequest(url('/api/ton/testnet/trace?messageHash='+MESSAGE_HASH)),traceRequest());
   for(const path of [
@@ -50,7 +50,7 @@ test('only exact testnet public read routes and one canonical query field are al
     '/api/ton/testnet/trace?messageHash='+MESSAGE_HASH.toUpperCase().replace(/^3/,'A'),
     '/api/ton/testnet/trace?messageHash=../message','/api/ton/testnet/trace?messageHash='+'f'.repeat(65),
   ])assert.throws(()=>tonReadRequest(url(path)),status(400),path);
-  for(const path of ['/api/ton/mainnet/balance?address='+ADDRESS,'/api/ton/testnet/trace/','/api/ton/testnet/send','/api/ton/testnet/sendBoc','/api/ton/testnet/%74race?messageHash='+MESSAGE_HASH])assert.throws(()=>tonReadRequest(url(path)),status(404),path);
+  for(const path of ['/api/ton/mainnet/send','/api/ton/mainnet/trace?messageHash='+MESSAGE_HASH,'/api/ton/testnet/trace/','/api/ton/testnet/send','/api/ton/testnet/sendBoc','/api/ton/testnet/%74race?messageHash='+MESSAGE_HASH])assert.throws(()=>tonReadRequest(url(path)),status(404),path);
 });
 
 test('direct proxy capability also rejects malformed requests before any outbound fetch',async()=>{
@@ -186,4 +186,16 @@ test('transport timeout/abort fails closed and clears only the local active-requ
   const traceFailure=harness(requestUrl=>{if(fail)throw new DOMException('Timed out','TimeoutError');return json(requestUrl.pathname.startsWith('/v2/traces/')?providerTrace():providerHeader());});
   await assert.rejects(traceFailure.read(traceRequest()));assert.equal(traceFailure.calls.length,1);
   fail=false;traceFailure.advance(4200);assert.equal((await traceFailure.read(traceRequest())).network,'-3');
+});
+
+test('mainnet balance is a distinct fixed GET with network-separated cache and no send authority',async()=>{
+ const calls=[];let clock=1700000000000;const read=createTonReadProxy({now:()=>clock,fetchImpl:async(u,o)=>{calls.push({u:new URL(u),o});return json({ok:true,result:calls.at(-1).u.hostname==='toncenter.com'?'1000000000':'2000000000'});}});
+ const mainnet=tonReadRequest(url('/api/ton/mainnet/balance?address='+encodeURIComponent(ADDRESS)));assert.deepEqual(mainnet,{kind:'mainnet-balance',address:ADDRESS});
+ assert.deepEqual(await read(mainnet),{network:'-239',address:ADDRESS,nanoTon:'1000000000'});clock+=1100;assert.deepEqual(await read(balanceRequest(ADDRESS)),{network:'-3',address:ADDRESS,nanoTon:'2000000000'});
+ assert.equal(calls.length,2);assert.equal(calls[0].u.origin,'https://toncenter.com');assert.equal(calls[0].u.pathname,'/api/v2/getAddressBalance');assert.deepEqual([...calls[0].u.searchParams],[['address',ADDRESS]]);assert.equal(calls[0].o.credentials,'omit');assert.equal(calls[0].o.method,'GET');assert.equal(calls[0].o.body,undefined);assert.equal(calls[0].o.redirect,'error');assert.deepEqual(Object.keys(calls[0].o.headers),['Accept']);
+ assert.equal((await read(mainnet)).network,'-239');assert.equal(calls.length,2);
+ for(const query of ['','?address='+ADDRESS+'&address='+ADDRESS,'?address='+ADDRESS+'&url=https://example.com','?address=-1:'+'1'.repeat(64)])assert.throws(()=>tonReadRequest(url('/api/ton/mainnet/balance'+query)),status(400));
+});
+test('mainnet balance errors and overflow never become a valid zero observation',async()=>{
+ for(const response of [json({ok:true,result:'18446744073709551616'}),json({ok:true,result:0}),json({ok:false,result:'0'}),json({ok:true,result:'01'}),json({ok:true,result:'0'},{status:500})]){const read=createTonReadProxy({fetchImpl:async()=>response});await assert.rejects(read({kind:'mainnet-balance',address:ADDRESS}),status(502));}
 });

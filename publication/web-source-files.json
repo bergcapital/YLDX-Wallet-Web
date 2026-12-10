@@ -605,6 +605,11 @@
       "source": "web/defiguru-brain.webp",
       "path": "web/defiguru-brain.webp",
       "license": "LicenseRef-YLDX-Brand"
+    },
+    {
+      "source": "web/service-icons-3d.png",
+      "path": "web/service-icons-3d.png",
+      "license": "LicenseRef-YLDX-Brand"
     }
   ]
 }

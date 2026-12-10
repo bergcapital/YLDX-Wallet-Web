@@ -1,4 +1,4 @@
-# Integrated Telegram Mini App 0.4.1
+# Integrated Telegram Mini App 0.4.2
 
 ## Scope
 
@@ -103,3 +103,11 @@ The disconnected initial screen displays 0 with an explicit unconnected hint.
 This initial UI is not a network observation and is never written to the wallet
 snapshot. A connected account without a fetched valid balance remains unknown.
 An observed zero stays zero with its observation time. Hidden balance stays masked.
+
+## Home and mainnet observation update 0.4.2
+
+The home uses four primary actions, three original-art promotions, a ten-service grid and bounded local history. The old card preview, TON asset row and public explorer are retained in an expandable workspace. Exchange and commercial-provider screens still disclose missing fulfilment. The install promotion offers manual guidance, plus an explicitly clicked home-screen shortcut request only on supported Telegram 8.0+ clients. It never simulates App Store/Google Play availability or confirmed installation.
+
+A separate public TON mainnet balance sheet accepts only a checksummed mainnet or canonical basechain raw address, requires separate public-read consent and reads a fixed same-origin GET projection from Toncenter. Unknown/error data never becomes zero. Exact quantities and observation time are displayed only in that read-only sheet. No connection, signing, journal mutation or ownership assertion follows. Mainnet TON transfer, Jettons and arbitrary execution remain unavailable. API cache keys separate the mainnet and testnet observations.
+
+[Telegram launch setup and actual remaining owner action](TELEGRAM-LAUNCH-SETUP-2026-12-10.md). An eSIM server integration foundation is being prepared separately; provider credentials, payment verification and live fulfilment are separate from this UI.

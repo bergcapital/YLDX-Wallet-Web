@@ -60,12 +60,12 @@ function fixture(options={}){
   const storage={getItem(key){reads.push(key);return map.get(key)??null;},setItem(key,value){writes.push(key);map.set(key,value);},removeItem(key){writes.push(key);map.delete(key);},clear(){assert.fail('The shell must never clear site data.');}};
   window.localStorage=storage;window.scrolls=[];window.scrollTo=target=>window.scrolls.push(target);window.navigator={clipboard:{writeText:async()=>{}}};
   window.fetch=()=>assert.fail('The shell must never automatically fetch.');window.open=()=>assert.fail('The shell must never automatically open a wallet.');
-  Object.defineProperty(window,'Telegram',{get(){assert.fail('The shell must not inspect Telegram identity.');}});
+  Object.defineProperty(window,'Telegram',{get(){if(Object.hasOwn(options,'telegram'))return options.telegram;assert.fail('The shell must not inspect Telegram identity.');}});
   const calls={wallet:[],services:[],profile:[],disposed:{wallet:0,services:0,profile:0}};let walletOptions,profileOptions,serviceOptions;
   let state={account:null,balance:null,history:[],busy:false,...options.state};
   const walletFactory=configuration=>{
     calls.wallet.push('mount');walletOptions=configuration;
-    return {snapshot:()=>state,openConnect(){calls.wallet.push('connect');configuration.showSheet({title:'Connect',render:host=>host.append(document.createElement('p'))});},openReceive(){calls.wallet.push('receive');},openSend(){calls.wallet.push('send');},openHistory(){calls.wallet.push('history');},refreshBalance(){calls.wallet.push('refresh');return options.refresh?.();},dispose(){calls.disposed.wallet++;}};
+    return {snapshot:()=>state,openConnect(){calls.wallet.push('connect');configuration.showSheet({title:'Connect',render:host=>host.append(document.createElement('p'))});},openReceive(){calls.wallet.push('receive');},openSend(){calls.wallet.push('send');},openHistory(){calls.wallet.push('history');},openMainnetBalance(){calls.wallet.push('watch-mainnet');},refreshBalance(){calls.wallet.push('refresh');return options.refresh?.();},dispose(){calls.disposed.wallet++;}};
   };
   const servicesFactory=configuration=>{serviceOptions=configuration;calls.services.push('mount');return {open(id){calls.services.push(id);configuration.showSheet({title:'Service '+id});},dispose(){calls.disposed.services++;}};};
   const profileMount=configuration=>{profileOptions=configuration;calls.profile.push('mount');const dispose=()=>{calls.disposed.profile++;};dispose.refresh=()=>{};return dispose;};
@@ -110,11 +110,12 @@ test('hidden balance conceals disconnected zero and connected unknown without ch
   f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-context-balance').textContent,'— TON');assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
 });
 
-test('home service subtitles are navigation categories in both locales, never availability or reward claims',()=>{
-  const f=fixture();const subtitles=()=>f.by('app-tools').children.map(tile=>tile.children.find(child=>child.tagName==='SMALL').textContent);
-  assert.deepEqual(subtitles(),['Путешествия','Цифровые','Платежи','Игры','Поделиться','На память']);
-  assert.equal(f.by('app-tools').textContent.includes('Не подключено'),false);assert.deepEqual(f.calls.services,[]);
-  f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.deepEqual(subtitles(),['Travel','Digital','Payments','Gaming','Invite','Memory']);assert.equal(f.by('app-tools').textContent.includes('Not connected'),false);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
+test('ten compact home services use bilingual fixed identities without availability or reward badges',()=>{
+  const f=fixture(),tiles=()=>f.by('app-tools').children,labels=()=>tiles().map(tile=>tile.children.find(child=>child.tagName==='STRONG').textContent);
+  assert.deepEqual(tiles().map(tile=>tile.getAttribute('data-service-id')),['cards','sbp','esim','stars','bank-withdraw','play','steam','referrals','onchain','promo']);
+  assert.deepEqual(labels(),['Карты','СБП','eSIM','Stars','На карту','Play','Steam','Друзья','В блокчейн','Промокод']);
+  assert.equal(tiles().some(tile=>tile.children.some(child=>child.tagName==='SMALL')),false);assert.equal(f.by('app-tools').textContent.includes('Не подключено'),false);assert.deepEqual(f.calls.services,[]);
+  f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.deepEqual(labels(),['Cards','SBP','eSIM','Stars','To card','Play','Steam','Friends','Onchain','Promo']);assert.equal(f.by('app-tools').textContent.includes('Not connected'),false);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
 });
 
 test('tab clicks select one actual screen, update navigation and lazily mount each feature',()=>{
@@ -145,6 +146,54 @@ test('website exposes its prototype link before the balance and shares the respo
   // Source composition only. Actual breakpoint layout/overflow is reviewed in a browser.
   assert.match(CSS,/\.app-rail,\.app-context-panel\{display:none\}/);assert.match(CSS,/@media\(min-width:1120px\)/);assert.match(CSS,/grid-template-columns:[^;}]*minmax\(0,/);assert.match(CSS,/\.app-bottom-nav\{display:none\}/);
   const f=fixture({html:INDEX});assert.equal(f.by('app-prototype-label').textContent,'Посмотреть прототип');f.jump('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.equal(f.by('app-prototype-label').textContent,'Explore the prototype');assert.equal(f.by('app-rail-services').textContent,'Services');assert.equal(f.by('app-context-custody').textContent,'External wallet');f.app.dispose();
+});
+
+test('four primary home actions route to existing receive/send, honest exchange preview and all services',()=>{
+  const f=fixture();assert.deepEqual(f.by('app-quick-actions').children.map(button=>button.dataset.action),['send','receive','exchange','services']);
+  f.quick('send').click();f.quick('receive').click();assert.deepEqual(f.calls.wallet,['mount','send','receive']);
+  f.quick('exchange').click();assert.equal(f.by('app-sheet-title').textContent,'Обмен');assert.match(f.by('app-sheet-content').textContent,/Обмен пока не подключён/);assert.match(f.by('app-sheet-content').textContent,/отправка не запрашивается/);assert.deepEqual(f.calls.wallet,['mount','send','receive']);assert.deepEqual(f.calls.services,[]);
+  f.by('app-sheet-close').click();f.quick('services').click();assert.equal(f.by('app-services').hidden,false);assert.deepEqual(f.calls.services,['mount']);f.app.dispose();
+});
+
+test('three home promotions open Play, shortcut instructions and Steam without pretending store publication or buying',()=>{
+  const f=fixture();for(const html of [HTML,INDEX]){assert.match(html,/id="app-promotions"/);assert.match(html,/class="app-promo app-promo-play"/);assert.match(html,/class="app-promo app-promo-install"/);assert.match(html,/class="app-promo app-promo-steam"/);assert.ok(html.indexOf('id="app-promotions"')<html.indexOf('id="app-tools"'));assert.ok(html.indexOf('id="app-tools"')<html.indexOf('id="app-home-history"'));assert.ok(html.indexOf('id="app-home-history"')<html.indexOf('id="app-secondary-workspace"'));}
+  f.by('app-promo-play').click();assert.equal(f.calls.services.at(-1),'play');f.by('app-sheet-close').click();
+  f.by('app-promo-install').click();assert.equal(f.by('app-sheet-title').textContent,'Кошелёк на главном экране');assert.match(f.by('app-sheet-content').textContent,/Если клиент поддерживает ярлыки/);assert.match(f.by('app-sheet-content').textContent,/Нативные приложения пока не опубликованы/);assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);
+  f.by('app-sheet-content').children.find(child=>child.tagName==='BUTTON').click();assert.equal(f.by('app-sheet').open,false);
+  f.by('app-promo-steam').click();assert.equal(f.calls.services.at(-1),'steam');f.by('app-sheet-close').click();f.app.dispose();
+});
+
+test('supported Telegram shortcut capability is read only after opening instructions and prompts exactly once on a separate click',()=>{
+  const calls=[],api={isVersionAtLeast(version){calls.push('version:'+version);return true;},addToHomeScreen(){assert.equal(this,api);calls.push('prompt');}};
+  for(const field of ['initData','initDataUnsafe','DeviceStorage','SecureStorage','CloudStorage','checkHomeScreenStatus'])Object.defineProperty(api,field,{get(){assert.fail('Shortcut UI must not access '+field);}});
+  const f=fixture({telegram:{WebApp:api}});assert.deepEqual(calls,[]);f.by('app-promo-install').click();assert.deepEqual(calls,['version:8.0']);
+  const add=f.by('app-sheet-content').children.find(child=>child.getAttribute('data-install-action')==='add-shortcut');assert.ok(add);assert.equal(add.textContent,'Добавить на главный экран');assert.deepEqual(f.calls.wallet,['mount']);
+  add.click();add.click();assert.deepEqual(calls,['version:8.0','prompt']);assert.equal(add.disabled,true);assert.match(f.by('app-sheet-content').textContent,/Наличие ярлыка здесь не проверяется/);assert.match(f.by('app-sheet-content').textContent,/Нативные приложения пока не опубликованы/);assert.equal(f.writes.length,0);f.app.dispose();
+});
+
+test('unsupported, missing or throwing Telegram capabilities keep manual shortcut instructions usable',()=>{
+  const old={isVersionAtLeast:()=>false};Object.defineProperty(old,'addToHomeScreen',{get(){assert.fail('Old clients must not access the newer shortcut API.');}});
+  for(const telegram of [undefined,{}, {WebApp:old},{WebApp:{isVersionAtLeast:()=>true}},{WebApp:{isVersionAtLeast(){throw new Error('Unsupported client');}}}]){
+    const f=fixture({telegram});f.by('app-promo-install').click();assert.equal(f.by('app-sheet-content').children.some(child=>child.getAttribute('data-install-action')==='add-shortcut'),false);assert.match(f.by('app-sheet-content').textContent,/Если клиент поддерживает ярлыки/);assert.match(f.by('app-sheet-content').textContent,/закладки/);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
+  }
+  let prompts=0;const f=fixture({telegram:{WebApp:{isVersionAtLeast:()=>true,addToHomeScreen(){prompts++;throw new Error('Private native message must not enter the UI');}}}});f.by('app-promo-install').click();const add=f.by('app-sheet-content').children.find(child=>child.getAttribute('data-install-action')==='add-shortcut');add.click();assert.equal(prompts,1);assert.match(f.by('app-sheet-content').textContent,/Используйте инструкцию выше/);assert.equal(f.by('app-sheet-content').textContent.includes('Private native'),false);assert.match(f.by('app-sheet-content').textContent,/добавить эту страницу в закладки/);f.app.dispose();
+});
+
+test('closed shortcut sheet cannot prompt Telegram and the supported action is localized',()=>{
+  let prompts=0;const f=fixture({telegram:{WebApp:{isVersionAtLeast:()=>true,addToHomeScreen(){prompts++;}}}});f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});f.tab('home').click();f.by('app-promo-install').click();const add=f.by('app-sheet-content').children.find(child=>child.getAttribute('data-install-action')==='add-shortcut');assert.equal(add.textContent,'Add to Home Screen');f.by('app-sheet-close').click();add.click();assert.equal(prompts,0);f.app.dispose();
+});
+
+test('home history stays local and truthful, renders only bounded status/time summaries and opens the full journal',()=>{
+  const f=fixture();assert.match(f.by('app-home-history-content').textContent,/Пока нет переводов/);assert.match(f.by('app-home-history-note').textContent,/не полная история блокчейна/);
+  const privateMarker='<script>never render signer data</script>',records=[{status:'rejected',createdAt:1800000000},{status:'unknown',createdAt:1800000001},{status:'submitted-unverified',createdAt:1800000002},{status:'observed-testnet-receipt',createdAt:1800000003}].map(item=>({...item,owner:privateMarker,recipient:privateMarker,messageHash:privateMarker,amount:'9000000000',boc:privateMarker}));
+  f.setState({history:records});const content=f.by('app-home-history-content');assert.match(content.textContent,/Локальных записей: 4/);assert.equal(content.children.filter(child=>child.tagName==='ARTICLE').length,3);assert.equal(content.textContent.includes(privateMarker),false);assert.equal(content.textContent.includes('9000000000'),false);assert.match(content.textContent,/Наблюдались testnet-транзакции/);assert.match(content.textContent,/Получение не подтверждено/);assert.match(content.textContent,/Исход неизвестен/);assert.equal(content.textContent.includes('Отклонено'),false);
+  f.by('app-home-history-open').click();assert.deepEqual(f.calls.wallet,['mount','history']);f.setState({history:{records:[]}});assert.match(content.textContent,/Пока нет переводов/);assert.equal(f.writes.length,0);f.app.dispose();
+});
+
+test('new home labels and local install/exchange disclosures follow the saved language',()=>{
+  const f=fixture();f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});
+  assert.equal(f.by('app-receive-label').textContent,'Top up');assert.equal(f.by('app-exchange-label').textContent,'Exchange');assert.equal(f.by('app-services-label').textContent,'Services');assert.equal(f.by('app-promo-play-title').textContent,'Time for Play');assert.equal(f.by('app-promo-install-copy').textContent,'On your home screen');assert.equal(f.by('app-promo-steam-copy').textContent,'Explore Steam');assert.equal(f.by('app-home-history-title').textContent,'Activity');assert.match(f.by('app-secondary-summary').textContent,/Assets/);
+  f.tab('home').click();f.by('app-promo-install').click();assert.match(f.by('app-sheet-content').textContent,/Native apps have not been published/);f.by('app-sheet-close').click();f.quick('exchange').click();assert.equal(f.by('app-sheet-title').textContent,'Exchange');assert.match(f.by('app-sheet-content').textContent,/no live quotes or exchange provider/);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
 });
 
 test('only explicit account, receive, send and refresh actions cross the injected wallet boundary',async()=>{
@@ -199,7 +248,7 @@ test('reusing a sheet clears closed feature classes, busy state and screen ident
 });
 
 test('activity accepts both snapshot-array and persisted journal records, without claiming complete blockchain history',()=>{
-  const f=fixture({state:{history:[{status:'unknown'},{status:'rejected'}]}});f.quick('history').click();assert.equal(f.by('app-activity').hidden,false);assert.match(f.by('app-activity-content').textContent,/2 · История/);assert.equal(f.by('app-context-history').textContent,'2');assert.match(f.by('app-activity-content').textContent,/Статус отправки не равен исполнению/);
+  const f=fixture({state:{history:[{status:'unknown'},{status:'rejected'}]}});f.tab('activity').click();assert.equal(f.by('app-activity').hidden,false);assert.match(f.by('app-activity-content').textContent,/2 · История/);assert.equal(f.by('app-context-history').textContent,'2');assert.match(f.by('app-activity-content').textContent,/Статус отправки не равен исполнению/);
   const button=f.by('app-activity-content').children[0].children.find(el=>el.tagName==='BUTTON');button.click();assert.deepEqual(f.calls.wallet,['mount','history']);
   f.setState({history:{records:[{status:'submitted-unverified'}]}});assert.match(f.by('app-activity-content').textContent,/1 · История/);assert.equal(f.by('app-context-history').textContent,'1');f.setState({history:{records:[]}});assert.match(f.by('app-activity-content').textContent,/а не полная история блокчейна/);f.app.dispose();
 });
@@ -207,7 +256,7 @@ test('activity accepts both snapshot-array and persisted journal records, withou
 test('service entry points open feature sheets and never issue a payment or transfer request',()=>{
   const f=fixture();f.by('app-card-details').click();assert.deepEqual(f.calls.services,['mount','cards']);assert.match(f.by('app-sheet-title').textContent,/cards/);f.by('app-sheet-close').click();
   f.by('app-card-offer').click();assert.deepEqual(f.calls.services,['mount','cards','cards']);f.by('app-sheet-close').click();
-  for(const [index,family] of ['esim','stars','sbp','steam','referrals','play'].entries()){f.by('app-tools').children[index].click();assert.equal(f.calls.services.at(-1),family);f.by('app-sheet-close').click();}assert.deepEqual(f.calls.wallet,['mount']);
+  for(const [index,family] of ['cards','sbp','esim','stars','bank-withdraw','play','steam','referrals','onchain','promo'].entries()){f.by('app-tools').children[index].click();assert.equal(f.calls.services.at(-1),family);f.by('app-sheet-close').click();}assert.deepEqual(f.calls.wallet,['mount']);
   f.by('app-all-services').click();assert.equal(f.by('app-services').hidden,false);assert.equal(f.calls.disposed.services,1);f.app.dispose();
 });
 
@@ -243,3 +292,5 @@ test('website keeps the prototype CTA directly available while the Mini App uses
   const f=fixture({html:INDEX});assert.notEqual(f.by('app-welcome').open,true);f.app.dispose();
   for(const html of [INDEX,HTML]){assert.match(html,/src=".\/defiguru-brain\.webp"/);assert.doesNotMatch(html,/gorilla|apewallet_web_bot|secret.*input|Visa|Apple Pay/);}
 });
+
+test('home mainnet balance entry opens a separate explicit public observer without connecting or sending',()=>{const f=fixture();assert.deepEqual(f.calls.wallet,['mount']);f.by('app-watch-ton').click();assert.deepEqual(f.calls.wallet,['mount','watch-mainnet']);assert.equal(f.app.snapshot().account,null);assert.equal(f.app.snapshot().balance,null);f.app.dispose();});
