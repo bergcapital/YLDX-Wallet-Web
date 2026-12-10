@@ -84,3 +84,12 @@ test('bfcache navigation keeps the Telegram shell alive and refreshes safe-area 
   f.byId('watch-view-lp').click();f.flush();assert.equal(f.calls.at(-1),'back.show');
   f.win.fire('pagehide',{persisted:false});assert.equal(f.events.size,0);stop();assert.equal(f.forbiddenReads(),0);
 });
+
+test('native Telegram Back follows integrated app selection and returns through its actual home control',()=>{
+  const f=fixture();let selected='home',homeClicks=0;
+  const home={click(){homeClicks++;selected='home';}};
+  f.doc.querySelector=selector=>selector==='[data-tab="home"]'?home:selector==='[data-tab][aria-current="page"]'?{getAttribute:key=>key==='data-tab'?selected:null}:null;
+  const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});
+  assert.equal(f.calls.at(-1),'back.hide');selected='profile';f.byId('app-nav').fire('click');f.flush();assert.equal(f.calls.at(-1),'back.show');
+  f.nativeBack();f.flush();assert.equal(homeClicks,1);assert.equal(selected,'home');assert.equal(f.calls.at(-1),'back.hide');selected='services';f.byId('app-desktop-nav').fire('click');f.flush();assert.equal(f.calls.at(-1),'back.show');f.nativeBack();f.flush();assert.equal(homeClicks,2);assert.equal(selected,'home');assert.equal(f.forbiddenReads(),0);stop();
+});

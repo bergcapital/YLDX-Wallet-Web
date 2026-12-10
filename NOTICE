@@ -11,3 +11,9 @@ source hashes and filenames are recorded in docs/BRAND-APPLICATION.md.
 The recovered mobile code, native SDKs, fonts and other third-party materials
 are not relicensed by this notice. See THIRD_PARTY.md and docs/OPEN-SOURCE.md.
 A web-only public snapshot excludes the mobile subtree and private history.
+
+The existing DeFiGuru brain artwork in web/defiguru-brain.webp is reused
+unchanged at the owner's request. It remains separate brand artwork under
+LicenseRef-YLDX-Brand, with its source and exact identity recorded in
+docs/BRAND-APPLICATION.md; it is not relicensed under Apache-2.0 and grants no
+trademark rights.

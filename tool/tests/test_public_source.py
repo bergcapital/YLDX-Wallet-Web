@@ -253,6 +253,31 @@ class PublicSourceTests(unittest.TestCase):
             verify.verify(folder)
 
 
+    def test_exact_brain_binary_exports_with_separate_brand_license_and_verifies(self):
+        name = 'web/defiguru-brain.webp'
+        data = (ROOT / name).read_bytes()
+        self.rows.append({'source': name, 'path': name, 'license': 'LicenseRef-YLDX-Brand'})
+        self.put(name, data)
+        self.write_policy()
+        self.commit()
+        payload, manifest = self.snapshot()
+        self.assertEqual(payload[name][0], data)
+        self.assertEqual(len(payload[name][0]), 187316)
+        self.assertEqual(export.sha(payload[name][0]), export.BRAND[name])
+        row = next(item for item in manifest['files'] if item['path'] == name)
+        self.assertEqual(row['license'], 'LicenseRef-YLDX-Brand')
+        with zipfile.ZipFile(io.BytesIO(export.archive_bytes(payload))) as archive:
+            self.assertEqual(archive.read(name), data)
+        folder, manifest = self.extracted()
+        self.assertEqual(verify.verify(folder)['status'], 'INTEGRITY_VERIFIED')
+        # A valid image manifest cannot turn brand artwork into Apache code.
+        next(item for item in manifest['files'] if item['path'] == name)['license'] = 'Apache-2.0'
+        (folder / export.MANIFEST).write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'license'):
+            verify.verify(folder)
+
+
+
 class TonPublicationBoundaryTests(unittest.TestCase):
     def test_only_exact_reviewed_brand_png_is_permitted(self):
         data = (ROOT / 'web/ton-icon-180.png').read_bytes()
@@ -273,6 +298,72 @@ class TonPublicationBoundaryTests(unittest.TestCase):
         next(row for row in changed if row['source'] == 'web/ton-codec-0.63.1.mjs')['license'] = 'Apache-2.0'
         with self.assertRaises(ValueError):
             export.policy_rows(json.dumps({'schema':'yldx.web-publication-policy.v1','files':changed}).encode())
+
+
+class BrainPublicationBoundaryTests(unittest.TestCase):
+    def test_only_exact_reviewed_brain_webp_bytes_and_path_are_permitted(self):
+        name = 'web/defiguru-brain.webp'
+        data = (ROOT / name).read_bytes()
+        self.assertEqual(export.safe_path(name), name)
+        export.scan(name, data)
+        flipped = data[:-1] + bytes([data[-1] ^ 1])
+        for bad in (data + b'x', data[:-1], flipped, b'not an image'):
+            with self.subTest(length=len(bad)):
+                with self.assertRaisesRegex(ValueError, 'WebP'):
+                    export.scan(name, bad)
+        for other in ['web/unreviewed.webp', 'web/neural-brain-v1.webp', 'web/another.png']:
+            with self.subTest(path=other):
+                with self.assertRaises(ValueError):
+                    export.safe_path(other)
+        # Renaming the binary to an otherwise supported text extension cannot
+        # bypass text/binary rejection or move its publication-policy exception.
+        with self.assertRaisesRegex(ValueError, 'binary'):
+            export.scan('web/renamed-brain.mjs', data)
+        rows = export.policy_rows((ROOT / export.POLICY).read_bytes())
+        renamed = copy.deepcopy(rows)
+        next(row for row in renamed if row['source'] == name)['path'] = 'web/renamed-brain.mjs'
+        with self.assertRaisesRegex(ValueError, 'renamed'):
+            export.policy_rows(json.dumps({'schema': 'yldx.web-publication-policy.v1', 'files': renamed}).encode())
+
+    def test_brain_exception_checks_container_length_type_and_reviewed_dimensions_independently_of_the_pin(self):
+        name = 'web/defiguru-brain.webp'
+        data = (ROOT / name).read_bytes()
+        self.assertEqual(data[:4], b'RIFF')
+        self.assertEqual(data[8:16], b'WEBPVP8 ')
+        self.assertEqual(int.from_bytes(data[4:8], 'little'), len(data) - 8)
+        samples = []
+        for offset, replacement in [(0, b'RIFX'), (4, (len(data) - 9).to_bytes(4, 'little')),
+                                    (8, b'AVI '), (12, b'VP8L'),
+                                    (16, (len(data) - 21).to_bytes(4, 'little')),
+                                    (23, b'bad'), (26, (999).to_bytes(2, 'little')),
+                                    (28, (999).to_bytes(2, 'little'))]:
+            changed = bytearray(data)
+            changed[offset:offset + len(replacement)] = replacement
+            samples.append(bytes(changed))
+        for bad in samples:
+            with self.subTest(header=bad[:30].hex()):
+                # Even a mistakenly updated hash pin does not admit a different
+                # container, malformed declared lengths or a changed canvas.
+                with patch.dict(export.BRAND, {name: export.sha(bad)}):
+                    with self.assertRaisesRegex(ValueError, 'WebP'):
+                        export.scan(name, bad)
+
+    def test_brand_webp_does_not_weaken_existing_png_or_code_license_boundaries(self):
+        name = 'web/defiguru-brain.webp'
+        brain = (ROOT / name).read_bytes()
+        png = (ROOT / 'web/ton-icon-180.png').read_bytes()
+        export.scan('web/ton-icon-180.png', png)
+        with self.assertRaisesRegex(ValueError, 'PNG'):
+            export.scan('web/ton-icon-180.png', brain)
+        with self.assertRaisesRegex(ValueError, 'WebP'):
+            export.scan(name, png)
+        rows = export.policy_rows((ROOT / export.POLICY).read_bytes())
+        self.assertEqual(next(row for row in rows if row['source'] == name)['license'], 'LicenseRef-YLDX-Brand')
+        for source in [name, 'web/app.mjs']:
+            changed = copy.deepcopy(rows)
+            next(row for row in changed if row['source'] == source)['license'] = ('Apache-2.0' if source == name else 'LicenseRef-YLDX-Brand')
+            with self.assertRaisesRegex(ValueError, 'license'):
+                export.policy_rows(json.dumps({'schema': 'yldx.web-publication-policy.v1', 'files': changed}).encode())
 
 
 if __name__ == '__main__':

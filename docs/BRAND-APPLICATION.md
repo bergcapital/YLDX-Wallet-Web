@@ -40,3 +40,22 @@ read proxy adds only the exact `wordmark.svg` static asset to its allowlist;
 RPC, indexer, yield, custody and transaction policies remain unchanged. Mobile
 source stays at 0.2.7+9. The frozen CTO folder for web 0.3.1 is a historical
 snapshot and is not silently overwritten by this visual release.
+
+## DeFiGuru brain artwork reused in the integrated interface
+
+On 10 December 2026 the owner requested the existing DeFiGuru brain identity
+for the integrated wallet, welcome and security illustrations. The original
+DeFiGuru frontend asset `frontend/public/images/defiguru/neural-brain-v1.webp`
+is copied byte for byte to `web/defiguru-brain.webp`. Its existing website path
+is `/images/defiguru/neural-brain-v1.webp`. No recoloring, recompression or new
+third-party artwork is included in this reuse.
+
+| Shipped path | Format / dimensions | Bytes | SHA-256 |
+|---|---|---:|---|
+| `web/defiguru-brain.webp` | WebP VP8 / 1000 × 1000 | 187316 | `c55a3403b0553b8f54b2ea6552c7d9a91c1fb5dc5485cfa01aaa6d32be6b37bc` |
+
+This owner-authorized brand artwork is classified as `LicenseRef-YLDX-Brand`,
+separately from Apache-2.0 application code. Its inclusion grants no trademark
+rights and does not relicense the image under Apache-2.0. The source export
+permits only this exact path, byte size, hash and reviewed WebP container;
+other binary images and renamed copies are not admitted by this exception.

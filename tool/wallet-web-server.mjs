@@ -12,16 +12,17 @@ export const WATCH_CSP=CSP.replace("connect-src 'none'","connect-src 'self'");
 export const MINIAPP_CSP=WATCH_CSP.replace("script-src 'self'","script-src 'self' https://telegram.org/js/telegram-web-app.js").replace("frame-ancestors 'none'","frame-ancestors https://web.telegram.org");
 export const SERVICES_CSP=CSP.replace("frame-ancestors 'none'","frame-ancestors https://web.telegram.org");
 export const TON_CSP=MINIAPP_CSP.replace("script-src 'self'","script-src 'self' "+TON_SDK.url).replace("connect-src 'self'","connect-src 'self' https://raw.githubusercontent.com https://config.ton.org "+TON_BRIDGE_ORIGINS.join(' '));
+export const APP_CSP=TON_CSP.replace(' https://telegram.org/js/telegram-web-app.js','').replace('frame-ancestors https://web.telegram.org',"frame-ancestors 'none'");
 const ADDRESS=/^0x[0-9a-fA-F]{40}$/;
 const TAG=/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,15})$/;
 const ZERO=/^0x0{40}$/i;
-const ASSETS=new Set(['index.html','explorer.html','miniapp.html','telegram-app.mjs','privacy.html','styles.css','mark.svg','wordmark.svg','app.mjs','controller.mjs','wallet-repository.mjs','domain.mjs','journal.mjs','watch-app.mjs','watch-controller.mjs','watch-repository.mjs','watch-domain.mjs','services.html','service-catalog.mjs','service-domain.mjs','ton-wallet.html','ton-wallet-app.mjs','ton-config.mjs','ton-connect-port.mjs','ton-domain.mjs','ton-journal.mjs','ton-wallet-repository.mjs','ton-reconciliation.mjs','ton-codec-0.63.1.mjs','ton-codec-0.63.1.LICENSES.txt','tonconnect-manifest.json','ton-icon-180.png']);
+const ASSETS=new Set(['index.html','defiguru-brain.webp','sepolia.html','explorer.html','miniapp.html','portfolio.html','miniapp.css','miniapp.mjs','app-profile-domain.mjs','app-profile-view.mjs','app-wallet-view.mjs','app-services-view.mjs','telegram-app.mjs','privacy.html','styles.css','mark.svg','wordmark.svg','app.mjs','controller.mjs','wallet-repository.mjs','domain.mjs','journal.mjs','watch-app.mjs','watch-controller.mjs','watch-repository.mjs','watch-domain.mjs','services.html','service-catalog.mjs','service-domain.mjs','ton-wallet.html','ton-wallet-app.mjs','ton-config.mjs','ton-connect-port.mjs','ton-domain.mjs','ton-journal.mjs','ton-wallet-repository.mjs','ton-reconciliation.mjs','ton-codec-0.63.1.mjs','ton-codec-0.63.1.LICENSES.txt','tonconnect-manifest.json','ton-icon-180.png']);
 const NETWORKS=Object.freeze({
   base:{id:8453,rpc:'https://mainnet.base.org',indexer:'https://base.blockscout.com',factory:'0x8909dc15e40173ff4699343b6eb8132c65e18ec6'},
   ethereum:{id:1,rpc:'https://ethereum-rpc.publicnode.com',indexer:'https://api.routescan.io',factory:'0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f'},
   sepolia:{id:11155111,rpc:'https://ethereum-sepolia-rpc.publicnode.com',indexer:'https://eth-sepolia.blockscout.com',factory:'0xf62c03e08ada871a0beb309762e260a7a6a880e6'},
 });
-const TYPES={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',mjs:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8',txt:'text/plain; charset=utf-8',png:'image/png'};
+const TYPES={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',mjs:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8',txt:'text/plain; charset=utf-8',png:'image/png',webp:'image/webp'};
 class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
 const invalid=()=>{throw new HttpError(400,'Unsupported public read.');};
 const address=x=>{if(typeof x!=='string'||!ADDRESS.test(x)||ZERO.test(x))invalid();return x.toLowerCase();};
@@ -114,13 +115,13 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
     function send(status,bytes,type='application/json; charset=utf-8'){res.statusCode=status;res.setHeader('Content-Type',type);res.setHeader('Content-Length',bytes.length);res.end(req.method==='HEAD'?undefined:bytes);}
     try{
       const url=new URL(req.url,'http://localhost');
-      res.setHeader('Content-Security-Policy',url.pathname==='/ton-wallet.html'?TON_CSP:url.pathname==='/services.html'?SERVICES_CSP:url.pathname==='/miniapp.html'?MINIAPP_CSP:url.pathname==='/explorer.html'?WATCH_CSP:CSP);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cache-Control','no-store');
+      res.setHeader('Content-Security-Policy',['/ton-wallet.html','/miniapp.html'].includes(url.pathname)?TON_CSP:['/','/index.html'].includes(url.pathname)?APP_CSP:url.pathname==='/services.html'?SERVICES_CSP:url.pathname==='/portfolio.html'?MINIAPP_CSP:url.pathname==='/explorer.html'?WATCH_CSP:CSP);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cache-Control','no-store');
       if(url.pathname==='/healthz'){
         if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');query(url,[]);send(200,Buffer.from(JSON.stringify({product:release.product,version:release.version,releaseSha256,mode:'public-read-only-address-explorer; separate Sepolia and TON testnet external-wallet workspaces; provider services not configured'})));return;
       }
       if(!url.pathname.startsWith('/api/')){
         if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');const name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!files.has(name))throw new HttpError(404,'Not found.');
-        if(['miniapp.html','ton-wallet.html'].includes(name)){query(url,['tgWebAppStartParam']);const start=url.searchParams.get('tgWebAppStartParam');if(start!==null&&!/^[A-Za-z0-9_-]{1,512}$/.test(start))throw new HttpError(400,'Unsupported launch parameter.');}
+        if(['miniapp.html','portfolio.html','ton-wallet.html'].includes(name)){query(url,['tgWebAppStartParam']);const start=url.searchParams.get('tgWebAppStartParam');if(start!==null&&!/^[A-Za-z0-9_-]{1,512}$/.test(start))throw new HttpError(400,'Unsupported launch parameter.');}
         else if(url.search)throw new HttpError(404,'Not found.');
         if(['tonconnect-manifest.json','ton-icon-180.png'].includes(name))res.setHeader('Access-Control-Allow-Origin','*');
         send(200,files.get(name),TYPES[name.split('.').pop()]);return;

@@ -9,7 +9,7 @@ materials retain their own terms.
 
 ### Isolated Telegram Mini App preview — 10 December 2026
 
-`miniapp.html` and the separate `ton-wallet.html` load the official remote Telegram WebApp SDK. It is not
+`miniapp.html`, `portfolio.html` and the separate `ton-wallet.html` load the official remote Telegram WebApp SDK. It is not
 vendored, bundled into the container or relicensed under Apache-2.0. Telegram's
 [integration documentation](https://core.telegram.org/bots/webapps) describes
 remote embedding; a separate redistribution licence has not been established.

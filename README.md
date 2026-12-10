@@ -54,18 +54,32 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Telegram Mini App review preview
+## Integrated Telegram Mini App 0.4.0
 
-`/miniapp.html` adds an optional Telegram presentation shell to the public-address
-portfolio. The app does not authorize Telegram accounts or process orders or
-payments. It never accepts a recovery phrase. The official SDK is a remote,
-integrity-pinned dependency only on this page, with its own launch-data handling;
-see THIRD_PARTY.md. Standalone explorer and Sepolia paths remain separate.
+`/` is the responsive desktop terminal and `/miniapp.html` is the integrated mobile-first home, services, activity and local
+profile. TON testnet external-wallet selection, balances, receive addresses,
+exact transfer reviews and durable history use the same guarded repository as
+`/ton-wallet.html`. Wallet SDK loading and connections require explicit actions.
+`/portfolio.html` retains the public EVM/LP explorer, without signing authority.
 
-Bot configuration, platform-policy review and acceptance in real Telegram iOS/
-Android clients are not established by this source release or browser tests.
-[Integration scope and prerequisites](docs/TELEGRAM-MINIAPP-2026-12-10.md).
+Profile preferences and a chain-bound public address book are stored locally in
+one separate browser key. Resetting that profile never clears transfer journals.
+The existing YLDX card preorder stays at its canonical DeFiGuru module, opened explicitly from Cards; no duplicate checkout or sale ledger is introduced. Its payment and issuance are not validated by these tests. The memory game is local and nonfinancial. Other commercial service screens are
+navigation/selection previews: no issuer, banking, eSIM, digital-goods purchase,
+referral rewards or orders are operational. There is no account-authentication
+backend or configured Telegram bot proven by this source release.
 
+The original DeFiGuru brain illustration and original YLDX marks share the same brand license scope; the welcome screen is local presentation, without automatic wallet consent or artificial loading. Own YLDX visuals and code implement the reference's general navigation patterns;
+no reference artwork, private frames or user data are published. The prior video
+review sampled 28 frames, not every intermediate action. See the
+[screen parity map](docs/APE-SCREEN-PARITY-2026-12-10.md) and
+[acceptance and provider gates](docs/TELEGRAM-INTEGRATED-APP-2026-12-10.md).
+
+The official Telegram SDK is a remote integrity-pinned dependency, with its own
+launch-data handling. The shell uses presentation capabilities only; it does not
+use Telegram identity or send launch/profile data to an account backend. Real
+Telegram iOS/Android, wallet approval, provider and operator acceptance remain
+separate gates. No mainnet authority or store approval is claimed.
 
 ## TON testnet and services candidate 0.3.5
 

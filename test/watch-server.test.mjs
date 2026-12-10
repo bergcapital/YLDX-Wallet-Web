@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {request as httpRequest} from 'node:http';
-import {createWalletWebServer,validateRpc,indexerUrl,normalizeYieldFeed,projectYieldRows,MINIAPP_CSP} from '../tool/wallet-web-server.mjs';
+import {createWalletWebServer,validateRpc,indexerUrl,normalizeYieldFeed,projectYieldRows,MINIAPP_CSP,TON_CSP,APP_CSP} from '../tool/wallet-web-server.mjs';
 import {NETWORKS,abiAddress} from '../web/watch-domain.mjs';
 const A='0x1111111111111111111111111111111111111111',B='0x2222222222222222222222222222222222222222';
 const YIELD_QUERY='/api/watch/yields?network=ethereum&token0='+A+'&token1='+B;
@@ -19,7 +19,7 @@ const post=(body,headers={})=>({method:'POST',headers:{'Content-Type':'applicati
 test('server serves exact hashed assets, separates CSP, exposes release identity and refuses unknown files',async t=>{
   const url=await local(t,{fetchImpl:()=>assert.fail('Static read contacted an upstream')});
   const index=await fetch(url+'/'),explorer=await fetch(url+'/explorer.html'),health=await fetch(url+'/healthz');
-  assert.equal(index.status,200);assert.match(index.headers.get('content-security-policy'),/connect-src 'none'/);assert.equal(explorer.status,200);assert.match(explorer.headers.get('content-security-policy'),/connect-src 'self'/);assert.equal(explorer.headers.get('cache-control'),'no-store');assert.equal(explorer.headers.get('referrer-policy'),'no-referrer');
+  assert.equal(index.status,200);assert.equal(index.headers.get('content-security-policy'),APP_CSP);assert.equal(explorer.status,200);assert.match(explorer.headers.get('content-security-policy'),/connect-src 'self'/);assert.equal(explorer.headers.get('cache-control'),'no-store');assert.equal(explorer.headers.get('referrer-policy'),'no-referrer');
   const h=await health.json();assert.equal(h.version,'0.3.0');assert.match(h.releaseSha256,/^[a-f0-9]{64}$/);
   for(const p of ['/mobile/pubspec.yaml','/.env','/tool/wallet-web-server.mjs','/explorer.html?address='+A,'/%2e%2e/README.md'])assert.equal((await fetch(url+p)).status,404);
   assert.equal((await fetch(url+'/watch-app.mjs')).headers.get('content-type'),'text/javascript; charset=utf-8');
@@ -35,12 +35,12 @@ test('only the isolated Mini App route permits its Telegram SDK and bounded iner
   const url=await local(t,{fetchImpl:()=>assert.fail('Static Mini App request contacted an upstream')});
   const plain=await fetch(url+'/miniapp.html'),launched=await fetch(url+'/miniapp.html?tgWebAppStartParam=review_34');
   assert.equal(plain.status,200);assert.equal(launched.status,200);
-  assert.equal(plain.headers.get('content-security-policy'),MINIAPP_CSP);
+  assert.equal(plain.headers.get('content-security-policy'),TON_CSP);
   assert.match(MINIAPP_CSP,/frame-ancestors https:\/\/web\.telegram\.org/);
   assert.match(MINIAPP_CSP,/script-src 'self' https:\/\/telegram\.org\/js\/telegram-web-app\.js/);
   assert.equal(await plain.text(),await launched.text(),'launch input never selects an account, service or action');
   for(const path of ['/','/index.html','/explorer.html','/privacy.html']){
-    const r=await fetch(url+path);assert.doesNotMatch(r.headers.get('content-security-policy'),/telegram\.org/);assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+    const r=await fetch(url+path);assert.doesNotMatch(r.headers.get('content-security-policy'),/https:\/\/telegram\.org\/js|web\.telegram\.org/);assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);
   }
   for(const query of ['?tgWebAppStartParam=x&tgWebAppStartParam=y','?tgWebAppStartParam='+ 'a'.repeat(513),'?tgWebAppStartParam=https%3A%2F%2Fexample.com','?wallet=0x123'])assert.equal((await fetch(url+'/miniapp.html'+query)).status,400);
   assert.equal((await fetch(url+'/explorer.html?tgWebAppStartParam=x')).status,404);
@@ -109,7 +109,7 @@ test('TON workspace alone permits pinned SDK/bridges while public manifest and i
   const url=await local(t,{fetchImpl:()=>assert.fail('Static route contacted a provider')});
   const response=await fetch(url+'/ton-wallet.html?tgWebAppStartParam=review_35');assert.equal(response.status,200);
   const policy=response.headers.get('content-security-policy');assert.match(policy,/https:\/\/unpkg\.com\/@tonconnect\/sdk@5\.1\.2\/dist\/tonconnect-sdk\.min\.js/);assert.match(policy,/https:\/\/web\.telegram\.org/);assert.doesNotMatch(policy,/unsafe-inline|unsafe-eval|https:\*/);
-  for(const name of ['services.html','explorer.html','index.html','miniapp.html']){const r=await fetch(url+'/'+name);assert.doesNotMatch(r.headers.get('content-security-policy'),/unpkg\.com|tonbridge|tonconnectbridge/);}
+  for(const name of ['services.html','explorer.html','sepolia.html','portfolio.html']){const r=await fetch(url+'/'+name);assert.doesNotMatch(r.headers.get('content-security-policy'),/unpkg\.com|tonbridge|tonconnectbridge/);}
   const service=await fetch(url+'/services.html');assert.match(service.headers.get('content-security-policy'),/frame-ancestors https:\/\/web\.telegram\.org/);assert.match(service.headers.get('content-security-policy'),/connect-src 'none'/);
   const manifest=await fetch(url+'/tonconnect-manifest.json');assert.equal(manifest.status,200);assert.equal(manifest.headers.get('access-control-allow-origin'),'*');const value=await manifest.json();assert.equal(value.url,'https://wallet.yldx.ai/ton-wallet.html');assert.equal(value.iconUrl,'https://wallet.yldx.ai/ton-icon-180.png');
   const icon=await fetch(url+'/ton-icon-180.png');assert.equal(icon.headers.get('content-type'),'image/png');assert.equal(icon.headers.get('access-control-allow-origin'),'*');assert.equal((await icon.arrayBuffer()).byteLength,2335);
