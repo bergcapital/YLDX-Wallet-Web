@@ -54,7 +54,7 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.4.0
+## Integrated Telegram Mini App 0.4.1
 
 `/` is the responsive desktop terminal and `/miniapp.html` is the integrated mobile-first home, services, activity and local
 profile. TON testnet external-wallet selection, balances, receive addresses,
@@ -115,3 +115,10 @@ npm, lifecycle scripts or credentials.
 
 [TON acceptance and limits](docs/TELEGRAM-TON-TESTNET-2026-12-10.md) records the
 remaining real-wallet, Telegram-device, bot, supplier and operator review gates.
+
+
+The 0.4.1 visual update enlarges the initial balance and card artwork, reduces
+repeated home copy and places card terms in a native disclosure. An unconnected
+initial screen displays 0 with an explicit unconnected label; it is not a chain
+observation. A connected wallet whose balance has not been fetched still shows
+unknown, never an invented zero. Exact observed units remain unchanged.

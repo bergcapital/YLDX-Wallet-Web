@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {APP_SERVICE_SCREENS,searchESimCountries,createLocalMemoryGame,mountAppServices} from '../web/app-services-view.mjs';
 
 class Element{
-  constructor(tag='div'){this.tagName=tag.toUpperCase();this.attributes=new Map();this.children=[];this.listeners=new Map();this.className='';this._text='';this.value='';this.hidden=false;this.disabled=false;}
+  constructor(tag='div'){this.tagName=tag.toUpperCase();this.attributes=new Map();this.children=[];this.listeners=new Map();this.className='';this._text='';this.value='';this.hidden=false;this.disabled=false;this.open=false;}
   set textContent(value){this._text=String(value);this.children=[];}
   get textContent(){return this._text+this.children.map(child=>child.textContent).join('');}
   set innerHTML(_){throw new Error('HTML injection is forbidden');}
@@ -95,9 +95,28 @@ test('card designs and bank methods change actual selections without issuing or 
   f.view.open('bank-withdraw');action(f.last().host,'send').fire('click');assert.deepEqual(f.walletActions,['receive','send']);f.view.dispose();
 });
 
-test('cards show only the fixed same-origin decorative DeFiGuru brain with explicit dimensions',()=>{
+test('one card face follows all five compact finish controls without rebuilding or losing collapsed terms',()=>{
   const f=fixture();f.view.open('cards');const host=f.last().host;
-  const check=()=>{const illustrations=all(host,node=>node.tagName==='IMG');assert.equal(illustrations.length,1);const image=illustrations[0];assert.equal(image.src,'./defiguru-brain.webp');assert.equal(image.width,240);assert.equal(image.height,240);assert.equal(image.alt,'');assert.equal(image.getAttribute('aria-hidden'),'true');assert.equal(image.className,'app-services-brain');assert.ok(host.children.indexOf(image)<host.children.indexOf(action(host,'open-cards-module')));assert.equal(inputs(host).length,0);};
+  const faces=()=>all(host,node=>node.className==='app-services-card-face'),conditions=all(host,node=>node.tagName==='DETAILS')[0];
+  assert.equal(faces().length,1);const face=faces()[0];assert.equal(face.getAttribute('data-finish'),'obsidian');
+  assert.equal(conditions.className,'app-services-card-conditions');assert.equal(conditions.open,false);assert.equal(conditions.children[0].tagName,'SUMMARY');assert.equal(conditions.children[0].textContent,'Условия и ограничения');
+  assert.match(conditions.textContent,/Подключённый эмитент и список доступных стран/);assert.match(conditions.textContent,/Визуальный выбор здесь не открывает счёт/);assert.equal(all(conditions,node=>node.tagName==='LI').length,3);assert.equal(action(conditions,'checkout-unavailable').disabled,true);
+  assert.match(conditions.textContent,/этот Mini App не принимает платёж и не подтверждает выпуск карты/);assert.match(conditions.textContent,/Выпуск внутри Mini App не подключён/);
+  const visibleNotes=host.children.filter(node=>node.tagName==='P').map(node=>node.textContent);assert.ok(visibleNotes.includes('Предзаказ оформляется на DeFiGuru. Цена и условия выпуска — на странице сервиса.'));assert.equal(visibleNotes.some(value=>value.includes('этот Mini App не принимает платёж')||value.includes('Выпуск внутри Mini App не подключён')),false,'full local issuance disclosure remains inside the native conditions, not repeated in the overview');
+  assert.ok(host.children.indexOf(action(host,'open-cards-module'))<host.children.indexOf(conditions),'external handoff remains outside and before the collapsed terms');
+  const options=all(host,node=>node.className==='app-services-finish-options')[0];assert.equal(options.getAttribute('role'),'group');assert.equal(options.getAttribute('aria-label'),'Вариант оформления');
+  conditions.open=true;
+  for(const name of ['Obsidian','Aurora','Ice','Gold','Lilac']){
+    const key=name.toLowerCase(),choice=action(host,'card-'+key);assert.equal(choice.className,'app-services-finish-choice cards-'+key);assert.equal(choice.textContent,name);choice.fire('click');
+    assert.equal(faces().length,1);assert.equal(faces()[0],face,'changing finish updates one existing preview');assert.equal(face.getAttribute('data-finish'),key);assert.match(face.getAttribute('aria-label'),new RegExp(name));assert.equal(all(face,node=>node.className==='app-services-card-finish')[0].textContent,name);assert.equal(conditions.open,true,'native disclosure state is preserved');
+  }
+  assert.equal(all(host,node=>node.tagName==='DETAILS')[0],conditions);assert.deepEqual(f.walletActions,[]);assert.equal(inputs(host).length,0);
+  f.setLocale('en');f.view.open('cards');assert.equal(all(f.last().host,node=>node.tagName==='SUMMARY')[0].textContent,'Terms & limitations');f.view.dispose();
+});
+
+test('card face uses only the original local YLDX mark and fixed decorative DeFiGuru brain',()=>{
+  const f=fixture();f.view.open('cards');const host=f.last().host;
+  const check=()=>{const images=all(host,node=>node.tagName==='IMG');assert.equal(images.length,2);const image=images.find(node=>node.className==='app-services-brain'),logo=images.find(node=>node.className==='app-services-card-logo');assert.equal(image.src,'./defiguru-brain.webp');assert.equal(image.width,240);assert.equal(image.height,240);assert.equal(image.alt,'');assert.equal(image.getAttribute('aria-hidden'),'true');assert.equal(logo.src,'./mark.svg');assert.equal(logo.alt,'YLDX');const showcase=all(host,node=>node.className==='app-services-card-showcase')[0],face=all(showcase,node=>node.className==='app-services-card-face')[0];assert.ok(face.children.includes(image));assert.ok(face.children.includes(logo));assert.ok(host.children.indexOf(showcase)<host.children.indexOf(action(host,'open-cards-module')));assert.equal(inputs(host).length,0);};
   check();action(host,'card-aurora').fire('click');check();assert.deepEqual(f.walletActions,[]);assert.deepEqual(f.copied,[]);f.view.dispose();
 });
 
@@ -105,13 +124,13 @@ test('cards preserve the existing fixed YLDX module link without auto-opening, b
   const f=fixture(),expected='https://defiguru.ai/services/wallet?brand=yldx#wallet-card-design';
   f.view.open('cards');const host=f.last().host;
   const assertLink=(label)=>{const link=action(host,'open-cards-module');assert.equal(link.tagName,'A');assert.equal(link.textContent,label);assert.equal(link.href,expected);assert.equal(link.target,'_blank');assert.equal(link.getAttribute('rel'),'noopener noreferrer');assert.equal(handlers(link),0,'navigation uses a plain explicit link, no scripted opening or checkout');assert.equal(inputs(host).length,0);assert.equal(action(host,'checkout-unavailable').disabled,true);return link;};
-  let link=assertLink('Открыть модуль YLDX Cards');
+  let link=assertLink('Выбрать свою карту');
   assert.match(host.textContent,/Доступность, цена и условия проверяются там; этот Mini App не принимает платёж и не подтверждает выпуск карты/);
   assert.match(host.textContent,/актуальная доступность предложений здесь не проверена/);
   link.fire('click');assert.deepEqual(f.walletActions,[]);assert.deepEqual(f.copied,[]);
-  action(host,'card-lilac').fire('click');assertLink('Открыть модуль YLDX Cards');
+  action(host,'card-lilac').fire('click');assertLink('Выбрать свою карту');
   f.setLocale('en');f.view.open('cards');
-  const english=f.last().host,englishLink=action(english,'open-cards-module');assert.equal(englishLink.textContent,'Open YLDX Cards');assert.equal(englishLink.href,expected);assert.equal(englishLink.getAttribute('rel'),'noopener noreferrer');assert.match(english.textContent,/does not accept payment or confirm card issuance/);assert.match(english.textContent,/current offer availability has not been verified here/);
+  const english=f.last().host,englishLink=action(english,'open-cards-module');assert.equal(englishLink.textContent,'Choose your card');assert.equal(englishLink.href,expected);assert.equal(englishLink.getAttribute('rel'),'noopener noreferrer');assert.match(english.textContent,/does not accept payment or confirm card issuance/);assert.match(english.textContent,/current offer availability has not been verified here/);
   assert.equal(inputs(english).length,0);assert.equal(action(english,'checkout-unavailable').disabled,true);assert.deepEqual(f.walletActions,[]);assert.equal(f.timers.size,0);f.view.dispose();
 });
 

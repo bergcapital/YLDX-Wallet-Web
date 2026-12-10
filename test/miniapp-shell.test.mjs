@@ -76,8 +76,45 @@ function fixture(options={}){
 const ACCOUNT={chain:'-3',address:'0:'+'1'.repeat(64),friendly:'0Q'+'A'.repeat(46)};
 
 test('mount does not request wallet authority, identity, balances or provider services before a user action',()=>{
-  const f=fixture();assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.calls.services,[]);assert.deepEqual(f.calls.profile,[]);assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-refresh').disabled,true);
+  const f=fixture();assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.calls.services,[]);assert.deepEqual(f.calls.profile,[]);assert.equal(f.by('app-balance-value').textContent,'0');assert.equal(f.by('app-refresh').disabled,true);
   assert.match(f.by('app-account').textContent,/Подключить/);assert.equal(f.writes.length,0);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'TON_FENCE');assert.equal(f.map.get('yldx-transfer-journal'),'EVM_FENCE');f.app.dispose();
+});
+
+test('disconnected zero is an empty UI state, not an observed wallet balance, on both entry pages',()=>{
+  for(const html of [HTML,INDEX]){
+    const f=fixture({html});
+    for(const id of ['app-balance-value','app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-state'),'disconnected');
+    assert.equal(f.by('app-balance-value').textContent,'0');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-context-balance').textContent,'0 TON');
+    assert.equal(f.by('app-balance-context').textContent,'Кошелёк не подключён. Подключите его, чтобы увидеть баланс.');assert.equal(f.app.snapshot().account,null);assert.equal(f.app.snapshot().balance,null);assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);
+    f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.equal(f.by('app-balance-context').textContent,'No wallet connected. Connect it to see the balance.');
+    // A stale amount without a connected account cannot become an observation.
+    f.setState({balance:{units:7000000000n,observedAt:1800000000000}});assert.equal(f.by('app-balance-value').textContent,'0');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'disconnected');f.app.dispose();
+  }
+});
+
+test('connected missing balance remains unavailable while a genuine observed zero has a timestamp',()=>{
+  const f=fixture();f.setState({account:ACCOUNT,balance:null});
+  for(const id of ['app-balance-value','app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-state'),'unavailable');
+  assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-asset-amount').textContent,'— TON');assert.equal(f.by('app-context-balance').textContent,'— TON');assert.match(f.by('app-balance-context').textContent,/Баланс пока неизвестен/);
+  f.setState({balance:{units:0n,observedAt:1800000000000}});
+  assert.equal(f.by('app-balance-value').textContent,'0');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-context-balance').textContent,'0 TON');assert.match(f.by('app-balance-context').textContent,/Наблюдение баланса · \d{2}:\d{2}/);
+  for(const id of ['app-balance-value','app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-state'),'observed');
+  for(const balance of [null,{units:0n},{units:0n,observedAt:null},{units:-1n,observedAt:1800000000000},{units:0,observedAt:1800000000000}]){f.setState({balance});assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');}
+  assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);f.app.dispose();
+});
+
+test('hidden balance conceals disconnected zero and connected unknown without changing their meaning',()=>{
+  const f=fixture();f.by('app-hide-balance').click();
+  for(const id of ['app-balance-value','app-asset-amount','app-context-balance']){assert.equal(f.by(id).textContent,'••••');assert.equal(f.by(id).getAttribute('data-balance-state'),'disconnected');}
+  f.setState({account:ACCOUNT,balance:null});for(const id of ['app-balance-value','app-asset-amount','app-context-balance']){assert.equal(f.by(id).textContent,'••••');assert.equal(f.by(id).getAttribute('data-balance-state'),'unavailable');}
+  f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-context-balance').textContent,'— TON');assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
+});
+
+test('home service subtitles are navigation categories in both locales, never availability or reward claims',()=>{
+  const f=fixture();const subtitles=()=>f.by('app-tools').children.map(tile=>tile.children.find(child=>child.tagName==='SMALL').textContent);
+  assert.deepEqual(subtitles(),['Путешествия','Цифровые','Платежи','Игры','Поделиться','На память']);
+  assert.equal(f.by('app-tools').textContent.includes('Не подключено'),false);assert.deepEqual(f.calls.services,[]);
+  f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.deepEqual(subtitles(),['Travel','Digital','Payments','Gaming','Invite','Memory']);assert.equal(f.by('app-tools').textContent.includes('Not connected'),false);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
 });
 
 test('tab clicks select one actual screen, update navigation and lazily mount each feature',()=>{
