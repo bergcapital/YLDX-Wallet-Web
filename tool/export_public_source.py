@@ -21,6 +21,7 @@ ROOTS = {'web', 'test', 'tool', 'docs', 'publication', '.github'}
 EXTENSIONS = {'.md', '.mjs', '.py', '.json', '.html', '.css', '.svg', '.yml'}
 FORBIDDEN_NAMES = {'DECISIONS.md', 'HANDOFF.md', 'MIGRATION-MAP.md'}
 BRAND = {
+    'web/defiguru-brain.webp': 'c55a3403b0553b8f54b2ea6552c7d9a91c1fb5dc5485cfa01aaa6d32be6b37bc',
     'web/ton-icon-180.png': 'a6f520d978f619a1feeb6d1f93e1a76bb2e3344efc3f7fe5a20b3525d3ac55c0',
     'web/mark.svg': 'd271e511c9a769f81548c3c3656bc6aa508acfdeb54460e05c9576e39bf84e31',
     'web/wordmark.svg': '01953cd8006317df1f8ad24c2be6b78461de2bcd2d0b4ba2cf114accf0e4ac34',
@@ -61,6 +62,16 @@ def scan(path, data):
         if len(data) != 2335 or sha(data) != BRAND[path] or data[:8] != b'\x89PNG\r\n\x1a\n' or data[16:24] != b'\x00\x00\x00\xb4\x00\x00\x00\xb4':
             raise ValueError('Unreviewed brand PNG.')
         return
+    if path == 'web/defiguru-brain.webp':
+        if (len(data) != 187316 or sha(data) != BRAND[path] or
+                data[:4] != b'RIFF' or data[8:12] != b'WEBP' or
+                int.from_bytes(data[4:8], 'little') != len(data) - 8 or
+                data[12:16] != b'VP8 ' or int.from_bytes(data[16:20], 'little') != len(data) - 20 or
+                data[23:26] != b'\x9d\x01\x2a' or
+                int.from_bytes(data[26:28], 'little') & 0x3fff != 1000 or
+                int.from_bytes(data[28:30], 'little') & 0x3fff != 1000):
+            raise ValueError('Unreviewed DeFiGuru brand WebP.')
+        return
     if len(data) > MAX_FILE or b'\0' in data:
         raise ValueError('Oversized or binary publication input: ' + path)
     try:
@@ -87,6 +98,8 @@ def policy_rows(data):
         if not isinstance(row, dict) or set(row) != {'source', 'path', 'license'}:
             raise ValueError('Invalid publication entry.')
         safe_path(row['source']); safe_path(row['path'])
+        if row['source'] == 'web/defiguru-brain.webp' and row['path'] != row['source']:
+            raise ValueError('The reviewed brand WebP path cannot be renamed.')
         if row['path'] in paths or row['path'] == MANIFEST:
             raise ValueError('Duplicate or reserved publication path.')
         paths.add(row['path'])

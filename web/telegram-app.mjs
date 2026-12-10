@@ -5,7 +5,7 @@ const VIEW_BUTTONS=Object.freeze(['watch-view-assets','watch-view-lp','watch-vie
 const DOM_EVENTS=Object.freeze([
   ['watch-view-assets','click'],['watch-view-lp','click'],['watch-view-activity','click'],
   ['watch-search','submit'],['watch-address','input'],['watch-network','change'],
-  ['watch-consent','change'],['watch-clear','click'],
+  ['watch-consent','change'],['watch-clear','click'],['app-nav','click'],['app-desktop-nav','click'],['app-profile-shortcut','click'],
 ]);
 
 /** Mount only interface capabilities; returns an idempotent cleanup function. */
@@ -63,7 +63,9 @@ export function mountTelegramShell({api,document:doc,window:win}={}){
       const button=byId(id);
       return typeof button?.getAttribute==='function'&&button.getAttribute('aria-pressed')==='true';
     });
-    call(back,nonAssets?'show':'hide');
+    const selected=doc?.querySelector?.('[data-tab][aria-current="page"]');
+    const nonHome=selected&&selected.getAttribute('data-tab')!=='home';
+    call(back,nonAssets||nonHome?'show':'hide');
   }
   function queueSync(){
     if(disposed||queued)return;
@@ -75,7 +77,8 @@ export function mountTelegramShell({api,document:doc,window:win}={}){
   }
   function nativeBack(){
     if(disposed)return;
-    call(byId('watch-view-assets'),'click');
+    const home=doc?.querySelector?.('[data-tab="home"]');
+    call(home||byId('watch-view-assets'),'click');
     queueSync();
   }
   function dispose(){

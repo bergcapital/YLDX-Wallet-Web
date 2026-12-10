@@ -525,6 +525,86 @@
       "source": "web/wordmark.svg",
       "path": "web/wordmark.svg",
       "license": "LicenseRef-YLDX-Brand"
+    },
+    {
+      "source": "web/portfolio.html",
+      "path": "web/portfolio.html",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/miniapp.css",
+      "path": "web/miniapp.css",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/miniapp.mjs",
+      "path": "web/miniapp.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-profile-domain.mjs",
+      "path": "web/app-profile-domain.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-profile-view.mjs",
+      "path": "web/app-profile-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-wallet-view.mjs",
+      "path": "web/app-wallet-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-services-view.mjs",
+      "path": "web/app-services-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-profile-domain.test.mjs",
+      "path": "test/app-profile-domain.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-profile-view.test.mjs",
+      "path": "test/app-profile-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-wallet-view.test.mjs",
+      "path": "test/app-wallet-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-services-view.test.mjs",
+      "path": "test/app-services-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/miniapp-shell.test.mjs",
+      "path": "test/miniapp-shell.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/TELEGRAM-INTEGRATED-APP-2026-12-10.md",
+      "path": "docs/TELEGRAM-INTEGRATED-APP-2026-12-10.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/APE-SCREEN-PARITY-2026-12-10.md",
+      "path": "docs/APE-SCREEN-PARITY-2026-12-10.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/sepolia.html",
+      "path": "web/sepolia.html",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/defiguru-brain.webp",
+      "path": "web/defiguru-brain.webp",
+      "license": "LicenseRef-YLDX-Brand"
     }
   ]
 }
