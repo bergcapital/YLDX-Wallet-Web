@@ -23,12 +23,32 @@
 <div class="app-shell" id="app-shell">
   <header class="app-header">
     <a class="app-brand" href="./miniapp.html" aria-label="YLDX Wallet"><img src="./wordmark.svg" alt="YLDX" width="88" height="42"><span>WALLET</span></a>
-    <div class="app-header-actions"><span class="app-version">0.4.2</span><button type="button" class="app-avatar" id="app-profile-shortcut" aria-label="Профиль">Y</button></div>
+    <div class="app-header-actions"><span class="app-version">0.4.3</span><button type="button" class="app-avatar" id="app-profile-shortcut" aria-label="Профиль">Y</button></div>
   </header>
   <main id="app-content" tabindex="-1">
     <noscript><p class="app-alert">Для интерактивного кошелька нужен JavaScript. <a href="./privacy.html">Конфиденциальность</a> · <a href="https://github.com/bergcapital/YLDX-Wallet-Web">Исходный код</a></p></noscript>
     <section id="app-home" aria-labelledby="app-home-title">
       <div class="app-title-row"><div><p class="app-eyebrow" id="app-greeting">ВАШЕ ПРОСТРАНСТВО</p><h1 id="app-home-title">Кошелёк.</h1></div><span class="app-network">TON TESTNET</span></div>
+      <section class="app-ecosystem" aria-labelledby="app-ecosystem-title">
+        <div class="app-ecosystem-heading"><h2 id="app-ecosystem-title">ЭКОСИСТЕМА YLDX</h2><span id="app-ecosystem-hint">Листайте →</span></div>
+        <div class="app-ecosystem-track" id="app-ecosystem-track" tabindex="0" aria-label="Проекты экосистемы YLDX">
+          <a class="app-ecosystem-card app-ecosystem-alpha" href="https://alpha.yldx.ai/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-ecosystem="alpha">
+            <span class="app-ecosystem-copy"><small>01 / YLDX</small><strong>Alpha Platform</strong><span id="app-ecosystem-alpha-copy">Откройте экосистему Alpha.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-alpha-open">Открыть</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-brain" aria-hidden="true"><img src="./defiguru-brain.webp" alt="" width="1000" height="1000"></span>
+          </a>
+          <a class="app-ecosystem-card app-ecosystem-whitelabel" href="https://defiguru.ai/white-label" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-ecosystem="white-label">
+            <span class="app-ecosystem-copy"><small>02 / DEFIGURU</small><strong>White Label</strong><span id="app-ecosystem-whitelabel-copy">Ваша платформа. Ваш бренд.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-whitelabel-open">Открыть</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-stack" aria-hidden="true"><i></i><i></i><i><img src="./mark.svg" alt="" width="32" height="32"></i></span>
+          </a>
+          <a class="app-ecosystem-card app-ecosystem-trading" href="https://defiguru.ai/departments/trading" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-ecosystem="trading">
+            <span class="app-ecosystem-copy"><small>03 / DEFIGURU</small><strong>Trading</strong><span id="app-ecosystem-trading-copy">Терминал стратегий.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-trading-open">Открыть</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-chart" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="app-ecosystem-sprite"></span></span>
+          </a>
+          <a class="app-ecosystem-card app-ecosystem-prediction" href="https://defiguru.ai/departments/prediction" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-ecosystem="prediction">
+            <span class="app-ecosystem-copy"><small>04 / DEFIGURU</small><strong>Prediction Market</strong><span id="app-ecosystem-prediction-copy">Рынки событий.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-prediction-open">Открыть</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-orbits" aria-hidden="true"><i></i><i></i><span class="app-ecosystem-sprite"></span></span>
+          </a>
+          <a class="app-ecosystem-card app-ecosystem-terrasim" href="https://yldx.ai/terravault" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-ecosystem="terrasim">
+            <span class="app-ecosystem-copy"><small>05 / YLDX</small><strong>TerraSim</strong><span id="app-ecosystem-terrasim-copy">Мир реальных активов.</span><span class="app-ecosystem-cta"><span class="app-ecosystem-open" id="app-ecosystem-terrasim-open">Открыть</span><span aria-hidden="true">↗</span></span></span><span class="app-ecosystem-art app-ecosystem-terra" aria-hidden="true"><span class="app-ecosystem-sprite"></span><i></i></span>
+          </a>
+        </div>
+      </section>
       <a class="app-prototype-cta" id="app-open-prototype" href="./miniapp.html"><span class="app-prototype-icon" aria-hidden="true">▷</span><span><strong id="app-prototype-label">Посмотреть прототип</strong><small id="app-prototype-hint">Открыть YLDX Mini App</small></span><span aria-hidden="true">↗</span></a>
       <article class="app-balance-card">
         <div class="app-balance-top"><span id="app-balance-label">Баланс TON</span><button id="app-hide-balance" class="app-icon-button" type="button" aria-label="Скрыть баланс" aria-pressed="false">◉</button></div>
