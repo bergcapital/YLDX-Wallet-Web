@@ -7,8 +7,27 @@ from pathlib import Path
 import re
 import stat
 import sys
+import zlib
 
 MANIFEST = 'PUBLICATION-MANIFEST.json'
+SERVICE_ICONS = 'web/service-icons-3d.png'
+SERVICE_ICONS_SHA256 = 'ecbdd4f56809b4e5b5bf5395f28f2126d4e9daa5816564541b44ac03ec98f583'
+MAX_SERVICE_ICONS_FILE = 2 * 1024 * 1024
+
+
+def file_limit(path):
+    return MAX_SERVICE_ICONS_FILE if path == SERVICE_ICONS else 1048576
+
+
+def verify_service_icons(data):
+    if (len(data) != 1853121 or len(data) > MAX_SERVICE_ICONS_FILE or
+            hashlib.sha256(data).hexdigest() != SERVICE_ICONS_SHA256 or
+            data[:16] != b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR' or
+            int.from_bytes(data[16:20], 'big') != 1619 or
+            int.from_bytes(data[20:24], 'big') != 971 or
+            data[24:29] != b'\x08\x06\x00\x00\x00' or
+            data[29:33] != zlib.crc32(data[12:29]).to_bytes(4, 'big')):
+        raise ValueError('Unreviewed YLDX service atlas PNG.')
 
 
 def verify(root):
@@ -33,25 +52,29 @@ def verify(root):
             raise ValueError('Invalid or duplicate path.')
         if name.startswith(('mobile/', '.git/')) or name.startswith('/') or any(part.startswith('.env') for part in name.split('/')):
             raise ValueError('Private source in public snapshot.')
-        if type(row['bytes']) is not int or not 0 <= row['bytes'] <= 1048576 or not isinstance(row['sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', row['sha256']):
+        if type(row['bytes']) is not int or not 0 <= row['bytes'] <= file_limit(name) or not isinstance(row['sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', row['sha256']):
             raise ValueError('Invalid file identity.')
         if not isinstance(row['gitBlob'], str) or not re.fullmatch(r'[0-9a-f]{40}', row['gitBlob']) or not isinstance(row['source'], str) or not re.fullmatch(r'[A-Za-z0-9._/-]{1,180}', row['source']):
             raise ValueError('Invalid source entry.')
+        if SERVICE_ICONS in (row['source'], name) and row['source'] != name:
+            raise ValueError('The reviewed service atlas PNG path cannot be renamed.')
         expected.add(name)
         file = root / name
         if file.is_symlink() or not file.is_file() or any(p.is_symlink() for p in file.parents):
             raise ValueError('Non-regular source.')
-        if file.stat().st_size > 1048576:
+        if file.stat().st_size > file_limit(name):
             raise ValueError('Oversized source.')
         data = file.read_bytes()
         total += len(data)
         if total > 16 * 1024 * 1024:
             raise ValueError('Oversized snapshot.')
-        if len(data) > 1048576 or len(data) != row.get('bytes') or hashlib.sha256(data).hexdigest() != row.get('sha256'):
+        if len(data) > file_limit(name) or len(data) != row.get('bytes') or hashlib.sha256(data).hexdigest() != row.get('sha256'):
             raise ValueError('Source identity differs: ' + name)
+        if name == SERVICE_ICONS:
+            verify_service_icons(data)
         if row.get('mode') not in ('100644', '100755') or stat.S_IMODE(file.stat().st_mode) != (int(row['mode'], 8) & 0o777):
             raise ValueError('Source mode differs: ' + name)
-        expected_license = ('LicenseRef-YLDX-Brand' if name in ('web/mark.svg', 'web/wordmark.svg', 'web/ton-icon-180.png', 'web/defiguru-brain.webp') else
+        expected_license = ('LicenseRef-YLDX-Brand' if name in ('web/mark.svg', 'web/wordmark.svg', 'web/ton-icon-180.png', 'web/defiguru-brain.webp', SERVICE_ICONS) else
                             'Apache-2.0 AND MIT AND BSD-3-Clause' if name in ('web/ton-codec-0.63.1.mjs', 'web/ton-codec-0.63.1.LICENSES.txt') else
                             'MIT' if name == 'tool/ton-codec/esbuild-LICENSE.md' else 'Apache-2.0')
         if row.get('license') != expected_license:

@@ -25,7 +25,7 @@
 <div class="app-shell" id="app-shell">
   <header class="app-header">
     <a class="app-brand" href="./miniapp.html" aria-label="YLDX Wallet"><img src="./wordmark.svg" alt="YLDX" width="88" height="42"><span>WALLET</span></a>
-    <div class="app-header-actions"><span class="app-version">0.4.1</span><button type="button" class="app-avatar" id="app-profile-shortcut" aria-label="Профиль">Y</button></div>
+    <div class="app-header-actions"><span class="app-version">0.4.2</span><button type="button" class="app-avatar" id="app-profile-shortcut" aria-label="Профиль">Y</button></div>
   </header>
   <main id="app-content" tabindex="-1">
     <noscript><p class="app-alert">Для интерактивного кошелька нужен JavaScript. <a href="./privacy.html">Конфиденциальность</a> · <a href="https://github.com/bergcapital/YLDX-Wallet-Web">Исходный код</a></p></noscript>
@@ -38,22 +38,30 @@
         <div class="app-balance-bottom"><button class="app-address" type="button" id="app-account">Подключить кошелёк ↗</button><button class="app-icon-button" type="button" id="app-refresh" aria-label="Обновить баланс" disabled>↻</button></div>
         <span class="app-orb" aria-hidden="true"><img src="./defiguru-brain.webp" alt="" width="1000" height="1000"></span>
       </article>
+      <button type="button" class="app-ton-watch-link" id="app-watch-ton">Баланс TON по адресу ↗</button>
       <div class="app-quick-actions" id="app-quick-actions">
-        <button type="button" data-action="receive"><span aria-hidden="true">↓</span><span id="app-receive-label">Получить</span></button>
         <button type="button" data-action="send"><span aria-hidden="true">↗</span><span id="app-send-label">Отправить</span></button>
-        <a href="./portfolio.html"><span aria-hidden="true">⌕</span><span id="app-explore-label">Обзор адреса</span></a>
-        <button type="button" data-action="history"><span aria-hidden="true">↔</span><span id="app-history-label">История</span></button>
+        <button type="button" data-action="receive"><span aria-hidden="true">＋</span><span id="app-receive-label">Пополнить</span></button>
+        <button type="button" data-action="exchange"><span aria-hidden="true">⇄</span><span id="app-exchange-label">Обменять</span></button>
+        <button type="button" data-action="services"><span aria-hidden="true">▦</span><span id="app-services-label">Сервисы</span></button>
       </div>
-      <div class="app-section-title"><h2 id="app-cards-title">Карты</h2><button class="app-text-button" id="app-card-details" type="button">Подробнее ↗</button></div>
-      <button class="app-card-offer" id="app-card-offer" type="button">
-        <span class="app-card-copy"><span class="app-eyebrow">YLDX CARDS</span><strong id="app-card-title">Ваша карта. Ваш стиль.</strong><span id="app-card-status">Дизайн и предзаказ · YLDX Cards</span></span>
-        <span class="app-physical-card" aria-hidden="true"><img class="app-card-brain" src="./defiguru-brain.webp" alt="" width="1000" height="1000"><img src="./mark.svg" alt="" width="31" height="31"><span>YLDX</span><small>DESIGN PREVIEW</small></span>
-      </button>
-      <div class="app-section-title"><h2 id="app-tools-title">Всё под рукой</h2><button type="button" class="app-text-button" id="app-all-services">Все сервисы ↗</button></div>
-      <div class="app-tools-grid" id="app-tools"></div>
-      <div class="app-section-title"><h2 id="app-assets-title">Активы</h2><a href="./portfolio.html" id="app-portfolio-link">Портфель ↗</a></div>
-      <div class="app-asset-row"><span class="app-token-icon" aria-hidden="true">◆</span><div><strong>Toncoin</strong><small>TON · TESTNET</small></div><div class="app-asset-amount" id="app-asset-amount" data-balance-state="disconnected">0 TON</div></div>
-      <a class="app-explore-card" href="./portfolio.html"><span aria-hidden="true">◈</span><div><strong id="app-watch-title">Посмотреть любой адрес</strong><p id="app-watch-copy">Токены и состав LP в Ethereum, Base и Sepolia.</p></div><span aria-hidden="true">↗</span></a>
+      <section class="app-promotions" id="app-promotions" aria-label="Возможности YLDX">
+        <button type="button" id="app-promo-play" class="app-promo app-promo-play"><span class="app-promo-copy"><strong id="app-promo-play-title">Время для Play</strong><small id="app-promo-play-copy">Найдите все пары</small></span><span class="app-promo-art" aria-hidden="true"><span class="app-promo-spark">✦</span><img src="./defiguru-brain.webp" alt="" width="1000" height="1000"></span></button>
+        <button type="button" id="app-promo-install" class="app-promo app-promo-install"><span class="app-promo-copy"><strong id="app-promo-install-title">Всегда под рукой</strong><small id="app-promo-install-copy">На главном экране</small></span><span class="app-promo-art" aria-hidden="true"><span class="app-promo-device"><img src="./mark.svg" alt="" width="46" height="46"></span></span></button>
+        <button type="button" id="app-promo-steam" class="app-promo app-promo-steam"><span class="app-promo-copy"><strong id="app-promo-steam-title">Ваш игровой мир</strong><small id="app-promo-steam-copy">Знакомство со Steam</small></span><span class="app-promo-art" aria-hidden="true"><span class="app-promo-gamepad">◉</span><span class="app-promo-spark">✧</span></span></button>
+      </section>
+      <section class="app-home-tools" aria-labelledby="app-tools-title"><div class="app-section-title"><h2 id="app-tools-title">Сервисы</h2><button type="button" class="app-text-button" id="app-all-services">Все сервисы ↗</button></div><div class="app-tools-grid" id="app-tools"></div></section>
+      <section class="app-home-history" id="app-home-history" aria-labelledby="app-home-history-title"><div class="app-section-title"><h2 id="app-home-history-title">История</h2><button type="button" class="app-text-button" id="app-home-history-open">Весь журнал ↗</button></div><div id="app-home-history-content" aria-live="polite"><div class="app-home-history-empty"><span aria-hidden="true">↔</span><p>Пока нет переводов</p></div></div><p class="app-home-history-note" id="app-home-history-note">Локальные записи TON testnet, не полная история блокчейна.</p></section>
+      <details class="app-secondary-workspace" id="app-secondary-workspace"><summary id="app-secondary-summary">Активы, карты и обзор адресов</summary><div class="app-secondary-content">
+        <div class="app-section-title"><h2 id="app-cards-title">Карты</h2><button class="app-text-button" id="app-card-details" type="button">Подробнее ↗</button></div>
+        <button class="app-card-offer" id="app-card-offer" type="button">
+          <span class="app-card-copy"><span class="app-eyebrow">YLDX CARDS</span><strong id="app-card-title">Ваша карта. Ваш стиль.</strong><span id="app-card-status">Дизайн и предзаказ · YLDX Cards</span></span>
+          <span class="app-physical-card" aria-hidden="true"><img class="app-card-brain" src="./defiguru-brain.webp" alt="" width="1000" height="1000"><img src="./mark.svg" alt="" width="31" height="31"><span>YLDX</span><small>DESIGN PREVIEW</small></span>
+        </button>
+        <div class="app-section-title"><h2 id="app-assets-title">Активы</h2><a href="./portfolio.html" id="app-portfolio-link">Портфель ↗</a></div>
+        <div class="app-asset-row"><span class="app-token-icon" aria-hidden="true">◆</span><div><strong>Toncoin</strong><small>TON · TESTNET</small></div><div class="app-asset-amount" id="app-asset-amount" data-balance-state="disconnected">0 TON</div></div>
+        <a class="app-explore-card" href="./portfolio.html"><span aria-hidden="true">◈</span><div><strong id="app-watch-title">Посмотреть любой адрес</strong><p id="app-watch-copy">Токены и состав LP в Ethereum, Base и Sepolia.</p></div><span aria-hidden="true">↗</span></a>
+      </div></details>
       <p class="app-footnote" id="app-home-disclosure">Ключи остаются во внешнем кошельке. Здесь нет ввода seed-фразы. Переводы доступны только в TON testnet; коммерческие сервисы ещё не подключены.</p>
     </section>
     <section id="app-services" hidden aria-labelledby="app-services-title"><div class="app-title-row"><div><p class="app-eyebrow">YLDX ECOSYSTEM</p><h1 id="app-services-title">Сервисы.</h1></div></div><div id="app-services-content"></div></section>

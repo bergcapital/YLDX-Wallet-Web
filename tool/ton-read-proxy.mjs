@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Fixed-host, public-data-only TON testnet reads. No signed BOC or send endpoint.
+// Fixed-host public balances (mainnet/testnet) and testnet-only trace reads. No send endpoint.
 import {setTimeout as delay} from 'node:timers/promises';
 const RAW=/^0:[0-9a-f]{64}$/;
 const HASH=/^[0-9a-f]{64}$/;
@@ -8,8 +8,8 @@ const unavailable=()=>{throw new TonReadError(502,'TON testnet data is unavailab
 const invalid=()=>{throw new TonReadError(400,'Unsupported TON testnet read.');};
 function exactQuery(url,keys){if([...url.searchParams.keys()].some(k=>!keys.includes(k))||keys.some(k=>url.searchParams.getAll(k).length!==1))invalid();}
 export function tonReadRequest(url){
-  if(url.pathname==='/api/ton/testnet/balance'){
-    exactQuery(url,['address']);const address=url.searchParams.get('address');if(!RAW.test(address)||address==='0:'+'0'.repeat(64))invalid();return {kind:'balance',address};
+  if(url.pathname==='/api/ton/testnet/balance'||url.pathname==='/api/ton/mainnet/balance'){
+    exactQuery(url,['address']);const address=url.searchParams.get('address');if(!RAW.test(address)||address==='0:'+'0'.repeat(64))invalid();return {kind:url.pathname.includes('/mainnet/')?'mainnet-balance':'balance',address};
   }
   if(url.pathname==='/api/ton/testnet/trace'){
     exactQuery(url,['messageHash']);const messageHash=url.searchParams.get('messageHash');if(!HASH.test(messageHash))invalid();return {kind:'trace',messageHash};
@@ -55,19 +55,21 @@ export function createTonReadProxy({fetchImpl=globalThis.fetch,now=()=>Date.now(
   return async function read(request,signal){
     if(!request||typeof request!=='object'||Array.isArray(request)||![Object.prototype,null].includes(Object.getPrototypeOf(request)))invalid();
     const descriptors=Object.getOwnPropertyDescriptors(request);
-    if(Reflect.ownKeys(request).length!==2||Object.values(descriptors).some(d=>!('value' in d)||!d.enumerable)||!descriptors.kind||!['balance','trace'].includes(descriptors.kind.value))invalid();
-    const key=request.kind==='balance'?'address':'messageHash';if(!descriptors[key])invalid();
-    if(request.kind==='balance'&&(!RAW.test(request.address)||request.address==='0:'+'0'.repeat(64))||request.kind==='trace'&&!HASH.test(request.messageHash))invalid();
+    if(Reflect.ownKeys(request).length!==2||Object.values(descriptors).some(d=>!('value' in d)||!d.enumerable)||!descriptors.kind||!['balance','mainnet-balance','trace'].includes(descriptors.kind.value))invalid();
+    const balanceKind=request.kind==='balance'||request.kind==='mainnet-balance';const key=balanceKind?'address':'messageHash';if(!descriptors[key])invalid();
+    if(balanceKind&&(!RAW.test(request.address)||request.address==='0:'+'0'.repeat(64))||request.kind==='trace'&&!HASH.test(request.messageHash))invalid();
     const timestamp=now();
-    if(request.kind==='balance'){
+    if(balanceKind){
+      const cacheKey=request.kind+':'+request.address;
       for(const [key,value]of balances)if(timestamp-value.at>300000)balances.delete(key);
-      const cached=balances.get(request.address);if(cached&&timestamp-cached.at<2000)return cached.value;
+      const cached=balances.get(cacheKey);if(cached&&timestamp-cached.at<2000)return cached.value;
       if(balanceActive||timestamp-balanceAt<1100)throw new TonReadError(429,'The public TON balance provider allows one read per second. Try again later.');
       balanceActive=true;balanceAt=timestamp;
       try{
-        const url=new URL('https://testnet.toncenter.com/api/v2/getAddressBalance');url.searchParams.set('address',request.address);
+        const url=new URL(request.kind==='mainnet-balance'?'https://toncenter.com/api/v2/getAddressBalance':'https://testnet.toncenter.com/api/v2/getAddressBalance');url.searchParams.set('address',request.address);
         const data=await json(fetchImpl,url,signal,4096);if(data?.ok!==true||typeof data.result!=='string'||! /^(?:0|[1-9][0-9]{0,35})$/.test(data.result))unavailable();
-        const value={network:'-3',address:request.address,nanoTon:data.result};if(balances.size>=64)balances.delete(balances.keys().next().value);balances.set(request.address,{at:now(),value});return value;
+        if(request.kind==='mainnet-balance'&&BigInt(data.result)>((1n<<64n)-1n))unavailable();
+        const value={network:request.kind==='mainnet-balance'?'-239':'-3',address:request.address,nanoTon:data.result};if(balances.size>=64)balances.delete(balances.keys().next().value);balances.set(cacheKey,{at:now(),value});return value;
       }finally{balanceActive=false;}
     }
     if(request.kind!=='trace')invalid();

@@ -59,3 +59,22 @@ separately from Apache-2.0 application code. Its inclusion grants no trademark
 rights and does not relicense the image under Apache-2.0. The source export
 permits only this exact path, byte size, hash and reviewed WebP container;
 other binary images and renamed copies are not admitted by this exception.
+
+## Original service icon atlas — 10 December 2026
+
+The service grid uses a new original project-generated atlas of fifteen 3D
+illustrations in the YLDX palette. It is not copied competitor artwork and
+adds no third-party library, font or remote asset. The supplied PNG is retained
+byte for byte; the interface selects regions of this local image.
+
+| Shipped path | Format / dimensions | Bytes | SHA-256 |
+|---|---|---:|---|
+| `web/service-icons-3d.png` | PNG / 1619 × 971 / 8-bit RGBA | 1853121 | `ecbdd4f56809b4e5b5bf5395f28f2126d4e9daa5816564541b44ac03ec98f583` |
+
+This atlas is separately classified as `LicenseRef-YLDX-Brand`, not Apache-2.0
+application code; its inclusion grants no trademark rights. The export and
+extracted-source verifier admit only this exact source and destination path,
+byte length, SHA-256, PNG signature and IHDR dimensions/type. Only this file
+has a size exception up to 2 MiB; other publication inputs retain the 1 MiB
+limit. A renamed, recompressed, modified or substituted atlas must be reviewed
+again before publication. Existing brain, mark and wordmark pins are unchanged.

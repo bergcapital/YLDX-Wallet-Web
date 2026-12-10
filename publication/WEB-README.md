@@ -6,7 +6,7 @@ from the visibility of the private mobile audit repository.
 
 The address explorer observes public Ethereum, Base and Sepolia addresses
 without connecting a wallet. The separate transfer workspace delegates signing
-to an explicitly selected external wallet and supports Sepolia only. The separate TON Connect workspace is fixed to TON testnet −3. These pages never accept, generate or import a recovery phrase or private key.
+to an explicitly selected external wallet and supports Sepolia only. The separate TON Connect signing workspace is fixed to TON testnet −3. A separate mainnet native-balance viewer reads a validated public address through a fixed Toncenter endpoint only after explicit consent, without connection or signing authority. These pages never accept, generate or import a recovery phrase or private key.
 
 Verified canonical Uniswap v2 LP observations include exact pool-share ratios and
 proportional stored-reserve quantities at one rechecked block. Optional token
@@ -54,7 +54,7 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.4.1
+## Integrated Telegram Mini App 0.4.2
 
 `/` is the responsive desktop terminal and `/miniapp.html` is the integrated mobile-first home, services, activity and local
 profile. TON testnet external-wallet selection, balances, receive addresses,
@@ -69,7 +69,7 @@ navigation/selection previews: no issuer, banking, eSIM, digital-goods purchase,
 referral rewards or orders are operational. There is no account-authentication
 backend or configured Telegram bot proven by this source release.
 
-The original DeFiGuru brain illustration and original YLDX marks share the same brand license scope; the welcome screen is local presentation, without automatic wallet consent or artificial loading. Own YLDX visuals and code implement the reference's general navigation patterns;
+The original DeFiGuru brain illustration, fifteen-icon 3D service atlas and original YLDX marks share the same separate brand license scope; the welcome screen is local presentation, without automatic wallet consent or artificial loading. Own YLDX visuals and code implement the reference's general navigation patterns;
 no reference artwork, private frames or user data are published. The prior video
 review sampled 28 frames, not every intermediate action. See the
 [screen parity map](docs/APE-SCREEN-PARITY-2026-12-10.md) and
@@ -117,8 +117,10 @@ npm, lifecycle scripts or credentials.
 remaining real-wallet, Telegram-device, bot, supplier and operator review gates.
 
 
-The 0.4.1 visual update enlarges the initial balance and card artwork, reduces
+The 0.4.2 visual update enlarges the initial balance and card artwork, reduces
 repeated home copy and places card terms in a native disclosure. An unconnected
 initial screen displays 0 with an explicit unconnected label; it is not a chain
 observation. A connected wallet whose balance has not been fetched still shows
 unknown, never an invented zero. Exact observed units remain unchanged.
+
+The 0.4.2 home composition has four primary actions, three original-art promotions, ten compact service shortcuts and a bounded local-history summary. Service exploration is separate from fulfilment: commercial providers remain unconfigured. Native Telegram header/background/bottom-bar styling and a version-gated, explicitly requested home-screen shortcut are presentation features. A hosted page alone does not establish a configured Telegram bot or real iOS/Android Telegram acceptance.

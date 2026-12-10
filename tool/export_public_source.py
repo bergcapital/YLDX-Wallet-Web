@@ -11,16 +11,20 @@ import re
 import secrets
 import subprocess
 import zipfile
+import zlib
 
 POLICY = 'publication/web-source-files.json'
 MANIFEST = 'PUBLICATION-MANIFEST.json'
 MAX_FILES, MAX_FILE, MAX_TOTAL = 256, 1024 * 1024, 16 * 1024 * 1024
+SERVICE_ICONS = 'web/service-icons-3d.png'
+MAX_SERVICE_ICONS_FILE = 2 * 1024 * 1024
 ROOT_FILES = {'LICENSE', 'NOTICE', 'SECURITY.md', 'THIRD_PARTY.md',
               'package.json', '.gitignore', 'README.md'}
 ROOTS = {'web', 'test', 'tool', 'docs', 'publication', '.github'}
 EXTENSIONS = {'.md', '.mjs', '.py', '.json', '.html', '.css', '.svg', '.yml'}
 FORBIDDEN_NAMES = {'DECISIONS.md', 'HANDOFF.md', 'MIGRATION-MAP.md'}
 BRAND = {
+    SERVICE_ICONS: 'ecbdd4f56809b4e5b5bf5395f28f2126d4e9daa5816564541b44ac03ec98f583',
     'web/defiguru-brain.webp': 'c55a3403b0553b8f54b2ea6552c7d9a91c1fb5dc5485cfa01aaa6d32be6b37bc',
     'web/ton-icon-180.png': 'a6f520d978f619a1feeb6d1f93e1a76bb2e3344efc3f7fe5a20b3525d3ac55c0',
     'web/mark.svg': 'd271e511c9a769f81548c3c3656bc6aa508acfdeb54460e05c9576e39bf84e31',
@@ -44,6 +48,10 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def file_limit(path):
+    return MAX_SERVICE_ICONS_FILE if path == SERVICE_ICONS else MAX_FILE
+
+
 def safe_path(value):
     if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9._/-]{1,180}', value):
         raise ValueError('Invalid publication path.')
@@ -58,6 +66,16 @@ def safe_path(value):
 
 
 def scan(path, data):
+    if path == SERVICE_ICONS:
+        if (len(data) != 1853121 or len(data) > MAX_SERVICE_ICONS_FILE or
+                sha(data) != BRAND[path] or
+                data[:16] != b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR' or
+                int.from_bytes(data[16:20], 'big') != 1619 or
+                int.from_bytes(data[20:24], 'big') != 971 or
+                data[24:29] != b'\x08\x06\x00\x00\x00' or
+                data[29:33] != zlib.crc32(data[12:29]).to_bytes(4, 'big')):
+            raise ValueError('Unreviewed YLDX service atlas PNG.')
+        return
     if path == 'web/ton-icon-180.png':
         if len(data) != 2335 or sha(data) != BRAND[path] or data[:8] != b'\x89PNG\r\n\x1a\n' or data[16:24] != b'\x00\x00\x00\xb4\x00\x00\x00\xb4':
             raise ValueError('Unreviewed brand PNG.')
@@ -98,6 +116,8 @@ def policy_rows(data):
         if not isinstance(row, dict) or set(row) != {'source', 'path', 'license'}:
             raise ValueError('Invalid publication entry.')
         safe_path(row['source']); safe_path(row['path'])
+        if SERVICE_ICONS in (row['source'], row['path']) and row['path'] != row['source']:
+            raise ValueError('The reviewed service atlas PNG path cannot be renamed.')
         if row['source'] == 'web/defiguru-brain.webp' and row['path'] != row['source']:
             raise ValueError('The reviewed brand WebP path cannot be renamed.')
         if row['path'] in paths or row['path'] == MANIFEST:
@@ -138,7 +158,7 @@ def snapshot(repo, revision='HEAD'):
         if mode not in ('100644', '100755') or kind != 'blob':
             raise ValueError('Missing, linked or non-file source: ' + source)
         size = int(git(repo, 'cat-file', '-s', blob).decode('ascii').strip())
-        if size > MAX_FILE:
+        if size > file_limit(source):
             raise ValueError('Oversized publication input: ' + source)
         data = git(repo, 'cat-file', 'blob', blob)
         scan(source, data)

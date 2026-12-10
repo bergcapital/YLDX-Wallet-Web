@@ -3,10 +3,10 @@
 import {loadTonSdk,TonConnectPort} from './ton-connect-port.mjs';
 import {TonWalletRepository} from './ton-wallet-repository.mjs';
 import {tonPublicJournal,loadTonHistory} from './ton-journal.mjs';
-import {formatNanoTon} from './ton-domain.mjs';
+import {formatNanoTon,parseTonAddress,TON_MAX_NANOTON} from './ton-domain.mjs';
 
 const words={
-  ru:{connect:'Подключить кошелёк',receive:'Получить test TON',send:'Отправить test TON',history:'История TON',testnet:'Только TON testnet · −3',
+  ru:{mainnet:'Баланс TON',mainnetNetwork:'TON mainnet · только просмотр',mainnetNote:'Публичный адрес передаётся через YLDX провайдеру Toncenter. Это просмотр баланса, без подключения, ключей и права перевода.',mainnetAddress:'Публичный TON-адрес',mainnetConsent:'Разрешаю запросить публичный баланс этого адреса в TON mainnet.',mainnetRead:'Посмотреть баланс',mainnetUnknown:'Баланс недоступен. Это не нулевой баланс. Попробуйте позже.',mainnetInvalid:'Укажите полный TON mainnet адрес с правильной контрольной суммой или basechain raw-адрес.',mainnetObserved:'Публичное наблюдение Toncenter',connect:'Подключить кошелёк',receive:'Получить test TON',send:'Отправить test TON',history:'История TON',testnet:'Только TON testnet · −3',
     scope:'Ключи и подпись остаются в выбранном внешнем кошельке. Seed-фразу сюда вводить не нужно.',
     consent:'Разрешаю загрузить официальный TON Connect SDK с unpkg и список кошельков с GitHub. Выбранный bridge получит данные соединения; аналитика SDK отключена. После отдельного запроса публичный адрес и хэши проходят через YLDX к Toncenter/TonAPI для проверки. Ключи соединения хранятся в памяти страницы, публичная история переводов — в этом браузере.',
     load:'Показать кошельки',choose:'Выберите кошелёк',picker:'Полный официальный реестр. Доступность зависит от функций и установленного приложения.',
@@ -26,7 +26,7 @@ const words={
     error:'Действие не завершено. Проверьте кошелёк и сохранённую историю перед повтором.',badAddress:'Проверьте полный testnet-only non-bounceable адрес другого получателя и его контрольную сумму.',badAmount:'Укажите положительную сумму TON, не более 9 знаков после точки.',fees:'Недостаточно доступного TON с остатком на комиссию. Проверьте баланс и подготовьте новую проверку.',expired:'Адрес, сеть или срок проверки изменились. Подготовьте перевод заново.',
     rejectedError:'Запрос отклонён в кошельке. Автоматического повтора нет.',unknownError:'Результат отправки неизвестен. Запрос сохранён; не повторяйте перевод до сверки.',consentRevoked:'Согласие отозвано. Проверьте уже открытый запрос и разрешения в выбранном кошельке.',
   },
-  en:{connect:'Connect wallet',receive:'Receive test TON',send:'Send test TON',history:'TON history',testnet:'TON testnet only · −3',
+  en:{mainnet:'TON balance',mainnetNetwork:'TON mainnet · read only',mainnetNote:'This public address is sent through YLDX to Toncenter. This only reads a balance, without connection, keys or transfer authority.',mainnetAddress:'Public TON address',mainnetConsent:'Allow a public balance lookup for this address on TON mainnet.',mainnetRead:'View balance',mainnetUnknown:'Balance unavailable. This is not a zero balance. Try again later.',mainnetInvalid:'Enter a complete checksummed TON mainnet address or a basechain raw address.',mainnetObserved:'Public Toncenter observation',connect:'Connect wallet',receive:'Receive test TON',send:'Send test TON',history:'TON history',testnet:'TON testnet only · −3',
     scope:'Keys and signing stay in your chosen external wallet. Do not enter a recovery phrase here.',
     consent:'Allow the official TON Connect SDK from unpkg and wallet registry from GitHub. The selected bridge receives connection data; SDK analytics is off. On a separate request, public addresses and hashes pass through YLDX to Toncenter/TonAPI for checks. Connection keys stay in page memory; public transfer history is stored in this browser.',
     load:'Show wallets',choose:'Choose wallet',picker:'The complete official registry. Availability depends on features and installed apps.',unavailable:'unavailable here',approve:'Request connection',continue:'Continue in wallet',waiting:'Check the selected wallet. Approve the connection there.',
@@ -82,7 +82,7 @@ export function createAppWallet({document:doc,window:win,showSheet,onChange=()=>
     if(active===previous)closed(previous);
   }
   function closed(context){
-    if(context.closed)return;context.closed=true;context.revision++;
+    if(context.closed)return;context.closed=true;context.revision++;context.watchController?.abort();context.watchResult=null;context.watchAddress='';
     if(active===context)active=null;
     if(context.kind==='send')repo?.cancelReview();
     if(context.kind==='connect'&&context.connecting){
@@ -92,9 +92,9 @@ export function createAppWallet({document:doc,window:win,showSheet,onChange=()=>
   }
   function open(kind){
     if(disposed)return;closeActive();
-    const context={kind,closed:false,revision:0,container:null,close:null,status:storageError?'storage':'',error:storageError,rows:[],selection:'',link:null,consent:consented,recipient:'',amount:'',connecting:false};
+    const context={kind,closed:false,revision:0,container:null,close:null,status:kind==='mainnet'?'':storageError?'storage':'',error:kind==='mainnet'?false:storageError,rows:[],selection:'',link:null,consent:consented,recipient:'',amount:'',connecting:false};
     active=context;
-    context.close=showSheet({title:t(kind),description:t('testnet'),render(container){context.container=container;paint(context);},onClose(){closed(context);}});
+    context.close=showSheet({title:t(kind),description:t(kind==='mainnet'?'mainnetNetwork':'testnet'),render(container){context.container=container;paint(context);},onClose(){closed(context);}});
     return context;
   }
   function button(label,action,handler,disabled=false){const el=node('button',t(label),'button app-wallet-button');el.type='button';el.disabled=disabled;el.setAttribute('data-wallet-action',action);el.addEventListener('click',handler);return el;}
@@ -110,10 +110,46 @@ export function createAppWallet({document:doc,window:win,showSheet,onChange=()=>
     if(context.kind==='receive')renderReceive(context,container,state);
     if(context.kind==='send')renderSend(context,container,state);
     if(context.kind==='history')renderHistory(context,container,state);
+    if(context.kind==='mainnet')renderMainnet(context,container);
     if(storageError&&context.status!=='storage'){const warning=paragraph('storage','app-wallet-status');warning.setAttribute('role','alert');container.append(warning);}
     if(context.status){const status=paragraph(context.status,'app-wallet-status');status.setAttribute('role',context.error?'alert':'status');container.append(status);}
     if(busy)container.setAttribute('aria-busy','true');else container.removeAttribute('aria-busy');
   }
+  function renderMainnet(context,container){
+    const presentation=(context.watchPresentation??0)+1;context.watchPresentation=presentation;
+    container.append(paragraph('mainnetNote'));
+    const form=node('form'),label=node('label',t('mainnetAddress')),input=node('input');
+    input.type='text';input.value=context.watchAddress??'';input.maxLength=80;input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('data-wallet-action','watch-address');label.append(input);form.append(label);
+    const consentLabel=node('label','','app-wallet-consent'),check=node('input');check.type='checkbox';check.checked=context.watchConsent===true;check.setAttribute('data-wallet-action','watch-consent');consentLabel.append(check,node('span',t('mainnetConsent')));form.append(consentLabel);
+    const result=node('div','','app-mainnet-observation'),message=node('p','','app-wallet-note');
+    const submit=button('mainnetRead','watch-balance',load,!check.checked||context.watchBusy);form.append(submit);container.append(form,result,message);
+    function draw(){result.replaceChildren(node('strong',context.watchResult?formatNanoTon(context.watchResult.units)+' TON':'—','app-wallet-balance'));if(context.watchResult)result.append(node('p',t('mainnetObserved')+' · '+new Date(context.watchResult.observedAt).toISOString(),'app-wallet-note'));message.textContent=context.watchMessage?t(context.watchMessage):'';}
+    function invalidate(){context.revision++;context.watchController?.abort();context.watchController=null;context.watchResult=null;context.watchMessage='';context.watchBusy=false;submit.disabled=!context.watchConsent;draw();}
+    input.addEventListener('input',()=>{if(!current(context)||context.watchPresentation!==presentation)return;context.watchAddress=input.value;invalidate();});
+    check.addEventListener('change',()=>{if(!current(context)||context.watchPresentation!==presentation)return;context.watchConsent=check.checked===true;invalidate();});
+    form.addEventListener('submit',event=>{event.preventDefault();void load();});
+    async function load(){
+      if(!current(context)||context.watchPresentation!==presentation||context.watchBusy||context.watchConsent!==true)return;
+      context.watchAddress=input.value;context.watchResult=null;context.watchMessage='';let address;
+      try{const parsed=parseTonAddress(input.value.trim(),{allowRaw:true});if(parsed.testOnly===true)throw Error();address=parsed.raw;}catch{context.watchMessage='mainnetInvalid';draw();return;}
+      if(typeof win.fetch!=='function'){context.watchMessage='mainnetUnknown';draw();return;}
+      const revision=++context.revision,controller=new AbortController();context.watchController=controller;context.watchBusy=true;submit.disabled=true;message.textContent=t('busy');
+      const timer=setTimeout(()=>controller.abort(),8000);
+      try{
+        const url=new URL('/api/ton/mainnet/balance',win.location.origin);url.searchParams.set('address',address);
+        const response=await win.fetch(url,{method:'GET',headers:{Accept:'application/json'},credentials:'omit',redirect:'error',signal:controller.signal});
+        if(!response.ok||response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')throw Error();
+        const length=response.headers.get('content-length');if(length&&(!/^\d+$/.test(length)||Number(length)>4096))throw Error();
+        const reader=response.body?.getReader();if(!reader)throw Error();const decoder=new TextDecoder('utf-8',{fatal:true});let text='',bytes=0;
+        try{for(;;){const item=await reader.read();if(item.done)break;bytes+=item.value.byteLength;if(bytes>4096)throw Error();text+=decoder.decode(item.value,{stream:true});}text+=decoder.decode();}catch(error){await reader.cancel().catch(()=>{});throw error;}
+        const data=JSON.parse(text);if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).sort().join(',')!=='address,nanoTon,network'||data.network!=='-239'||data.address!==address||typeof data.nanoTon!=='string'||!/^(?:0|[1-9][0-9]{0,19})$/.test(data.nanoTon)||BigInt(data.nanoTon)>TON_MAX_NANOTON)throw Error();
+        if(current(context)&&context.revision===revision&&!controller.signal.aborted)context.watchResult={units:BigInt(data.nanoTon),observedAt:now()};
+      }catch{if(current(context)&&context.revision===revision){context.watchResult=null;context.watchMessage='mainnetUnknown';}}
+      finally{clearTimeout(timer);if(current(context)&&context.revision===revision){context.watchBusy=false;context.watchController=null;paint(context);}}
+    }
+    draw();
+  }
+  function openMainnetBalance(){return open('mainnet');}
   function renderConnect(context,container,state){
     container.append(paragraph('scope'));
     const label=node('label','','app-wallet-consent'),check=node('input');check.type='checkbox';check.checked=context.consent;check.setAttribute('data-wallet-action','consent');
@@ -230,5 +266,5 @@ export function createAppWallet({document:doc,window:win,showSheet,onChange=()=>
   win.addEventListener('pagehide',pagehide);
   function dispose(){if(disposed)return;disposed=true;closeActive();win.removeEventListener('pagehide',pagehide);repo?.dispose();port?.dispose();repo=null;port=null;}
   emit();
-  return {snapshot,openConnect,openReceive,openSend,openHistory,refreshBalance,disconnect,dispose};
+  return {snapshot,openConnect,openReceive,openSend,openHistory,openMainnetBalance,refreshBalance,disconnect,dispose};
 }
