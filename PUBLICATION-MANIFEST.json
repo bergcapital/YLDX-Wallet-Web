@@ -42,12 +42,12 @@
       "source": "NOTICE"
     },
     {
-      "bytes": 8136,
-      "gitBlob": "1bbfd837f1990007f5c84cc7e44b29375fe766cf",
+      "bytes": 8516,
+      "gitBlob": "d10e2e0b089fbd46c2cc21672b91caa1a055656c",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "README.md",
-      "sha256": "17ae21fe180f1cee37e1467e44b4189629c036d9ae976b05947f03d61719a208",
+      "sha256": "3c55da3e7cb1bde0c83dcdcd1b7d419965f156a7f647b91190d153619d766814",
       "source": "publication/WEB-README.md"
     },
     {
@@ -267,12 +267,12 @@
       "source": "package.json"
     },
     {
-      "bytes": 8136,
-      "gitBlob": "1bbfd837f1990007f5c84cc7e44b29375fe766cf",
+      "bytes": 8516,
+      "gitBlob": "d10e2e0b089fbd46c2cc21672b91caa1a055656c",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "publication/WEB-README.md",
-      "sha256": "17ae21fe180f1cee37e1467e44b4189629c036d9ae976b05947f03d61719a208",
+      "sha256": "3c55da3e7cb1bde0c83dcdcd1b7d419965f156a7f647b91190d153619d766814",
       "source": "publication/WEB-README.md"
     },
     {
@@ -511,11 +511,11 @@
     },
     {
       "bytes": 2350,
-      "gitBlob": "6bae6ad6fdd41ec7706cbef3f3a7441629ac63e9",
+      "gitBlob": "5f8723063a7e995c34b9c9d76b0619e6839a9289",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "tool/build.mjs",
-      "sha256": "70796d5bfb219f471ff723be54f272db501f1cdb6dcb0c672699c79b05a6533c",
+      "sha256": "c82776d479f0ff55c213170c4cf8cfa498e5df95d712d5e8727923916cf8a950",
       "source": "tool/build.mjs"
     },
     {
@@ -807,12 +807,12 @@
       "source": "web/explorer.html"
     },
     {
-      "bytes": 14524,
-      "gitBlob": "4f14edcd37ef9c2cca83b87a59f0e5315d1455a1",
+      "bytes": 18485,
+      "gitBlob": "7f63e170f35d6a6764b1b00ce6bd4d8b5506da9b",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/index.html",
-      "sha256": "fca2661809cc52970e3a8f1e43c1199d238a1f66a48c42b0176def18e63c7217",
+      "sha256": "73e98fc76c23fc5773134e115607425579b190f25edb1aaa224366185b206228",
       "source": "web/index.html"
     },
     {
@@ -834,30 +834,30 @@
       "source": "web/mark.svg"
     },
     {
-      "bytes": 50787,
-      "gitBlob": "06bdc58498c7fc524196a487b3f4753cdc5c9a5a",
+      "bytes": 56979,
+      "gitBlob": "bcc3a81ce2cc8563f4d360b1e2ac4a74217618d4",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.css",
-      "sha256": "800efff4ff54ec382427ea27889576c7d2ee6a0c23491105346c6c90b264a5ee",
+      "sha256": "3575c0bf93e644f6ea365c0d8136620fe16773072df3605d7116b2fd9664530f",
       "source": "web/miniapp.css"
     },
     {
-      "bytes": 14451,
-      "gitBlob": "8133a6bdba142b5705b81b21413d35f3759f717c",
+      "bytes": 18412,
+      "gitBlob": "1dd8c19c933f8153f92127d3b17b404fe233aba6",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.html",
-      "sha256": "a41879429ef6af7edd4a19cf0910c79d5495f14cd73fe55d8c79f385b801848a",
+      "sha256": "3ef89dd1c3369e332e9745bcfec2e5d36647f31e4f96ff19fc2c1c0d59d6c98e",
       "source": "web/miniapp.html"
     },
     {
-      "bytes": 27380,
-      "gitBlob": "3d816a808dd5fb5857459c3700c722aa800ca895",
+      "bytes": 28671,
+      "gitBlob": "3f648472ecb8016b4b7219140325bfca9301be8a",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.mjs",
-      "sha256": "a9e721b5b4428ac02ec0a8a9b5ab3fd0cc18307c7a20001aef7090bfdefba974",
+      "sha256": "2cf7c7d1a2543098e65a4e5526e62a3541a10d058ad8c37b14f457542483cba1",
       "source": "web/miniapp.mjs"
     },
     {
@@ -1108,6 +1108,6 @@
   "policySha256": "a83f975f29032609b2a777624189b7306cf1f688984c4756e87bd87b92d999a0",
   "schema": "yldx.web-publication.v1",
   "scope": "web source only; native mobile excluded",
-  "sourceCommit": "356ab4314a09092edb8b389d09eccdd513319991",
-  "sourceTree": "e29d063e2d1a8fce8a029f66774c84fcb78c8211"
+  "sourceCommit": "64b10a99f352ea232382c413e3c3b6953a90da49",
+  "sourceTree": "27ee646b4adbdc68598f1cef3d0a4d7dd5e0a7e5"
 }

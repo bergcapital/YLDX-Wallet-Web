@@ -81,3 +81,45 @@ html[data-theme=light] .app-promo{color:#f3eefb}html[data-theme=light] .app-home
 .app-promo-gamepad{font-size:0!important;border:0;border-radius:0;box-shadow:none;background-color:transparent;background-image:url('./service-icons-3d.png');background-size:500% 300%;background-position:0 50%;background-repeat:no-repeat;width:115px;height:115px;left:6px;bottom:-6px;transform:rotate(-8deg)}.app-promo-gamepad:before,.app-promo-gamepad:after{content:none}
 @media(min-width:1120px){.app-tools-grid .app-tool .app-tool-icon{width:72px;height:72px}.app-quick-actions>button>span:first-child:before{width:64px;height:64px}.app-promo-gamepad{width:145px;height:145px;left:28px;bottom:-15px}}
 @media(max-width:350px){.app-tools-grid .app-tool .app-tool-icon{width:51px;height:51px}.app-quick-actions>button>span:first-child:before{width:49px;height:49px}}
+
+/* Fixed public product navigation, in the owner's requested order. */
+.app-ecosystem{min-width:0;margin:0 0 23px}
+.app-ecosystem-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.app-ecosystem-heading h2{margin:0;color:var(--muted);font-size:8px;font-weight:500;letter-spacing:.16em}
+.app-ecosystem-heading>span{font-size:9px;color:var(--muted)}
+.app-ecosystem-track{display:flex;gap:12px;max-width:100%;min-width:0;padding:3px 2px 9px;margin:0 -2px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#a392ff55 transparent}
+.app-ecosystem-track:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:26px}
+.app-ecosystem-card{position:relative;display:flex;flex:0 0 calc(100% - 23px);min-width:0;min-height:166px;overflow:hidden;isolation:isolate;scroll-snap-align:start;border:1px solid #c7b9ff35;border-radius:25px;padding:20px;text-decoration:none;color:#f4f3fc;background:radial-gradient(ellipse at 85% 40%,#8d5be747,transparent 65%),linear-gradient(125deg,#282235,#17151e);box-shadow:inset 0 1px #fff2,0 6px 24px #08080c30;transition:border-color .2s,box-shadow .2s}
+.app-ecosystem-card:before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,#fff1,transparent 35%);pointer-events:none}
+.app-ecosystem-card:hover{border-color:#d0c0ff70;box-shadow:inset 0 1px #fff3,0 8px 26px #8f68c51c}
+.app-ecosystem-card:focus-visible{outline:2px solid #d5c7ff;outline-offset:-4px}
+.app-ecosystem-copy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;width:65%;max-width:220px;gap:7px}
+.app-ecosystem-copy>small{font-size:7px;letter-spacing:.14em;color:#cbc1df;line-height:1}
+.app-ecosystem-copy>strong{font-size:29px;font-weight:650;letter-spacing:-.055em;line-height:.98;max-width:180px}
+.app-ecosystem-copy>span:not(.app-ecosystem-cta){font-size:9px;line-height:1.45;max-width:170px;color:#c7c0d5}
+.app-ecosystem-cta{display:flex;align-items:center;gap:21px;font-size:9px;margin-top:3px;color:#e5dcff}
+.app-ecosystem-cta>span:last-child{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid #d0bdff55;background:#c9b6ff12;font-size:15px}
+.app-ecosystem-art{position:absolute;z-index:1;right:-7px;bottom:-6px;width:170px;height:164px;pointer-events:none}
+.app-ecosystem-brain{right:-15px;bottom:-4px;width:185px;height:185px;opacity:.86}
+.app-ecosystem-brain img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 38%,transparent 73%)}
+.app-ecosystem-whitelabel{background:radial-gradient(ellipse at 88% 40%,#bdb4e244,transparent 70%),linear-gradient(120deg,#292631,#18171d)}
+.app-ecosystem-stack{transform:rotate(-13deg);right:4px;bottom:-6px}
+.app-ecosystem-stack i{position:absolute;display:grid;place-items:center;width:82px;height:103px;top:31px;left:45px;border:1px solid #d4cbff8f;border-radius:15px;background:linear-gradient(125deg,#e4dbffb3,#8c78b9ad 35%,#3b304d);box-shadow:inset 2px 2px 8px #fff5,4px 8px 16px #0d091f66;transform:translate(-23px,-10px) rotate(-13deg)}
+.app-ecosystem-stack i:nth-child(2){transform:translate(-10px,-3px) rotate(-2deg);background:linear-gradient(125deg,#b7a4ec,#584473 70%)}
+.app-ecosystem-stack i:last-child{transform:translate(6px,8px) rotate(10deg);background:linear-gradient(130deg,#d9ccfb,#ab8ee0 38%,#594474)}
+.app-ecosystem-stack img{width:38px;height:38px;opacity:.9}
+.app-ecosystem-trading{background:radial-gradient(ellipse at 90% 50%,#7d75dd48,transparent 70%),linear-gradient(120deg,#222235,#14151f)}
+.app-ecosystem-chart{display:flex;align-items:flex-end;justify-content:center;gap:9px;padding:27px 15px 28px;transform:rotate(-10deg)}
+.app-ecosystem-chart>i{width:20px;height:34px;border-radius:6px;border:1px solid #d8cfff9c;background:linear-gradient(110deg,#e5d7ff,#8b70d1 58%,#463157);box-shadow:inset 3px 1px 5px #fff7,5px 5px 0 #49335d,9px 10px 18px #0a071b70}
+.app-ecosystem-chart>i:nth-child(2){height:65px}.app-ecosystem-chart>i:nth-child(3){height:48px}.app-ecosystem-chart>i:nth-child(4){height:92px}
+.app-ecosystem-sprite{position:absolute;width:135px;height:135px;background-image:url('./service-icons-3d.png');background-size:500% 300%;background-repeat:no-repeat;filter:drop-shadow(0 10px 10px #0a061e50)}
+.app-ecosystem-chart .app-ecosystem-sprite{background-position:50% 100%;width:81px;height:81px;right:-4px;top:11px;transform:rotate(12deg)}
+.app-ecosystem-prediction{background:radial-gradient(ellipse at 85% 55%,#a575cd44,transparent 68%),linear-gradient(120deg,#28202f,#17141e)}
+.app-ecosystem-orbits>i{position:absolute;width:79px;height:79px;right:13px;top:35px;border-radius:50%;background:radial-gradient(circle at 30% 23%,#f8f2ff,#c4a4ef 19%,#70528e 60%,#2d1f42);box-shadow:inset -5px -5px 10px #130a2550,7px 12px 20px #0a061e55}
+.app-ecosystem-orbits>i:nth-child(2){width:53px;height:53px;right:76px;top:88px;background:radial-gradient(circle at 30% 22%,#fff,#cabfe2 25%,#746784 65%,#32283e)}
+.app-ecosystem-orbits .app-ecosystem-sprite{width:86px;height:86px;right:61px;top:9px;background-position:75% 0;transform:rotate(-17deg)}
+.app-ecosystem-terrasim{background:radial-gradient(ellipse at 85% 50%,#a4a8df3c,transparent 70%),linear-gradient(120deg,#23242e,#15161d)}
+.app-ecosystem-terra .app-ecosystem-sprite{width:155px;height:155px;right:-1px;top:0;background-position:75% 50%;transform:rotate(-12deg)}
+.app-ecosystem-terra>i{position:absolute;right:20px;bottom:15px;width:128px;height:23px;border:1px solid #e0d4ff55;border-radius:50%;background:radial-gradient(ellipse,#b194db52,transparent 68%);transform:rotate(-9deg);z-index:-1}
+@media(min-width:1120px){.app-ecosystem-card{flex-basis:82%;min-height:177px;padding:22px 24px}.app-ecosystem-copy>strong{font-size:34px;max-width:240px}.app-ecosystem-copy>span:not(.app-ecosystem-cta){font-size:10px;max-width:230px}.app-ecosystem-art{right:10px}.app-ecosystem-brain{width:209px;height:209px;bottom:-18px;right:-7px}}
+@media(prefers-reduced-motion:reduce){.app-ecosystem-card{transition:none}}html[data-motion=reduce] .app-ecosystem-card{transition:none}
