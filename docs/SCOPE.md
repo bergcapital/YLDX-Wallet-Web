@@ -1,0 +1,103 @@
+# YLDX Wallet scope
+
+> 10 December 2026: the expanded product target is recorded in [the service plan](SERVICE-PLAN-2026-12-10.md). Future partner/dApp/multichain modules are planned scope, not enabled features of the historical mobile candidate or this read-only web release. The evidence below retains its original checkpoint.
+
+Status: private audit preparation, 18 October 2026. This document defines the
+standalone product boundary; it is not evidence of deployment, a completed
+security audit, store acceptance or production custody.
+
+## Product boundary
+
+The public web address explorer added in 0.3.1 reads Ethereum, Base and Sepolia
+addresses without wallet connection. It has no signing authority. A fixed-host,
+read-only proxy provides public RPC/indexer responses; tokens and normal
+transactions have bounded, incomplete coverage. Base automatic discovery is
+currently unavailable; native balance and manual contract inspection remain
+separate. Canonical Uniswap v2 fungible LP identification and an optional pool
+APY estimate do not establish wallet profit. See
+[WEB-EXPLORER-RELEASE.md](WEB-EXPLORER-RELEASE.md).
+
+YLDX Wallet is intended to be user-controlled wallet software. The standalone
+product excludes cards, issuer onboarding, investing, managed strategies,
+rebalancing, lending, yield recommendations and promises of returns. Asset
+holdings describe public token quantities, not a managed investment portfolio.
+Removing these functions narrows the product; it does not establish a legal
+exemption by itself.
+
+The separate transfer companion is limited to an explicitly connected external
+wallet/provider and Ethereum Sepolia, chain ID `11155111`. It must not accept,
+generate, import, store, back up or transmit recovery phrases or private keys.
+The external wallet retains custody and its own confirmation interface. Merely
+connecting an address does not prove ownership; a returned transaction hash does
+not prove mining or success. The web transfer scope remains Sepolia-only; it has no automatic network fallback.
+
+Mobile 0.3.0+10 adds an explicitly compiled Ethereum profile, isolated from default Sepolia. It supports the same narrow native ETH/standard ERC20 transfer intent, with a strict native handshake and separate custody/storage identities. Source and host verification are not mainnet custody acceptance. [Immutable profile contract](MAINNET-PROFILE-CONTRACT.md), [candidate report](MAINNET-RELEASE-2026-10-18.md).
+
+Planned asset support is public native-ETH/token observation and individually
+reviewed manual transfers. Each supported token is identified by network and
+contract, not its symbol. LP holdings require explicit protocol/standard
+identification: a fungible receipt and an NFT position are different assets.
+Unsupported positions remain view-only or unavailable. Displaying a holding
+does not promise that it is transferable, redeemable or worth a quoted amount.
+
+## What existing evidence covers
+
+| Component | Established boundary | Not established for this standalone repository |
+|---|---|---|
+| Recovered Android baseline `0.2.3+5` | Separate native Sepolia ETH wallet; recorded minified-artifact crypto/vault/recovery execution on an API36 ARM64 emulator with 16 KB pages | Standalone mobile export/build, physical-device acceptance, full human backup, mainnet, ERC20/LP transfer or publisher signing |
+| iOS `0.2.6+8` | Unsigned device compilation passed; four native SDK XCTest cases compiled for simulator arm64/x86_64, with zero executed | UIKit/Keychain/WalletCore iOS runtime acceptance, human backup, physical-device acceptance, publisher-signed archive or IPA |
+| Current mobile source `0.3.0+10` | 275 default host tests + one historical opt-in iOS skip, 17 Ethereum controls, clean analyzer; isolated native/Dart profiles and EN/RU review copy | Device custody acceptance for this version, mainnet financial outcome, independent audit, publisher signing or store submission; see the candidate report for exact build evidence |
+| Web `0.3.2` | 156 passing web tests; exact fifteen-asset public HTTPS release, browser address search and brandbook glass layout; separate external-wallet Sepolia transfer companion | Native mobile custody, complete portfolio/DeFi coverage, wallet P&L, independent security audit or store approval |
+| Mobile ERC20/LP support `0.2.4+6` | Implemented manual standard ERC20 flow, native-derived calldata, bounded simulation and finalized event reconciliation | Public-chain token transfer outcome, independent audit, physical-device and iOS runtime acceptance |
+
+The separate `0.2.5` public LP test used a memory-only SDK harness and verified
+one finalized Sepolia transfer. It did not prove the native vault, human backup,
+device authentication or the current mobile application's complete user path.
+See the versioned receipts in [BUILD-REPORT.md](BUILD-REPORT.md). Current web
+scope and the exact deployed manifest are in
+[WEB-EXPLORER-RELEASE.md](WEB-EXPLORER-RELEASE.md); the read-only explorer remains
+a web feature rather than a feature shipped in Flutter 0.3.0.
+
+The recovered baseline is `BergMindset/yldx_mobile_card`, PR11 merge
+`c93abe23b6f84635126fb4f65327506a12941dd0`. Its historical results do not
+transfer automatically to new entry points, changed source, new binaries or a
+website. The separate native-only mobile project has one standalone entry point
+and no full-product modules. Current source, host, Android artifact/runtime and
+iOS limitation evidence is recorded in [BUILD-REPORT.md](BUILD-REPORT.md), with
+reproduction commands in [MOBILE-RELEASE.md](MOBILE-RELEASE.md). Web mocked-provider
+cases are not a real wallet/chain acceptance result.
+The original full product remains separately preserved.
+
+## Features excluded from this launch boundary
+
+- Server-held keys, recovery phrases, remote signing authority or account-based
+  recovery of a seed.
+- Automatic transfers, operator mandates, investment recommendations, swaps,
+  bridges, deposits/redemptions or staking actions disguised as transfers.
+- Arbitrary calldata, `approve`/permit flows, unlimited allowances and blind
+  signing. A later proposal needs its own threat model and review.
+- Cards, issuer/KYC/funding/settlement services and production account APIs.
+- Hidden routes or remotely enabled investment features. Website copy, store
+  listings, review notes and actual binaries must describe the same functions.
+
+## Regulatory and store interpretation
+
+MiCA recital 83 distinguishes non-custodial wallet software providers, while
+Article 3 separately defines advice, discretionary portfolio management and
+transfers on behalf of clients. Whether an actual service crosses those
+boundaries depends on its operations, authority and territories. Token rights
+also matter; exclusion from MiCA does not mean exclusion from other law.
+[MiCA official text](https://eur-lex.europa.eu/eli/reg/2023/1114/oj/eng)
+
+Google excludes non-custodial wallets from its specific Cryptocurrency
+Exchanges and Software Wallets policy; other policies and the financial
+features declaration still apply.
+[Wallet policy](https://support.google.com/googleplay/android-developer/answer/16329703?hl=en),
+[financial declaration](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en)
+
+Apple requires organization enrollment for cryptocurrency wallet providers,
+complete reviewable functionality and truthful disclosure of features. Moving
+a function to a website is not a policy or licensing workaround.
+[App Review Guidelines, sections 2.1, 2.5.19 and 3.1.5](https://developer.apple.com/app-store/review/guidelines/)
+
+No statement here grants a license, regulatory approval or store eligibility.

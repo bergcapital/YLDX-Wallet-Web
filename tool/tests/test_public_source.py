@@ -1,0 +1,257 @@
+# SPDX-License-Identifier: Apache-2.0
+import copy
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+import io
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+export = load('public_export', ROOT / 'tool/export_public_source.py')
+verify = load('public_verify', ROOT / 'tool/verify_public_source.py')
+
+
+class PublicSourceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix='yldx-source-tests-')
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name).resolve()
+        self.repo = self.base / 'source'
+        self.repo.mkdir()
+        self.rows = []
+        for name in ['README.md', 'LICENSE', 'NOTICE', 'SECURITY.md', 'package.json',
+                     'web/mark.svg', 'web/wordmark.svg', 'tool/verify_public_source.py',
+                     'web/app.mjs', export.POLICY]:
+            self.rows.append({'source': name, 'path': name,
+                              'license': 'LicenseRef-YLDX-Brand' if name in export.BRAND else 'Apache-2.0'})
+            value = ((ROOT / name).read_bytes() if name in export.BRAND else
+                     b'{"name":"fixture"}\n' if name.endswith('.json') else b'fixture text\n')
+            self.put(name, value)
+        self.write_policy()
+        self.git('init', '--quiet')
+        self.commit()
+
+    def put(self, name, data):
+        file = self.repo / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(data)
+
+    def git(self, *args):
+        return subprocess.check_output(['git', *args], cwd=self.repo, stderr=subprocess.DEVNULL).decode().strip()
+
+    def commit(self):
+        self.git('add', '--all')
+        self.git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                 'commit', '--quiet', '-m', 'Fixture source')
+        return self.git('rev-parse', 'HEAD')
+
+    def write_policy(self):
+        self.put(export.POLICY, (json.dumps({'schema': 'yldx.web-publication-policy.v1',
+                                          'files': self.rows}) + '\n').encode())
+
+    def snapshot(self):
+        return export.snapshot(self.repo)
+
+    def extracted(self):
+        payload, manifest = self.snapshot()
+        folder = self.base / 'extracted'
+        folder.mkdir()
+        for name, (data, mode) in payload.items():
+            path = folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            path.chmod(mode & 0o777)
+        return folder, manifest
+
+    def test_export_reads_pinned_git_objects_and_ignores_dirty_and_untracked_secrets(self):
+        commit = self.git('rev-parse', 'HEAD')
+        old = (self.repo / 'web/app.mjs').read_bytes()
+        self.put('web/app.mjs', b'dirty local data never exported')
+        self.put('mobile/vault.bin', b'not an input')
+        self.put('.env', b'not an input')
+        payload, manifest = self.snapshot()
+        self.assertEqual(payload['web/app.mjs'][0], old)
+        self.assertEqual(manifest['sourceCommit'], commit)
+        self.assertFalse(any(name.startswith(('mobile/', '.git/')) or name == '.env' for name in payload))
+
+    def test_dirty_policy_cannot_expand_the_pinned_export(self):
+        self.rows.append({'source': '.env', 'path': '.env', 'license': 'Apache-2.0'})
+        self.write_policy()
+        payload, _ = self.snapshot()
+        self.assertNotIn('.env', payload)
+
+    def test_git_replace_commit_and_blob_cannot_change_pinned_export(self):
+        first = self.git('rev-parse', 'HEAD')
+        old_blob = self.git('rev-parse', first + ':web/app.mjs')
+        self.put('web/app.mjs', b'replacement fixture')
+        second = self.commit()
+        new_blob = self.git('rev-parse', second + ':web/app.mjs')
+        self.git('replace', first, second)
+        self.git('replace', old_blob, new_blob)
+        payload, manifest = export.snapshot(self.repo, first)
+        self.assertEqual(manifest['sourceCommit'], first)
+        self.assertEqual(payload['web/app.mjs'][0], b'fixture text\n')
+        self.assertEqual(manifest['sourceTree'], self.git('--no-replace-objects', 'rev-parse', first + '^{tree}'))
+
+    def test_archive_is_deterministic_and_preserves_git_modes(self):
+        (self.repo / 'tool/verify_public_source.py').chmod(0o755)
+        self.commit()
+        payload, _ = self.snapshot()
+        first = export.archive_bytes(payload)
+        self.assertEqual(first, export.archive_bytes(payload))
+        with zipfile.ZipFile(io.BytesIO(first)) as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertEqual(archive.getinfo('tool/verify_public_source.py').external_attr >> 16, 0o100755)
+            self.assertTrue(all(info.date_time == (1980, 1, 1, 0, 0, 0) for info in archive.infolist()))
+            self.assertEqual(set(archive.namelist()), set(payload))
+
+    def test_native_and_private_paths_are_rejected_even_if_policy_contains_them(self):
+        for name in ['mobile/lib/main.dart', 'work/key.json', 'docs/DECISIONS.md',
+                     'docs/HANDOFF.md', 'docs/MIGRATION-MAP.md', 'web/.env.production']:
+            with self.subTest(path=name):
+                with self.assertRaises(ValueError):
+                    export.safe_path(name)
+
+    def test_traversal_absolute_ambiguous_and_binary_names_are_rejected(self):
+        for name in ['../web/app.mjs', '/web/app.mjs', 'web//app.mjs', 'web/./app.mjs',
+                     'web/../app.mjs', 'web/a\\b.mjs', 'web/a:app.mjs', 'web/key.p12',
+                     'web/secret.jks', '', 'web/\x00.mjs']:
+            with self.subTest(path=repr(name)):
+                with self.assertRaises(ValueError):
+                    export.safe_path(name)
+
+    def test_policy_rejects_duplicate_missing_and_unexpected_licenses(self):
+        original = copy.deepcopy(self.rows)
+        for rows in [original + [original[0]], original[1:],
+                     [{**r, 'license': 'MIT'} if r['path'] == 'web/app.mjs' else r for r in original]]:
+            with self.subTest(rows=len(rows)):
+                with self.assertRaises(ValueError):
+                    export.policy_rows(json.dumps({'schema': 'yldx.web-publication-policy.v1', 'files': rows}).encode())
+
+    def test_committed_symlink_is_not_followed(self):
+        path = self.repo / 'web/app.mjs'
+        path.unlink()
+        path.symlink_to('../NOTICE')
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'linked'):
+            self.snapshot()
+
+    def test_known_credentials_rejected_without_disclosing_their_value(self):
+        samples = [('dop_v1_' + 'a' * 64).encode(),
+                   ('ghp_' + 'b' * 40).encode(),
+                   ('github_pat_' + 'c' * 60).encode(),
+                   b'postgresql://' + b'fixture:synthetic-password@invalid.example/db',
+                   b'-----BEGIN ' + b'PRIVATE KEY-----']
+        for sample in samples:
+            with self.subTest(prefix=sample[:7]):
+                with self.assertRaises(ValueError) as caught:
+                    export.scan('web/app.mjs', sample)
+                self.assertNotIn(sample.decode(), str(caught.exception))
+                self.assertIn('suppressed', str(caught.exception))
+
+    def test_brand_byte_changes_are_rejected(self):
+        data = (self.repo / 'web/mark.svg').read_bytes()
+        with self.assertRaisesRegex(ValueError, 'artwork'):
+            export.scan('web/mark.svg', data + b' ')
+
+    def test_oversized_blob_is_rejected_before_its_contents_are_read(self):
+        self.put('web/app.mjs', b'a' * (export.MAX_FILE + 1))
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'Oversized'):
+            self.snapshot()
+
+    def test_total_bound_is_enforced(self):
+        with patch.object(export, 'MAX_TOTAL', 1):
+            with self.assertRaisesRegex(ValueError, 'total size'):
+                self.snapshot()
+
+    def test_new_output_is_atomic_and_existing_output_is_never_overwritten(self):
+        target = self.base / 'public.zip'
+        export.publish_archive(target, b'fixture', self.repo)
+        self.assertEqual(target.read_bytes(), b'fixture')
+        with self.assertRaises(ValueError):
+            export.publish_archive(target, b'replacement', self.repo)
+        self.assertEqual(target.read_bytes(), b'fixture')
+        self.assertFalse(list(self.base.glob('.yldx-public-*')))
+
+    def test_output_inside_checkout_relative_or_symlink_parent_is_rejected(self):
+        link = self.base / 'linked'
+        link.symlink_to(self.base, target_is_directory=True)
+        for path in [self.repo / 'release.zip', Path('relative.zip'), link / 'release.zip', self.base / 'gate/../release.zip']:
+            with self.subTest(path=str(path)):
+                with self.assertRaises(ValueError):
+                    export.publish_archive(path, b'fixture', self.repo)
+
+    def test_extracted_snapshot_verifies_and_git_metadata_is_separate(self):
+        folder, manifest = self.extracted()
+        (folder / '.git').mkdir()
+        (folder / '.git/config').write_text('local metadata not shipped')
+        result = verify.verify(folder)
+        self.assertEqual(result['status'], 'INTEGRITY_VERIFIED')
+        self.assertEqual(result['sourceCommit'], manifest['sourceCommit'])
+
+    def test_modified_or_missing_payload_is_rejected(self):
+        folder, _ = self.extracted()
+        path = folder / 'web/app.mjs'
+        path.write_text('modified')
+        with self.assertRaises(ValueError):
+            verify.verify(folder)
+        path.unlink()
+        with self.assertRaises(ValueError):
+            verify.verify(folder)
+
+    def test_extra_unlisted_files_are_rejected(self):
+        folder, _ = self.extracted()
+        (folder / 'unlisted.txt').write_text('must not be present')
+        with self.assertRaisesRegex(ValueError, 'Unexpected'):
+            verify.verify(folder)
+
+    def test_malformed_manifest_values_are_rejected(self):
+        folder, original = self.extracted()
+        values = [[], {**original, 'sourceCommit': None}, {**original, 'files': [None]}]
+        for field, value in [('bytes', True), ('sha256', []), ('gitBlob', None), ('source', {}), ('mode', [])]:
+            changed = copy.deepcopy(original)
+            changed['files'][0][field] = value
+            values.append(changed)
+        for value in values:
+            with self.subTest(value=str(type(value))):
+                (folder / verify.MANIFEST).write_text(json.dumps(value))
+                with self.assertRaises(ValueError):
+                    verify.verify(folder)
+
+    def test_linked_payload_is_rejected(self):
+        folder, _ = self.extracted()
+        path = folder / 'web/app.mjs'
+        path.unlink(); path.symlink_to('../NOTICE')
+        with self.assertRaises(ValueError):
+            verify.verify(folder)
+
+    def test_mode_mismatch_is_rejected(self):
+        folder, _ = self.extracted()
+        (folder / 'web/app.mjs').chmod(0o755)
+        with self.assertRaisesRegex(ValueError, 'mode'):
+            verify.verify(folder)
+
+    def test_duplicate_manifest_member_is_rejected(self):
+        folder, manifest = self.extracted()
+        manifest['files'].append(manifest['files'][0])
+        (folder / export.MANIFEST).write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            verify.verify(folder)
+
+
+if __name__ == '__main__':
+    unittest.main()

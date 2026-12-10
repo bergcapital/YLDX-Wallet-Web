@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Check an extracted public snapshot against a trusted publication manifest."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import stat
+import sys
+
+MANIFEST = 'PUBLICATION-MANIFEST.json'
+
+
+def verify(root):
+    root = Path(root).resolve(strict=True)
+    manifest_path = root / MANIFEST
+    if manifest_path.is_symlink() or not manifest_path.is_file() or manifest_path.stat().st_size > 262144:
+        raise ValueError('Missing or unsafe manifest.')
+    manifest = json.loads(manifest_path.read_text())
+    if not isinstance(manifest, dict) or manifest.get('schema') != 'yldx.web-publication.v1' or manifest.get('integrityOnly') is not True:
+        raise ValueError('Unknown manifest.')
+    if any(not isinstance(manifest.get(field), str) or not re.fullmatch(r'[0-9a-f]{40}', manifest[field]) for field in ('sourceCommit', 'sourceTree')):
+        raise ValueError('Invalid source identity.')
+    rows = manifest.get('files')
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 256:
+        raise ValueError('Invalid membership.')
+    expected, total = {MANIFEST}, 0
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {'source', 'path', 'license', 'bytes', 'sha256', 'gitBlob', 'mode'}:
+            raise ValueError('Malformed file entry.')
+        name = row.get('path')
+        if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9._/-]{1,180}', name) or any(x in ('', '.', '..') for x in name.split('/')) or name in expected:
+            raise ValueError('Invalid or duplicate path.')
+        if name.startswith(('mobile/', '.git/')) or name.startswith('/') or any(part.startswith('.env') for part in name.split('/')):
+            raise ValueError('Private source in public snapshot.')
+        if type(row['bytes']) is not int or not 0 <= row['bytes'] <= 1048576 or not isinstance(row['sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', row['sha256']):
+            raise ValueError('Invalid file identity.')
+        if not isinstance(row['gitBlob'], str) or not re.fullmatch(r'[0-9a-f]{40}', row['gitBlob']) or not isinstance(row['source'], str) or not re.fullmatch(r'[A-Za-z0-9._/-]{1,180}', row['source']):
+            raise ValueError('Invalid source entry.')
+        expected.add(name)
+        file = root / name
+        if file.is_symlink() or not file.is_file() or any(p.is_symlink() for p in file.parents):
+            raise ValueError('Non-regular source.')
+        if file.stat().st_size > 1048576:
+            raise ValueError('Oversized source.')
+        data = file.read_bytes()
+        total += len(data)
+        if total > 16 * 1024 * 1024:
+            raise ValueError('Oversized snapshot.')
+        if len(data) > 1048576 or len(data) != row.get('bytes') or hashlib.sha256(data).hexdigest() != row.get('sha256'):
+            raise ValueError('Source identity differs: ' + name)
+        if row.get('mode') not in ('100644', '100755') or stat.S_IMODE(file.stat().st_mode) != (int(row['mode'], 8) & 0o777):
+            raise ValueError('Source mode differs: ' + name)
+        if row.get('license') not in ('Apache-2.0', 'LicenseRef-YLDX-Brand'):
+            raise ValueError('Unknown license classification.')
+    actual = set()
+    for path in root.rglob('*'):
+        relative = path.relative_to(root).as_posix()
+        if relative == '.git' or relative.startswith('.git/'):
+            continue
+        if path.is_symlink():
+            raise ValueError('Linked output.')
+        if path.is_file():
+            actual.add(relative)
+    if actual != expected:
+        raise ValueError('Unexpected or missing source files; build outputs must be kept outside this source verification.')
+    return {'status': 'INTEGRITY_VERIFIED', 'files': len(rows), 'sourceCommit': manifest['sourceCommit'],
+            'notice': 'Compare this manifest with a trusted copy; this is not a signature or security certification.'}
+
+
+if __name__ == '__main__':
+    try:
+        print(json.dumps(verify(Path(__file__).resolve().parent.parent)))
+    except (ValueError, OSError, json.JSONDecodeError):
+        print(json.dumps({'status': 'REJECTED', 'reason': 'Source integrity verification failed.'}))
+        sys.exit(2)

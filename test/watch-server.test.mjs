@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+import test,{before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,writeFile,readdir,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {request as httpRequest} from 'node:http';
+import {createWalletWebServer,validateRpc,indexerUrl,normalizeYieldFeed,projectYieldRows} from '../tool/wallet-web-server.mjs';
+import {NETWORKS,abiAddress} from '../web/watch-domain.mjs';
+const A='0x1111111111111111111111111111111111111111',B='0x2222222222222222222222222222222222222222';
+const YIELD_QUERY='/api/watch/yields?network=ethereum&token0='+A+'&token1='+B;
+let dist;
+before(async()=>{dist=await mkdtemp(path.join(tmpdir(),'yldx-watch-server-'));const entries=[];for(const name of await readdir(new URL('../web/',import.meta.url))){const bytes=await readFile(new URL('../web/'+name,import.meta.url));await writeFile(path.join(dist,name),bytes);entries.push({path:name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}await writeFile(path.join(dist,'release.json'),JSON.stringify({product:'YLDX Wallet',version:'0.3.0',files:entries}));});
+after(async()=>{await rm(dist,{recursive:true,force:true});});
+async function local(t,options={}){const server=await createWalletWebServer({distRoot:dist,...options});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));return 'http://127.0.0.1:'+server.address().port;}
+const rpc=(method,params=[])=>({jsonrpc:'2.0',id:1,method,params});
+const post=(body,headers={})=>({method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+test('server serves exact hashed assets, separates CSP, exposes release identity and refuses unknown files',async t=>{
+  const url=await local(t,{fetchImpl:()=>assert.fail('Static read contacted an upstream')});
+  const index=await fetch(url+'/'),explorer=await fetch(url+'/explorer.html'),health=await fetch(url+'/healthz');
+  assert.equal(index.status,200);assert.match(index.headers.get('content-security-policy'),/connect-src 'none'/);assert.equal(explorer.status,200);assert.match(explorer.headers.get('content-security-policy'),/connect-src 'self'/);assert.equal(explorer.headers.get('cache-control'),'no-store');assert.equal(explorer.headers.get('referrer-policy'),'no-referrer');
+  const h=await health.json();assert.equal(h.version,'0.3.0');assert.match(h.releaseSha256,/^[a-f0-9]{64}$/);
+  for(const p of ['/mobile/pubspec.yaml','/.env','/tool/wallet-web-server.mjs','/explorer.html?address='+A,'/%2e%2e/README.md'])assert.equal((await fetch(url+p)).status,404);
+  assert.equal((await fetch(url+'/watch-app.mjs')).headers.get('content-type'),'text/javascript; charset=utf-8');
+  assert.match(await(await fetch(url+'/styles.css')).text(),/\[hidden\]\{display:none!important\}/);
+});
+test('public proxy denies all signing, sending, approval and arbitrary-call tunnels before any upstream request',async t=>{
+  let calls=0;const url=await local(t,{fetchImpl:async()=>{calls++;return new Response('{}',{headers:{'Content-Type':'application/json'}});}});
+  for(const method of ['eth_sendRawTransaction','eth_sendTransaction','eth_sign','personal_sign','eth_signTypedData_v4','wallet_switchEthereumChain','debug_traceTransaction'])assert.equal((await fetch(url+'/api/watch/base/rpc',post(rpc(method,[])))).status,400);
+  for(const request of [rpc('eth_call',[{to:A,data:'0x095ea7b3'+abiAddress(B)+'f'.repeat(64)},'0x1']),rpc('eth_call',[{to:A,data:'0x18160ddd',value:'0x0'},'0x1']),rpc('eth_call',[{to:A,data:'0x18160ddd'},'latest']),rpc('eth_getBalance',[A,'latest']),[{...rpc('eth_chainId')}],{...rpc('eth_chainId'),url:'http://169.254.169.254'}])assert.equal((await fetch(url+'/api/watch/base/rpc',post(request))).status,400);
+  assert.equal(calls,0);
+});
+test('RPC factory selector validates its exact ABI length and canonical network-specific target',()=>{
+  const data='0xe6a43905'+abiAddress(A)+abiAddress(B);assert.equal(validateRpc(rpc('eth_call',[{to:NETWORKS.base.factory,data},'0x1']),'base').method,'eth_call');
+  for(const request of [rpc('eth_call',[{to:A,data},'0x1']),rpc('eth_call',[{to:NETWORKS.ethereum.factory,data},'0x1']),rpc('eth_call',[{to:NETWORKS.base.factory,data:data+'00'},'0x1']),rpc('eth_getCode',['0x'+'0'.repeat(40),'0x1'])])assert.throws(()=>validateRpc(request,'base'));
+});
+test('same-origin proxy never forwards cookies, authorization, client IP, arbitrary URL or request headers',async t=>{
+  const calls=[];const url=await local(t,{fetchImpl:async(u,options)=>{calls.push({u:String(u),options});return new Response('{"jsonrpc":"2.0","id":1,"result":"0x2105"}',{headers:{'Content-Type':'application/json'}});}});
+  const good=await fetch(url+'/api/watch/base/rpc',post(rpc('eth_chainId'),{Cookie:'session=private',Authorization:'Bearer private','X-Forwarded-For':'1.2.3.4'}));assert.equal(good.status,200);assert.equal(calls[0].u,'https://mainnet.base.org/');assert.deepEqual(Object.keys(calls[0].options.headers).sort(),['Accept','Content-Type']);assert.equal(calls[0].options.redirect,'error');
+  assert.equal((await fetch(url+'/api/watch/base/rpc',post(rpc('eth_chainId'),{Origin:'https://evil.example'}))).status,403);
+  assert.equal((await fetch(url+'/api/watch/base/tokens?address='+A+'&url=https://evil.example')).status,400);assert.equal(calls.length,1);
+});
+test('indexer pagination cannot change network, host, address or override fixed token type',()=>{
+  const eth=indexerUrl('ethereum','tokens',A,'safe_next-token==');assert.equal(eth.origin,'https://api.routescan.io');assert.equal(eth.searchParams.get('limit'),'50');assert.equal(eth.searchParams.get('next'),'safe_next-token==');assert.match(eth.pathname,new RegExp('/evm/1/address/'+A+'/erc20-holdings$'));
+  const base=indexerUrl('base','tokens',A,JSON.stringify({block_number:42,index:0,items_count:50}));assert.equal(base.searchParams.get('type'),'ERC-20');
+  for(const cursor of [JSON.stringify({url:'http://169.254.169.254'}),JSON.stringify({type:'ERC-721'}),JSON.stringify({block_number:-1}),JSON.stringify({hash:'bad'}),'x'.repeat(3001)])assert.throws(()=>indexerUrl('base','tokens',A,cursor));assert.throws(()=>indexerUrl('ethereum','tokens',A,'https://evil.example/'));
+});
+test('upstream HTML, errors, excessive body and deadlines return fixed unavailable states',async t=>{
+  for(const sample of [()=>new Response('<html>challenge</html>',{headers:{'Content-Type':'text/html'}}),()=>new Response('{}',{status:403,headers:{'Content-Type':'application/json'}}),()=>new Response('x'.repeat(131073),{headers:{'Content-Type':'application/json'}}),()=>new Response('{}',{headers:{'Content-Type':'application/json','Content-Length':'9999999'}})]){
+    const url=await local(t,{fetchImpl:async()=>sample()});const r=await fetch(url+'/api/watch/base/rpc',post(rpc('eth_chainId')));assert.equal(r.status,502);assert.ok((await r.text()).length<200);
+  }
+  const url=await local(t,{timeoutMs:20,fetchImpl:async(_url,{signal})=>new Promise((_r,reject)=>signal.addEventListener('abort',()=>reject(new Error('sensitive upstream detail')),{once:true}))});const r=await fetch(url+'/api/watch/base/rpc',post(rpc('eth_chainId')));assert.equal(r.status,502);assert.doesNotMatch(await r.text(),/sensitive/);
+});
+test('rate limits and in-flight capacity bound anonymous provider usage',async t=>{
+  let calls=0;const url=await local(t,{requestsPerMinute:2,fetchImpl:async()=>{calls++;return new Response('{}',{headers:{'Content-Type':'application/json'}});}});
+  for(let i=0;i<2;i++)assert.equal((await fetch(url+'/api/watch/base/tokens?address='+A)).status,200);assert.equal((await fetch(url+'/api/watch/base/tokens?address='+A)).status,429);assert.equal(calls,2);
+  let entered,release;const started=new Promise(r=>entered=r),waiting=new Promise(r=>release=r);const busy=await local(t,{maxActive:1,fetchImpl:async()=>{entered();await waiting;return new Response('{}',{headers:{'Content-Type':'application/json'}});}});const first=fetch(busy+'/api/watch/base/tokens?address='+A);await started;assert.equal((await fetch(busy+'/api/watch/base/tokens?address='+A)).status,429);release();assert.equal((await first).status,200);
+});
+test('large yield feed permits only one upstream fetch and uses one bounded five minute cache',async t=>{
+  let calls=0,entered,release;let clock=0;const started=new Promise(r=>entered=r),waiting=new Promise(r=>release=r);
+  const url=await local(t,{now:()=>clock,fetchImpl:async()=>{calls++;entered();await waiting;return new Response('{"status":"success","data":[]}',{headers:{'Content-Type':'application/json'}});}});
+  const first=fetch(url+YIELD_QUERY);await started;assert.equal((await fetch(url+YIELD_QUERY)).status,429);release();assert.equal((await first).status,200);
+  const cached=await fetch(url+YIELD_QUERY);assert.equal(cached.status,200);assert.equal((await cached.json()).cacheAgeSeconds,0);assert.equal(calls,1);clock=300001;assert.equal((await fetch(url+YIELD_QUERY)).status,200);assert.equal(calls,2);
+});
+test('unfiltered yield feeds, unsupported networks, repeated params and unordered underlying addresses never reach upstream',async t=>{
+  let calls=0;const url=await local(t,{fetchImpl:()=>{calls++;assert.fail('Invalid yield request contacted upstream');}});
+  for(const query of ['/api/watch/yields',YIELD_QUERY+'&network=base',YIELD_QUERY+'&url=http://169.254.169.254','/api/watch/yields?network=sepolia&token0='+A+'&token1='+B,'/api/watch/yields?network=arbitrum&token0='+A+'&token1='+B,'/api/watch/yields?network=ethereum&token0='+B+'&token1='+A,'/api/watch/yields?network=ethereum&token0='+A+'&token1='+A,'/api/watch/yields?network=ethereum&token0=alice.eth&token1='+B])assert.equal((await fetch(url+query)).status,400);
+  assert.equal(calls,0);
+});
+test('yield proxy returns only minimal matching pool rows rather than forwarding the multi-megabyte feed',async t=>{
+  const target={pool:'702fff16-4bfa-4c1f-8c02-e0ea0f5ecde6',chain:'Ethereum',project:'uniswap-v2',underlyingTokens:[B,A],apy:2.5,secret:'must not forward',logo:'https://untrusted.example/token.svg'};
+  const feed={status:'success',data:[...Array.from({length:1200},()=>({...target,project:'other-protocol',description:'x'.repeat(1024)})),target,{...target,chain:'Base'}]};let calls=0;
+  const url=await local(t,{fetchImpl:async requestUrl=>{calls++;assert.equal(String(requestUrl),'https://yields.llama.fi/pools');return new Response(JSON.stringify(feed),{headers:{'Content-Type':'application/json'}});}});
+  const response=await fetch(url+YIELD_QUERY),body=await response.text(),payload=JSON.parse(body);assert.equal(response.status,200);assert.ok(body.length<1000);assert.equal(payload.data.length,1);assert.deepEqual(Object.keys(payload.data[0]).sort(),['apy','chain','pool','project','underlyingTokens']);assert.equal(payload.data[0].apy,2.5);assert.equal(payload.ambiguous,false);assert.equal(calls,1);assert.doesNotMatch(body,/must not forward|untrusted.example|description/);assert.ok(Number.isFinite(Date.parse(payload.providerFetchedAt)));
+  const baseResponse=await fetch(url+YIELD_QUERY.replace('network=ethereum','network=base'));assert.equal((await baseResponse.json()).data[0].chain,'Base');assert.equal(calls,1);
+});
+test('three matching provider rows remain ambiguous even when a malformed estimate is among the first two',()=>{
+  const p={pool:'702fff16-4bfa-4c1f-8c02-e0ea0f5ecde6',chain:'Ethereum',project:'uniswap-v2',underlyingTokens:[A,B],apy:2.5};const rows=normalizeYieldFeed({status:'success',data:[p,{...p,apy:'invalid',pool:'invalid'},p]});assert.equal(rows.length,3);
+  const projected=JSON.parse(projectYieldRows({rows,at:1000},{chain:'Ethereum',token0:A,token1:B},6000));assert.equal(projected.ambiguous,true);assert.equal(projected.data.length,2);assert.equal(projected.data[1].apy,null);assert.equal(projected.cacheAgeSeconds,5);
+  assert.throws(()=>normalizeYieldFeed({status:'success',data:Array(50001).fill(p)}));assert.throws(()=>normalizeYieldFeed({status:'success',data:Array(5001).fill(p)}));assert.throws(()=>normalizeYieldFeed({status:'error',data:[]}));
+});
+test('simultaneous partial POST bodies cannot race past the upstream concurrency reservation',async t=>{
+  let headers=0,headersReady,release,entered,calls=0;const allHeaders=new Promise(r=>headersReady=r),gate=new Promise(r=>release=r),started=new Promise(r=>entered=r);
+  const server=await createWalletWebServer({distRoot:dist,maxActive:1,fetchImpl:async()=>{calls++;entered();await gate;return new Response('{}',{headers:{'Content-Type':'application/json'}});}});
+  server.on('request',()=>{if(++headers===3)headersReady();});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{release();return new Promise(r=>server.close(r));});
+  const body=JSON.stringify(rpc('eth_chainId')),requests=[];
+  const responses=Array.from({length:3},()=>new Promise((resolve,reject)=>{const req=httpRequest({host:'127.0.0.1',port:server.address().port,path:'/api/watch/base/rpc',method:'POST',headers:{'Content-Type':'application/json'}},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));});req.on('error',reject);req.write(body.slice(0,10));requests.push(req);}));
+  await allHeaders;requests.forEach(req=>req.end(body.slice(10)));await started;
+  let timer;try{const firstStatus=await Promise.race([...responses,new Promise((_resolve,reject)=>{timer=setTimeout(()=>reject(new Error('Capacity rejection never arrived.')),2000);})]);assert.equal(firstStatus,429);assert.equal(calls,1);}finally{clearTimeout(timer);release();}
+  assert.deepEqual((await Promise.all(responses)).sort(),[200,429,429]);
+});

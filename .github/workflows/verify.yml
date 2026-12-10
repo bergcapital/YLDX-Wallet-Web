@@ -1,0 +1,22 @@
+name: Verify public wallet source
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: python3 tool/verify_public_source.py
+      - run: python3 -B -m unittest discover -s tool/tests -p test_public_source.py
+      - run: node --test test/*.test.mjs
+      - run: node tool/build.mjs

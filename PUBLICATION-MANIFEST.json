@@ -1,0 +1,537 @@
+{
+  "credentialScan": "No known credential patterns matched; not proof of absence of every secret.",
+  "exclusions": [
+    "mobile source and SDKs pending their separate publication review",
+    "Git history, environment files, infrastructure handoffs, keys, vaults, devices and caches"
+  ],
+  "files": [
+    {
+      "bytes": 635,
+      "gitBlob": "96ee300158b313ded139531e4958982fa600c14e",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": ".github/workflows/verify.yml",
+      "sha256": "27e3b229df226babdaf0577035145d5b2862bac98b2cdb6096068b00cafe5ca8",
+      "source": "publication/web-ci.yml"
+    },
+    {
+      "bytes": 98,
+      "gitBlob": "c6950064a8d89ea5b3c040aece314eb157cb6a6a",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": ".gitignore",
+      "sha256": "3b9fa24c767c7f31a631ac6ad28bada0bdbf2df23414f713f7dc77213e03a107",
+      "source": ".gitignore"
+    },
+    {
+      "bytes": 11358,
+      "gitBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "source": "LICENSE"
+    },
+    {
+      "bytes": 690,
+      "gitBlob": "1b14907a09cfd5faa8ecffbf38419ca44d783640",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "NOTICE",
+      "sha256": "842a179bf1485cfcef7c6fc97fe535250f8b141a13ed041c5172cb769ae11a71",
+      "source": "NOTICE"
+    },
+    {
+      "bytes": 2784,
+      "gitBlob": "bf0b85831be01e6b12a1bc7fd04813c0a734b747",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "README.md",
+      "sha256": "82332e0d5c18136889021d7b1651a53d93b52c3b1335b2aaf217f45b78a0919a",
+      "source": "publication/WEB-README.md"
+    },
+    {
+      "bytes": 1816,
+      "gitBlob": "ec82a8543aa1a52bf139a07696c990e11b978b5e",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "SECURITY.md",
+      "sha256": "605573738da132d1dc547bbed7ecfeaf0b512f11f0b4eb3eefd0bdf3175da87f",
+      "source": "SECURITY.md"
+    },
+    {
+      "bytes": 6142,
+      "gitBlob": "5713d1110dbcb8fead21091a909b93048588b5f3",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "THIRD_PARTY.md",
+      "sha256": "655d9c3396230b1fdb0e33ffe17e770db587c6e4cb3f365200a72e39bfc947d1",
+      "source": "THIRD_PARTY.md"
+    },
+    {
+      "bytes": 7387,
+      "gitBlob": "0bc0a344516f623f4f34a58129ad2e26ecd3030a",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/AUDIT-CHECKLIST.md",
+      "sha256": "26f27b2318204447ff75169e3deae2ddc86d1ffc889bd39fd340d5e7a760c608",
+      "source": "docs/AUDIT-CHECKLIST.md"
+    },
+    {
+      "bytes": 2299,
+      "gitBlob": "c8054ac6237af8d06130da4aea150c17ffc44cca",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/BRAND-APPLICATION.md",
+      "sha256": "4c99a0e4338f4eccd21bd65adfd21cce950e94a5385292520f9d819ee375d811",
+      "source": "docs/BRAND-APPLICATION.md"
+    },
+    {
+      "bytes": 18455,
+      "gitBlob": "52c57206c95062ad17368df97a0c8cea37414130",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/BUILD-REPORT.md",
+      "sha256": "00bc5c107654c2197831068bb4da33493f969724d670878608b25b5233428707",
+      "source": "docs/BUILD-REPORT.md"
+    },
+    {
+      "bytes": 18381,
+      "gitBlob": "36749ec51635ab47ed4e89a4f9711ae2cb51580c",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/IOS-LP-ACCEPTANCE-2026-10-18.md",
+      "sha256": "1321342c942d57aa84283428b1d51ac0f090bfb99990d65639974050b68fe009",
+      "source": "docs/IOS-LP-ACCEPTANCE-2026-10-18.md"
+    },
+    {
+      "bytes": 5120,
+      "gitBlob": "f3aa2c2f10f91cfa70fae0f1c0c3c3f886a73cfa",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/MAINNET-PROFILE-CONTRACT.md",
+      "sha256": "991cf144a98e8853cf5507130aaf6f4f70e302f1e12e10dc6810d6cc19eea555",
+      "source": "docs/MAINNET-PROFILE-CONTRACT.md"
+    },
+    {
+      "bytes": 8852,
+      "gitBlob": "cbc2e7742daff49cb0a73b1861ae0612c036ccb0",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/MAINNET-RELEASE-2026-10-18.md",
+      "sha256": "ccdd7828cb11c9d9585ab15a1021cc8d8a17982865142618130be88adfe8964f",
+      "source": "docs/MAINNET-RELEASE-2026-10-18.md"
+    },
+    {
+      "bytes": 10794,
+      "gitBlob": "5be27b6b062f85bc91ae58a1b1885aca6b72e5a7",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/MOBILE-RELEASE.md",
+      "sha256": "1cec04f70612cd5a6998213447d40e07878838bc8812b48cc959c010f9adc4df",
+      "source": "docs/MOBILE-RELEASE.md"
+    },
+    {
+      "bytes": 6842,
+      "gitBlob": "7a78fb4fa18542d2fc0ffe34cb11b78e4f030247",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/OPEN-SOURCE.md",
+      "sha256": "875486a23812a1bc0219ad62c841e8346e7a4f62ddd32fc56d8afe40cea33230",
+      "source": "docs/OPEN-SOURCE.md"
+    },
+    {
+      "bytes": 7130,
+      "gitBlob": "5e49aad798268baf1250e441f5c7447763e0ef4d",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/RELEASE-PLAN.md",
+      "sha256": "9bc90ad94e41bbba032d6b20c430cc5da55946494d63fbd38ef641abb0848a67",
+      "source": "docs/RELEASE-PLAN.md"
+    },
+    {
+      "bytes": 7679,
+      "gitBlob": "ddf5f1709db13cc5939595887fa357a6e3ab124f",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/SCOPE.md",
+      "sha256": "2094ed8baccd2c4abeb668a0ff8f6cf9639a7d140b1bce978ba76c61c4a4a2a1",
+      "source": "docs/SCOPE.md"
+    },
+    {
+      "bytes": 18403,
+      "gitBlob": "23d094e4259cd1c80e2349606c0fa75ab466b717",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/SELF-CUSTODY-DOSSIER.md",
+      "sha256": "7e238ef851b1670a04a8461e5456ecfd06d8e99e3686a991df2cdfe974848021",
+      "source": "docs/SELF-CUSTODY-DOSSIER.md"
+    },
+    {
+      "bytes": 7417,
+      "gitBlob": "0f7cbc95dbcdb9404c14b843f2a4fb15340b57c4",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/STORE-REVIEW-NOTES.md",
+      "sha256": "17588392fbbcacc27f925b393061f783bfb175af1227cf644836195e08b9fb78",
+      "source": "docs/STORE-REVIEW-NOTES.md"
+    },
+    {
+      "bytes": 11296,
+      "gitBlob": "699e4bb617310499b010074fe3c72b29f68ecc8d",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/STORE-SUBMISSION-CHECKLIST.md",
+      "sha256": "e6a797e8aa877802df0227e343487559c50f32c47adfd69b9219e27f0a84390b",
+      "source": "docs/STORE-SUBMISSION-CHECKLIST.md"
+    },
+    {
+      "bytes": 7020,
+      "gitBlob": "ee47900e40f33f7e6d77117c8b714ea57efb3cbb",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/THREAT-MODEL.md",
+      "sha256": "a9c67e0755529b5bc6216769aad344fdd9cbd7a305f122ce13b7a212643c6d92",
+      "source": "docs/THREAT-MODEL.md"
+    },
+    {
+      "bytes": 4050,
+      "gitBlob": "02c29778c96aed5392ce699c886a3410eeb1afe6",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/TOKEN-TRANSFER-CONTRACT.md",
+      "sha256": "3ce588db3dff5d750a00df65b505efc3f1da0e975fd9fafc23dea90db8815656",
+      "source": "docs/TOKEN-TRANSFER-CONTRACT.md"
+    },
+    {
+      "bytes": 2077,
+      "gitBlob": "7deef531c9e8fd37b3917d8a5bef681439dd6313",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/VERIFICATION.md",
+      "sha256": "d25226f072133588bffc2ccf3fe0b1f55d1dc3efdb354be32e3ee5e335c83f84",
+      "source": "docs/VERIFICATION.md"
+    },
+    {
+      "bytes": 6982,
+      "gitBlob": "4d368691672bb5e7c8c37fe5c130e01cd720d591",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/WEB-EXPLORER-RELEASE.md",
+      "sha256": "d651baa140c0ec05462570a33f9f87cefc4feb7da57691818200159f39e5c390",
+      "source": "docs/WEB-EXPLORER-RELEASE.md"
+    },
+    {
+      "bytes": 256,
+      "gitBlob": "d0531c41d6132589729b50a72b134300a7ebc4de",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "package.json",
+      "sha256": "7dfbb34edf0039cdc9b2310bd89c83f497eab1dcff13a504725663ae5cc4c059",
+      "source": "package.json"
+    },
+    {
+      "bytes": 2784,
+      "gitBlob": "bf0b85831be01e6b12a1bc7fd04813c0a734b747",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "publication/WEB-README.md",
+      "sha256": "82332e0d5c18136889021d7b1651a53d93b52c3b1335b2aaf217f45b78a0919a",
+      "source": "publication/WEB-README.md"
+    },
+    {
+      "bytes": 635,
+      "gitBlob": "96ee300158b313ded139531e4958982fa600c14e",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "publication/web-ci.yml",
+      "sha256": "27e3b229df226babdaf0577035145d5b2862bac98b2cdb6096068b00cafe5ca8",
+      "source": "publication/web-ci.yml"
+    },
+    {
+      "bytes": 7278,
+      "gitBlob": "5851d7771f6452b3f9307d19dcfbeb0d80cb8f3e",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "publication/web-source-files.json",
+      "sha256": "bbeddbd4c556e31154e2214b7c685529f492eb331e03b4d03217bcf839e411a9",
+      "source": "publication/web-source-files.json"
+    },
+    {
+      "bytes": 8395,
+      "gitBlob": "542402cc5467c56feb5f4e416df86de05fe8db4b",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/controller.test.mjs",
+      "sha256": "d8c5aad9a0e31e3598ea14ea973bf0cfb56a5e14670cdeed3f1caefbf6eb59ba",
+      "source": "test/controller.test.mjs"
+    },
+    {
+      "bytes": 3582,
+      "gitBlob": "585891c30539d02540cd26e418c6c025c757c78b",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/domain.test.mjs",
+      "sha256": "ca19e3f098bf975f24c0f2b9816b056ef8c354733b43ab908fc9cc83f7e4d0d4",
+      "source": "test/domain.test.mjs"
+    },
+    {
+      "bytes": 3715,
+      "gitBlob": "e086e93cb5d4fe2ec92589c3ee721cc91e8e0abe",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/journal.test.mjs",
+      "sha256": "ce084ec517b343471a0300c0d019314e50f317988f92a0955ae8dca4798f2c0a",
+      "source": "test/journal.test.mjs"
+    },
+    {
+      "bytes": 14026,
+      "gitBlob": "ae1bce232e98b19e10a49771d46acb402378daa6",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/lp-composition.test.mjs",
+      "sha256": "4c94fbb2a695c00bf549e2da52b4c6932605e72f5ea185bc14fb7711ff68d35c",
+      "source": "test/lp-composition.test.mjs"
+    },
+    {
+      "bytes": 19078,
+      "gitBlob": "6f320d8d007a520978e3a56e5c9580ee573896b3",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/reconciliation.test.mjs",
+      "sha256": "5e7fc2827b5c115ece8f2f8f03cc902e0485410d20018dffef20696fb594abb6",
+      "source": "test/reconciliation.test.mjs"
+    },
+    {
+      "bytes": 20442,
+      "gitBlob": "8cb6f0fe21cccbec3ecd8496811cd9a81b3145c7",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/wallet-repository.test.mjs",
+      "sha256": "df489f4caee91f6a80800310eea8aabf81950fd652021f2f0a6a16c15a694fbc",
+      "source": "test/wallet-repository.test.mjs"
+    },
+    {
+      "bytes": 3916,
+      "gitBlob": "2657ac392c30450baa10c83540e0038fdd45df62",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/watch-domain.test.mjs",
+      "sha256": "5f7957c287a8440327f90d3a04e9cd48162d96a146db43b2d234621f85b35bf5",
+      "source": "test/watch-domain.test.mjs"
+    },
+    {
+      "bytes": 8955,
+      "gitBlob": "378a69374fc5332dd0488a654e68fa256c423aa8",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/watch-repository.test.mjs",
+      "sha256": "834bb09764944e844381d6d35cc6c69d38c840c52125e7550b81fde1de16c3df",
+      "source": "test/watch-repository.test.mjs"
+    },
+    {
+      "bytes": 13682,
+      "gitBlob": "48aa18c9a90d1f86893288790f6947c0b6ff419b",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/watch-server.test.mjs",
+      "sha256": "8cc8051e138a5bdf70b9718652a688eec802600b539d554d8e20663d2f545498",
+      "source": "test/watch-server.test.mjs"
+    },
+    {
+      "bytes": 1521,
+      "gitBlob": "72012bf005d9eeea6f0e733b28c154b4a3d08f8f",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "tool/build.mjs",
+      "sha256": "ef0edc398297c53989fd8fd79f23e5d80a659fb655934de9c4fa79c11afc4290",
+      "source": "tool/build.mjs"
+    },
+    {
+      "bytes": 9703,
+      "gitBlob": "72a2c1f5927f218e7b0fc0aa25fc6ae53ceb8f8b",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "tool/export_public_source.py",
+      "sha256": "b39fcd90451ff268ceac1039292c9ca7394076e2b3d9317f153d17eb6cc07b59",
+      "source": "tool/export_public_source.py"
+    },
+    {
+      "bytes": 478,
+      "gitBlob": "2121634d3149a86b4991617ff0efe36fa239a8da",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "tool/serve.mjs",
+      "sha256": "6be7102984c864d7efb12c855f09359e9f7741012403e90ac5a34aaa5f22447e",
+      "source": "tool/serve.mjs"
+    },
+    {
+      "bytes": 11632,
+      "gitBlob": "59237ed84b5dfebfa9c14d76e2838b3cfe693dbe",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "tool/tests/test_public_source.py",
+      "sha256": "e6dbb33e682b4af7ca3f6a2d7cd8363d740cb3be1aa9cf2038c74d14ea93db0b",
+      "source": "tool/tests/test_public_source.py"
+    },
+    {
+      "bytes": 4235,
+      "gitBlob": "d36ca892401a9b66a53c8b389333ff58af7ca43b",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "tool/verify_public_source.py",
+      "sha256": "e497ba285662f8c2c45ed597a76c320e543e1cde654c34cf01cf8833648b8080",
+      "source": "tool/verify_public_source.py"
+    },
+    {
+      "bytes": 15612,
+      "gitBlob": "f478322c6769620aedb447ed521dba6d59ab2790",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "tool/wallet-web-server.mjs",
+      "sha256": "0d48a8908bf1a79d7e52c79a3871732f42a07bec25a88704c426b1f67c4dc564",
+      "source": "tool/wallet-web-server.mjs"
+    },
+    {
+      "bytes": 8088,
+      "gitBlob": "eb8b82d4beb5e3a426228317776f5f5a77b068c6",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/app.mjs",
+      "sha256": "22213f1778a4a7a355c01ab2a91b2c220c21258c1c38ea52342cb0fdcf38014f",
+      "source": "web/app.mjs"
+    },
+    {
+      "bytes": 8004,
+      "gitBlob": "d5f8cbe648f243a176031a7b9b77710d8cbb6ef2",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/controller.mjs",
+      "sha256": "be4c5923373c673b88cb68c0d5a74d68db9d374766b585e915522b85cb84e57b",
+      "source": "web/controller.mjs"
+    },
+    {
+      "bytes": 7095,
+      "gitBlob": "d29aeb3e05f1d8194d06aae61502a4cbf000f541",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/domain.mjs",
+      "sha256": "5a49fde3fb1c7cfa5b7ac78ff9099bee1228d50af4df26dfaba13c1fd739365e",
+      "source": "web/domain.mjs"
+    },
+    {
+      "bytes": 8294,
+      "gitBlob": "4239a4f80298ce95cf1fde64fabe46d5d8ea1ed2",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/explorer.html",
+      "sha256": "86139243f3d4fa89b63e4dd3dd226583011ed04050adbb6ba2dfdde7d3dcf547",
+      "source": "web/explorer.html"
+    },
+    {
+      "bytes": 11523,
+      "gitBlob": "72e12769bcfdba802539f389cb3e85676b09ce1a",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/index.html",
+      "sha256": "fdf145a9fdaf70f79e0143feb1469bb84ff43cdd57f0f9355762b849081478cb",
+      "source": "web/index.html"
+    },
+    {
+      "bytes": 5486,
+      "gitBlob": "afd7e141d6d1a9cafdf982cba0bf66bf0af728e7",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/journal.mjs",
+      "sha256": "c3a98f4fc0873e56b4c6ca746cd84e4b5cd036e7ea63904a5819bc77fbc3d9c8",
+      "source": "web/journal.mjs"
+    },
+    {
+      "bytes": 479,
+      "gitBlob": "62cc78149430c65cac84156a1cccff4651fe264f",
+      "license": "LicenseRef-YLDX-Brand",
+      "mode": "100644",
+      "path": "web/mark.svg",
+      "sha256": "d271e511c9a769f81548c3c3656bc6aa508acfdeb54460e05c9576e39bf84e31",
+      "source": "web/mark.svg"
+    },
+    {
+      "bytes": 5490,
+      "gitBlob": "962225b8da168ccd4f55f5806f708ad7b8ba81c4",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/privacy.html",
+      "sha256": "41e538ef8f2f04b06daf1accd6b448844b3da126c42a9781c817cb8573b4ca42",
+      "source": "web/privacy.html"
+    },
+    {
+      "bytes": 23571,
+      "gitBlob": "acf31c2a981bd606ec0694c031d9042e2cba697a",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/styles.css",
+      "sha256": "20967b885ba6281776e52c6e1dd1395ba826750a4008eda75d4dc23fdb6d9534",
+      "source": "web/styles.css"
+    },
+    {
+      "bytes": 18349,
+      "gitBlob": "1fb2ae61f9d0983014040ab7767c7e9aa878d546",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/wallet-repository.mjs",
+      "sha256": "192a0bc3c510f49f5e8cb001c6f7c3f207146f196a4e9f963e3f71fe6814b5e6",
+      "source": "web/wallet-repository.mjs"
+    },
+    {
+      "bytes": 9054,
+      "gitBlob": "02bb055cf37e873287771be545193f45b45f2b00",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/watch-app.mjs",
+      "sha256": "6b6f3e0f7c8d5adad653880a2e30d0c171f1628338c5945a27a9f76f12331e4e",
+      "source": "web/watch-app.mjs"
+    },
+    {
+      "bytes": 4764,
+      "gitBlob": "86671b1d718fb2641f2f4c6d9fa9ac8d5347391b",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/watch-controller.mjs",
+      "sha256": "a8a9276409a63bbc65f677b60eaae0bbf71ce65a128a9dbc36062717e06ee5d7",
+      "source": "web/watch-controller.mjs"
+    },
+    {
+      "bytes": 9596,
+      "gitBlob": "95f982b8e69d2afa8142468bb0abc32f795d94f2",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/watch-domain.mjs",
+      "sha256": "31ab20f89950a8ee6b12e8ec13b11a72981b1126b92888313c1afd7941dc9bb5",
+      "source": "web/watch-domain.mjs"
+    },
+    {
+      "bytes": 8410,
+      "gitBlob": "cf12726eecc0794bd16e373314afe98bbab15e0e",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/watch-repository.mjs",
+      "sha256": "6eb09a509faa89209b337631968d4de4bd6b1dd1878958bc09a88d432f795942",
+      "source": "web/watch-repository.mjs"
+    },
+    {
+      "bytes": 1086,
+      "gitBlob": "9b9de64393a4ba3be72e580fbe4c103b8c86589f",
+      "license": "LicenseRef-YLDX-Brand",
+      "mode": "100644",
+      "path": "web/wordmark.svg",
+      "sha256": "01953cd8006317df1f8ad24c2be6b78461de2bcd2d0b4ba2cf114accf0e4ac34",
+      "source": "web/wordmark.svg"
+    }
+  ],
+  "integrityOnly": true,
+  "policySha256": "bbeddbd4c556e31154e2214b7c685529f492eb331e03b4d03217bcf839e411a9",
+  "schema": "yldx.web-publication.v1",
+  "scope": "web source only; native mobile excluded",
+  "sourceCommit": "cf9a5f3eb4d03c4e4abd252b1dc8b6ef5a1d4eba",
+  "sourceTree": "7bf4a005956408b065c2dc490f6209e2a52d625b"
+}

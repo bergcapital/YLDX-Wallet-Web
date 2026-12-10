@@ -1,0 +1,295 @@
+{
+  "schema": "yldx.web-publication-policy.v1",
+  "files": [
+    {
+      "source": "publication/web-ci.yml",
+      "path": ".github/workflows/verify.yml",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": ".gitignore",
+      "path": ".gitignore",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "LICENSE",
+      "path": "LICENSE",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "NOTICE",
+      "path": "NOTICE",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "publication/WEB-README.md",
+      "path": "README.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "SECURITY.md",
+      "path": "SECURITY.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "THIRD_PARTY.md",
+      "path": "THIRD_PARTY.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/AUDIT-CHECKLIST.md",
+      "path": "docs/AUDIT-CHECKLIST.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/BRAND-APPLICATION.md",
+      "path": "docs/BRAND-APPLICATION.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/BUILD-REPORT.md",
+      "path": "docs/BUILD-REPORT.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/IOS-LP-ACCEPTANCE-2026-10-18.md",
+      "path": "docs/IOS-LP-ACCEPTANCE-2026-10-18.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/MAINNET-PROFILE-CONTRACT.md",
+      "path": "docs/MAINNET-PROFILE-CONTRACT.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/MAINNET-RELEASE-2026-10-18.md",
+      "path": "docs/MAINNET-RELEASE-2026-10-18.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/MOBILE-RELEASE.md",
+      "path": "docs/MOBILE-RELEASE.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/OPEN-SOURCE.md",
+      "path": "docs/OPEN-SOURCE.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/RELEASE-PLAN.md",
+      "path": "docs/RELEASE-PLAN.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/SCOPE.md",
+      "path": "docs/SCOPE.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/SELF-CUSTODY-DOSSIER.md",
+      "path": "docs/SELF-CUSTODY-DOSSIER.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/STORE-REVIEW-NOTES.md",
+      "path": "docs/STORE-REVIEW-NOTES.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/STORE-SUBMISSION-CHECKLIST.md",
+      "path": "docs/STORE-SUBMISSION-CHECKLIST.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/THREAT-MODEL.md",
+      "path": "docs/THREAT-MODEL.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/TOKEN-TRANSFER-CONTRACT.md",
+      "path": "docs/TOKEN-TRANSFER-CONTRACT.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/VERIFICATION.md",
+      "path": "docs/VERIFICATION.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/WEB-EXPLORER-RELEASE.md",
+      "path": "docs/WEB-EXPLORER-RELEASE.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "package.json",
+      "path": "package.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "publication/WEB-README.md",
+      "path": "publication/WEB-README.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "publication/web-ci.yml",
+      "path": "publication/web-ci.yml",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "publication/web-source-files.json",
+      "path": "publication/web-source-files.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/controller.test.mjs",
+      "path": "test/controller.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/domain.test.mjs",
+      "path": "test/domain.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/journal.test.mjs",
+      "path": "test/journal.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/reconciliation.test.mjs",
+      "path": "test/reconciliation.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/wallet-repository.test.mjs",
+      "path": "test/wallet-repository.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/watch-domain.test.mjs",
+      "path": "test/watch-domain.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/watch-repository.test.mjs",
+      "path": "test/watch-repository.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/watch-server.test.mjs",
+      "path": "test/watch-server.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/build.mjs",
+      "path": "tool/build.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/export_public_source.py",
+      "path": "tool/export_public_source.py",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/serve.mjs",
+      "path": "tool/serve.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/tests/test_public_source.py",
+      "path": "tool/tests/test_public_source.py",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/verify_public_source.py",
+      "path": "tool/verify_public_source.py",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/wallet-web-server.mjs",
+      "path": "tool/wallet-web-server.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app.mjs",
+      "path": "web/app.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/controller.mjs",
+      "path": "web/controller.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/domain.mjs",
+      "path": "web/domain.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/explorer.html",
+      "path": "web/explorer.html",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/index.html",
+      "path": "web/index.html",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/journal.mjs",
+      "path": "web/journal.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/mark.svg",
+      "path": "web/mark.svg",
+      "license": "LicenseRef-YLDX-Brand"
+    },
+    {
+      "source": "web/privacy.html",
+      "path": "web/privacy.html",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/styles.css",
+      "path": "web/styles.css",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/wallet-repository.mjs",
+      "path": "web/wallet-repository.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/watch-app.mjs",
+      "path": "web/watch-app.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/watch-controller.mjs",
+      "path": "web/watch-controller.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/watch-domain.mjs",
+      "path": "web/watch-domain.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/watch-repository.mjs",
+      "path": "web/watch-repository.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/wordmark.svg",
+      "path": "web/wordmark.svg",
+      "license": "LicenseRef-YLDX-Brand"
+    },
+    {
+      "source": "test/lp-composition.test.mjs",
+      "path": "test/lp-composition.test.mjs",
+      "license": "Apache-2.0"
+    }
+  ]
+}

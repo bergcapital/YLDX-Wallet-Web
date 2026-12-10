@@ -1,0 +1,13 @@
+YLDX Wallet
+
+Independently authored web application code, tests, preparation tools and new
+documentation are licensed under Apache-2.0. Existing third-party notices and
+licenses remain applicable to their original components.
+
+The supplied YLDX icon and outlined wordmark are brand artwork. Their inclusion
+does not grant trademark rights or place that artwork under Apache-2.0. Exact
+source hashes and filenames are recorded in docs/BRAND-APPLICATION.md.
+
+The recovered mobile code, native SDKs, fonts and other third-party materials
+are not relicensed by this notice. See THIRD_PARTY.md and docs/OPEN-SOURCE.md.
+A web-only public snapshot excludes the mobile subtree and private history.
