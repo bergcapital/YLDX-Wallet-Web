@@ -7,10 +7,11 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 export const CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 export const WATCH_CSP=CSP.replace("connect-src 'none'","connect-src 'self'");
+export const MINIAPP_CSP=WATCH_CSP.replace("script-src 'self'","script-src 'self' https://telegram.org/js/telegram-web-app.js").replace("frame-ancestors 'none'","frame-ancestors https://web.telegram.org");
 const ADDRESS=/^0x[0-9a-fA-F]{40}$/;
 const TAG=/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,15})$/;
 const ZERO=/^0x0{40}$/i;
-const ASSETS=new Set(['index.html','explorer.html','privacy.html','styles.css','mark.svg','wordmark.svg','app.mjs','controller.mjs','wallet-repository.mjs','domain.mjs','journal.mjs','watch-app.mjs','watch-controller.mjs','watch-repository.mjs','watch-domain.mjs']);
+const ASSETS=new Set(['index.html','explorer.html','miniapp.html','telegram-app.mjs','privacy.html','styles.css','mark.svg','wordmark.svg','app.mjs','controller.mjs','wallet-repository.mjs','domain.mjs','journal.mjs','watch-app.mjs','watch-controller.mjs','watch-repository.mjs','watch-domain.mjs']);
 const NETWORKS=Object.freeze({
   base:{id:8453,rpc:'https://mainnet.base.org',indexer:'https://base.blockscout.com',factory:'0x8909dc15e40173ff4699343b6eb8132c65e18ec6'},
   ethereum:{id:1,rpc:'https://ethereum-rpc.publicnode.com',indexer:'https://api.routescan.io',factory:'0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f'},
@@ -109,12 +110,15 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
     function send(status,bytes,type='application/json; charset=utf-8'){res.statusCode=status;res.setHeader('Content-Type',type);res.setHeader('Content-Length',bytes.length);res.end(req.method==='HEAD'?undefined:bytes);}
     try{
       const url=new URL(req.url,'http://localhost');
-      res.setHeader('Content-Security-Policy',url.pathname==='/explorer.html'?WATCH_CSP:CSP);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cache-Control','no-store');
+      res.setHeader('Content-Security-Policy',url.pathname==='/miniapp.html'?MINIAPP_CSP:url.pathname==='/explorer.html'?WATCH_CSP:CSP);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cache-Control','no-store');
       if(url.pathname==='/healthz'){
         if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');query(url,[]);send(200,Buffer.from(JSON.stringify({product:release.product,version:release.version,releaseSha256,mode:'public-read-only-address-explorer; separate Sepolia external-wallet workspace'})));return;
       }
       if(!url.pathname.startsWith('/api/')){
-        if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');const name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!files.has(name)||url.search)throw new HttpError(404,'Not found.');send(200,files.get(name),TYPES[name.split('.').pop()]);return;
+        if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');const name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!files.has(name))throw new HttpError(404,'Not found.');
+        if(name==='miniapp.html'){query(url,['tgWebAppStartParam']);const start=url.searchParams.get('tgWebAppStartParam');if(start!==null&&!/^[A-Za-z0-9_-]{1,512}$/.test(start))throw new HttpError(400,'Unsupported launch parameter.');}
+        else if(url.search)throw new HttpError(404,'Not found.');
+        send(200,files.get(name),TYPES[name.split('.').pop()]);return;
       }
       if(req.headers.origin&&req.headers.origin!==publicOrigin||req.headers['sec-fetch-site']==='cross-site')throw new HttpError(403,'Same-origin requests only.');
       const timestamp=now(),client=req.socket.remoteAddress||'unknown';for(const [k,v]of clients)if(timestamp-v.start>=60000)clients.delete(k);

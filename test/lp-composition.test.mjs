@@ -174,17 +174,20 @@ test('composition requires an explicit inspected search and stale inspection can
 // Small DOM port to exercise the shipped app/controller/repository event path;
 // no HTML parser, browser, provider or external network is involved.
 class Element {
-  constructor(){this.children=[];this.listeners=new Map();this.value='';this.checked=false;this.hidden=false;this.disabled=false;this._text='';}
+  constructor(tag=''){this.tagName=tag.toUpperCase();this.children=[];this.listeners=new Map();this.attributes=new Map();this.scrolls=0;this.value='';this.checked=false;this.hidden=false;this.disabled=false;this._text='';}
   set textContent(value){this._text=String(value);this.children=[];}
   get textContent(){return [this._text,...this.children.map(child=>child.textContent)].join(' ');}
   append(...children){this.children.push(...children);}
   replaceChildren(...children){this._text='';this.children=children;}
   addEventListener(type,listener){this.listeners.set(type,listener);}
+  setAttribute(name,value){this.attributes.set(name,String(value));}
+  getAttribute(name){return this.attributes.get(name)??null;}
+  scrollIntoView(){this.scrolls++;}
   fire(type){this.listeners.get(type)?.({preventDefault(){}});}
 }
 async function settled(predicate){for(let n=0;n<100;n++){if(predicate())return;await nextTurn();}assert.fail('Public view did not settle.');}
 
-test('shipped explorer UI renders tiny shares, raw units, metadata N/A and exact block context without automatic queries',async t=>{
+test('portfolio views preserve consent, exact LP data, read-only navigation and complete clear without automatic queries',async t=>{
   const saved={document:globalThis.document,window:globalThis.window,fetch:globalThis.fetch};
   const elements=new Map(),windowEvents=new Map();
   const byId=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
@@ -200,6 +203,18 @@ test('shipped explorer UI renders tiny shares, raw units, metadata N/A and exact
   byId('watch-network').value='ethereum';
   await import('../web/watch-app.mjs?lp-composition-ui');
   assert.equal(requests,0);
+  assert.equal(byId('watch-lp-count').textContent,'—');
+  assert.equal(byId('watch-address-picker').open,true);
+  assert.equal(byId('watch-view-assets').getAttribute('aria-pressed'),'true');
+  for(const view of ['lp','activity','assets']){
+    byId('watch-view-'+view).fire('click');
+    for(const option of ['lp','activity','assets']){
+      assert.equal(byId('watch-view-'+option).getAttribute('aria-pressed'),String(option===view));
+      assert.equal(byId('watch-'+option+'-panel').hidden,option!==view);
+    }
+    assert.equal(byId('watch-inspect').hidden,true);
+    assert.equal(requests,0);
+  }
   byId('watch-address').value=A;
   byId('watch-search').fire('submit');
   await nextTurn();assert.equal(requests,0);
@@ -208,10 +223,23 @@ test('shipped explorer UI renders tiny shares, raw units, metadata N/A and exact
   byId('watch-search').fire('submit');
   await settled(()=>byId('watch-status').textContent.startsWith('Search complete.'));
   assert.equal(calls.filter(p=>p.method==='eth_call').length,0);
+  assert.equal(byId('watch-inspect').hidden,false);
+  assert.equal(byId('watch-address-picker').open,false);
+  byId('watch-address-picker').open=true;
+  assert.equal(byId('watch-lp-count').textContent,'0');
+  assert.ok(byId('watch-lp-tokens').textContent.includes('missing positions are not proof of an empty wallet'));
+  byId('watch-view-lp').fire('click');
+  assert.equal(byId('watch-inspect').scrolls,1,'an empty LP view must reveal the real contract check');
+  const explicitLpScrolls=byId('watch-lp-panel').scrolls;
   byId('watch-contract').value=T;
   byId('watch-inspect').fire('submit');
-  await settled(()=>byId('watch-tokens').textContent.includes('Your LP reserve composition'));
+  await settled(()=>byId('watch-tokens').textContent.includes('Observed LP reserve composition'));
   const text=byId('watch-tokens').textContent;
+  assert.equal(byId('watch-lp-count').textContent,'1');
+  assert.equal(byId('watch-lp-tokens').textContent,text);
+  assert.equal(byId('watch-lp-panel').hidden,false);
+  assert.equal(byId('watch-lp-panel').scrolls,explicitLpScrolls,'asynchronous rendering must not move the viewport');
+  assert.equal(byId('watch-address-picker').open,true,'asynchronous rendering must preserve a manually reopened search');
   assert.ok(text.includes('Pool share: <0.00000001%'));
   assert.ok(text.includes('Token quantity: N/A · decimals unavailable or unsupported'));
   assert.ok(text.includes('Token quantity: <0.000001 (below one base unit)'));
@@ -222,8 +250,52 @@ test('shipped explorer UI renders tiny shares, raw units, metadata N/A and exact
   assert.ok(text.includes('not a redemption quote, token value or realized return'));
   assert.doesNotMatch(text,/Private provider diagnostic|Pool share: 0%/);
   const completedRequests=requests;await nextTurn();assert.equal(requests,completedRequests);
+  byId('watch-view-activity').fire('click');
+  assert.equal(byId('watch-inspect').hidden,true);
+  assert.equal(byId('watch-address-picker').open,true);
+  assert.equal(byId('watch-activity-panel').hidden,false);
+  assert.ok(byId('watch-transactions').textContent.includes('No normal transactions'));
+  byId('watch-view-assets').fire('click');
+  assert.equal(byId('watch-inspect').hidden,false);
+  byId('watch-view-lp').fire('click');
+  assert.equal(requests,completedRequests,'view switches must never query or authorize');
   byId('watch-clear').fire('click');
   assert.equal(byId('watch-result').hidden,true);
-  assert.ok(!byId('watch-tokens').textContent.includes('Your LP reserve composition'));
+  assert.ok(!byId('watch-tokens').textContent.includes('Observed LP reserve composition'));
+  assert.ok(!byId('watch-lp-tokens').textContent.includes('Observed LP reserve composition'));
+  assert.equal(byId('watch-lp-count').textContent,'—');
+  assert.equal(byId('watch-assets-panel').hidden,false);
+  assert.equal(byId('watch-lp-panel').hidden,true);
+  assert.equal(byId('watch-inspect').hidden,true);
   assert.equal(requests,completedRequests);
+});
+
+test('Mini App link policy keeps transaction identifiers and pool observations without external action links',async t=>{
+  const saved={document:globalThis.document,window:globalThis.window,fetch:globalThis.fetch};
+  const elements=new Map(),events=new Map(),byId=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
+  const fixture=inspectionFixture();let requests=0;
+  globalThis.document={body:{getAttribute:name=>name==='data-external-links'?'off':null},getElementById:byId,createElement:tag=>new Element(tag)};
+  globalThis.window={addEventListener:(type,handler)=>events.set(type,handler)};
+  globalThis.fetch=async(path,options)=>{
+    requests++;
+    if(path.startsWith('/api/watch/yields?'))return json({status:'success',ambiguous:false,data:[{chain:'Ethereum',project:'uniswap-v2',underlyingTokens:[A,B],apy:2.5,pool:'702fff16-4bfa-4c1f-8c02-e0ea0f5ecde6'}],providerFetchedAt:'2026-12-10T00:00:00Z',cacheAgeSeconds:0});
+    if(path.includes('/transactions?'))return json({items:[{type:'evm_tx',chainId:'1',id:H,from:A,to:B,value:'0',blockNumber:32,timestamp:'2026-12-10T00:00:00Z',status:true,method:'transfer'}],link:{}});
+    return fixture.fetchImpl(path,options);
+  };
+  t.after(()=>{events.get('pagehide')?.();for(const [key,value]of Object.entries(saved)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}});
+  byId('watch-network').value='ethereum';
+  await import('../web/watch-app.mjs?miniapp-no-external-links');
+  assert.equal(requests,0);
+  byId('watch-address').value=A;byId('watch-consent').checked=true;byId('watch-search').fire('submit');
+  await settled(()=>byId('watch-status').textContent.startsWith('Search complete.'));
+  assert.ok(byId('watch-transactions').textContent.includes(H.slice(0,18)));
+  byId('watch-contract').value=T;byId('watch-inspect').fire('submit');
+  await settled(()=>byId('watch-lp-count').textContent==='1');
+  const all=e=>[e,...e.children.flatMap(all)];
+  const load=all(byId('watch-tokens')).find(e=>e.tagName==='BUTTON'&&e.textContent.includes('Load pool estimate'));
+  assert.ok(load);load.fire('click');await settled(()=>byId('watch-tokens').textContent.includes('2.5%'));
+  for(const id of ['watch-tokens','watch-lp-tokens','watch-transactions'])assert.equal(all(byId(id)).filter(e=>e.tagName==='A').length,0,id);
+  assert.ok(!byId('watch-tokens').textContent.includes('View provider pool'));
+  assert.ok(byId('watch-lp-tokens').textContent.includes('Pool share: 0.5%'));
+  const complete=requests;byId('watch-view-activity').fire('click');byId('watch-view-lp').fire('click');await nextTurn();assert.equal(requests,complete);
 });

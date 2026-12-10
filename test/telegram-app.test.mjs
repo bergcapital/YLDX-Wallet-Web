@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: Apache-2.0
+// Synthetic Telegram presentation capabilities, without tokens or launch data.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mountTelegramShell} from '../web/telegram-app.mjs';
+
+function fixture(version='8.0'){
+  const calls=[],events=new Map(),elements=new Map(),properties=new Map(),microtasks=[];
+  const element=()=>({attributes:new Map(),listeners:new Map(),textContent:'',getAttribute(k){return this.attributes.get(k);},addEventListener(k,f){const a=this.listeners.get(k)||[];a.push(f);this.listeners.set(k,a);},removeEventListener(k,f){this.listeners.set(k,(this.listeners.get(k)||[]).filter(x=>x!==f));},fire(k){for(const f of [...(this.listeners.get(k)||[])])f();},click(){this.fire('click');}});
+  const byId=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id);};
+  const select=view=>{for(const v of ['assets','lp','activity'])byId('watch-view-'+v).attributes.set('aria-pressed',String(v===view));};
+  for(const v of ['assets','lp','activity'])byId('watch-view-'+v).addEventListener('click',()=>select(v));
+  select('assets');
+  let backHandler,forbiddenReads=0;
+  const BackButton={show(){calls.push('back.show');},hide(){calls.push('back.hide');},onClick(f){backHandler=f;calls.push('back.on');},offClick(f){assert.equal(f,backHandler);backHandler=null;calls.push('back.off');}};
+  const api={isVersionAtLeast(v){return Number(version)>=Number(v);},ready(){calls.push('ready');},expand(){calls.push('expand');},setHeaderColor(c){calls.push('header:'+c);},setBackgroundColor(c){calls.push('background:'+c);},BackButton,viewportHeight:720,viewportStableHeight:700,safeAreaInset:{top:10,bottom:12,left:0,right:0},contentSafeAreaInset:{top:20,bottom:4,left:0,right:0},onEvent(k,f){events.set(k,f);},offEvent(k,f){assert.equal(events.get(k),f);events.delete(k);}};
+  for(const name of ['initData','initDataUnsafe','user','CloudStorage','DeviceStorage','SecureStorage','BiometricManager','LocationManager','sendData','openInvoice','requestContact','requestWriteAccess'])Object.defineProperty(api,name,{get(){forbiddenReads++;throw Error('Forbidden identity, authority or payment capability');}});
+  const win=element();win.queueMicrotask=f=>microtasks.push(f);
+  const doc={getElementById:byId,documentElement:{style:{setProperty:(k,v)=>properties.set(k,v),getPropertyValue:k=>properties.get(k),removeProperty:k=>properties.delete(k)}}};
+  const flush=()=>{while(microtasks.length)microtasks.shift()();};
+  return {api,doc,win,byId,calls,events,properties,select,flush,nativeBack:()=>backHandler?.(),forbiddenReads:()=>forbiddenReads};
+}
+
+test('ordinary browsers and old clients keep the portfolio usable without Telegram capabilities',()=>{
+  for(const api of [undefined,{},fixture('6.0').api]){
+    const f=fixture();const stop=mountTelegramShell({api,document:f.doc,window:f.win});
+    assert.equal(typeof stop,'function');assert.deepEqual(f.calls,[]);stop();stop();
+  }
+});
+
+test('the shell reads only presentation fields and never touches identity, storage, payments or authority',()=>{
+  const f=fixture();const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});
+  assert.deepEqual(f.calls.slice(0,4),['ready','expand','header:#16181f','background:#16181f']);
+  assert.equal(f.forbiddenReads(),0);assert.equal(f.byId('telegram-shell-status').textContent,'Review preview');
+  assert.equal(f.properties.get('--miniapp-safe-top'),'10px');
+  assert.equal(f.properties.get('--miniapp-content-safe-bottom'),'4px');
+  stop();assert.equal(f.forbiddenReads(),0);
+});
+
+test('native Back follows real portfolio view state and returns to Assets through its existing button',()=>{
+  const f=fixture();const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});
+  assert.equal(f.calls.at(-1),'back.hide');
+  f.byId('watch-view-lp').click();f.flush();assert.equal(f.calls.at(-1),'back.show');
+  f.nativeBack();f.flush();assert.equal(f.byId('watch-view-assets').getAttribute('aria-pressed'),'true');assert.equal(f.calls.at(-1),'back.hide');
+  f.byId('watch-view-activity').click();f.flush();assert.equal(f.calls.at(-1),'back.show');
+  f.byId('watch-clear').addEventListener('click',()=>f.select('assets'));
+  f.byId('watch-clear').click();f.flush();assert.equal(f.calls.at(-1),'back.hide');
+  stop();
+});
+
+test('sizing accepts only finite bounded numbers and removes superseded invalid values',()=>{
+  const f=fixture();const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});
+  const update=f.events.get('safeAreaChanged');
+  for(const invalid of [-1,513,Infinity,NaN,'100px; color:red',{},undefined]){
+    f.api.safeAreaInset.top=invalid;update();assert.equal(f.properties.has('--miniapp-safe-top'),false);
+    f.api.safeAreaInset.top=12.34567;update();assert.equal(f.properties.get('--miniapp-safe-top'),'12.346px');
+  }
+  f.api.viewportStableHeight=9000;f.events.get('viewportChanged')();assert.equal(f.properties.has('--miniapp-viewport-stable-height'),false);
+  assert.equal(f.forbiddenReads(),0);stop();
+});
+
+test('6.1 clients receive supported controls without accessing newer safe-area properties',()=>{
+  const f=fixture('6.1');Object.defineProperty(f.api,'safeAreaInset',{get(){assert.fail('8.0 field accessed');}});
+  const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});
+  assert.deepEqual([...f.events.keys()],['viewportChanged']);assert.equal(f.properties.get('--miniapp-viewport-stable-height'),'700px');stop();
+});
+
+test('pagehide cleans up handlers, queued callbacks and only its own unchanged CSS values',()=>{
+  const f=fixture();const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});
+  f.byId('watch-view-lp').click();
+  f.properties.set('--miniapp-safe-top','40px'); // A later owner must be preserved.
+  f.win.fire('pagehide');const count=f.calls.length;f.flush();
+  assert.equal(f.calls.length,count);assert.equal(f.events.size,0);assert.equal(f.properties.get('--miniapp-safe-top'),'40px');
+  assert.equal(f.properties.has('--miniapp-safe-bottom'),false);
+  f.byId('watch-view-activity').click();f.flush();assert.equal(f.calls.length,count);
+  stop();assert.equal(f.calls.length,count);assert.equal(f.forbiddenReads(),0);
+});

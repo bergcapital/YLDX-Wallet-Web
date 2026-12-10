@@ -7,6 +7,21 @@ materials retain their own terms.
 
 ## New web companion
 
+### Isolated Telegram Mini App preview — 10 December 2026
+
+Only `miniapp.html` loads the official remote Telegram WebApp SDK. It is not
+vendored, bundled into the container or relicensed under Apache-2.0. Telegram's
+[integration documentation](https://core.telegram.org/bots/webapps) describes
+remote embedding; a separate redistribution licence has not been established.
+The reviewed `https://telegram.org/js/telegram-web-app.js?65` response is 127770
+bytes, SHA-256 `baa788a6f686f4238db1b82ce8e76470930af7411b18b521ebb95a2c1480a267`.
+The HTML requires its exact SHA-384 integrity and anonymous CORS. An upstream
+change disables that SDK load until reviewed; `?65` is not an immutable version.
+Standalone explorer and transfer pages do not load this script. The SDK reads
+and session-caches its own launch parameters; YLDX's adapter does not use or send
+them for identity, account authority or payments. Telegram configuration,
+platform-policy review and real Telegram-device acceptance remain separate.
+
 ### YLDX brand assets
 
 `web/mark.svg` and `web/wordmark.svg` are unmodified YLDX trademark artwork
