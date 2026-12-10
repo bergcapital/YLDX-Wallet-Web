@@ -1,4 +1,4 @@
-# Integrated Telegram Mini App 0.4.0
+# Integrated Telegram Mini App 0.4.1
 
 ## Scope
 
@@ -89,3 +89,17 @@ linking, remote device sessions or push permissions are claimed.
 Local/CI tests and ordinary-browser screenshots prove their stated scope only.
 Source publication, merged PRs and deployment are separate from physical-device,
 real-wallet approval, provider delivery and store acceptance.
+
+
+## Visual update 0.4.1
+
+The home prioritizes a large balance, neural-brain art and larger card artwork.
+Repeated service availability captions are replaced by category labels; real
+availability remains visible at the service action. Cards use one larger preview,
+five compact finish choices and native expandable conditions. Existing card-module
+handoff and all transfer guards remain unchanged.
+
+The disconnected initial screen displays 0 with an explicit unconnected hint.
+This initial UI is not a network observation and is never written to the wallet
+snapshot. A connected account without a fetched valid balance remains unknown.
+An observed zero stays zero with its observation time. Hidden balance stays masked.
