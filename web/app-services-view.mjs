@@ -3,6 +3,7 @@
 // orders, card accounts, referral entitlements or product-delivery observations.
 import {serviceAvailability} from './service-domain.mjs';
 import {mountDefiSchool} from './app-defi-school-view.mjs';
+import {mountAppPostRewards} from './app-post-rewards-view.mjs';
 import {prepareServiceIntent,reviewServiceIntent,cancelServiceIntent,serviceIntentReadiness,createServiceIntentStore,createUnavailableServiceProvider} from './app-service-intents.mjs';
 
 const freeze=value=>{
@@ -24,7 +25,8 @@ export const APP_SERVICE_SCREENS=freeze([
   {id:'steam',category:'digital',icon:'⌘',family:'digital_goods',title:text("Steam","Steam","Steam","Steam"),detail:text("Игровой аккаунт","Gaming account","Account di gioco","Cuenta de juegos")},
   {id:'referrals',category:'extras',icon:'◎',family:null,title:text("Приглашения","Invitations","Inviti","Invitaciones"),detail:text("Поделиться приложением","Share the app","Condividi l’app","Compartir la app")},
   {id:'promo',category:'extras',icon:'⌁',family:null,title:text("Промокод","Promo code","Codice promozionale","Código promocional"),detail:text("Правила и проверка","Terms and validation","Regole e verifica","Condiciones y validación")},
-  {id:'play',category:'extras',icon:'◈',family:null,title:text("DeFi School","DeFi School","DeFi School","DeFi School"),detail:text("15 уровней о DeFi","15 DeFi learning levels","15 livelli per imparare DeFi","15 niveles para aprender DeFi")},
+  {id:'play',category:'extras',icon:'◈',family:null,title:text("DeFi School","DeFi School","DeFi School","DeFi School"),detail:text("30 уровней о DeFi","30 DeFi learning levels","30 livelli per imparare DeFi","30 niveles para aprender DeFi")},
+  {id:'post-rewards',category:'extras',icon:'✧',family:null,title:text('Задания за посты','Post tasks','Attività per i post','Tareas por publicaciones'),detail:text('Кампании и проверка','Campaigns and verification','Campagne e verifica','Campañas y verificación')},
   {id:'onchain',category:'payments',icon:'⇄',family:null,title:text("Криптоперевод","Crypto transfer","Trasferimento crypto","Transferencia cripto"),detail:text("TON testnet","TON testnet","TON testnet","TON testnet")},
   {id:'vpn',category:'extras',icon:'▣',family:null,title:text('VPN','VPN','VPN','VPN'),detail:text('Приватный доступ','Private access','Accesso privato','Acceso privado')},
 
@@ -587,9 +589,13 @@ export function mountAppServices({document:doc,window:scope,container,getLocale=
       resetBody();const school=mountDefiSchool({document:doc,window:scope,container:sheet.host,getLocale:lang,onBack:closeActive});
       sheet.events.push(()=>school.dispose());sheet.back=()=>school.handleBack();
     }
+    function renderPostRewards(){
+      resetBody();const rewards=mountAppPostRewards({document:doc,window:scope,container:sheet.host,getLocale:lang,onBack:closeActive});
+      sheet.events.push(()=>rewards.dispose());sheet.back=()=>rewards.handleBack();
+    }
     function render(host){
       if(!alive())return;sheet.host=host;host.className=(host.className?host.className+' ':'')+'app-services-stack';host.setAttribute('data-service-screen',id);
-      if(id==='drafts')renderDrafts();else if(id==='cards')renderCards();else if(['sbp','bank-topup','qr','bank-withdraw'].includes(id))renderFiat();else if(id==='esim')renderESim();else if(id==='stars'||id==='premium')renderTelegram();else if(id==='steam')renderSteam();else if(id==='referrals')renderReferrals();else if(id==='promo')renderPromo();else if(id==='play')renderPlay();else if(id==='vpn')renderVPN();else renderOnchain();
+      if(id==='drafts')renderDrafts();else if(id==='cards')renderCards();else if(['sbp','bank-topup','qr','bank-withdraw'].includes(id))renderFiat();else if(id==='esim')renderESim();else if(id==='stars'||id==='premium')renderTelegram();else if(id==='steam')renderSteam();else if(id==='referrals')renderReferrals();else if(id==='promo')renderPromo();else if(id==='play')renderPlay();else if(id==='post-rewards')renderPostRewards();else if(id==='vpn')renderVPN();else renderOnchain();
     }
     const returned=showSheet({title:entry.title[locale],render,onClose(){sheet.cleanup();if(active===sheet)active=null;}});
     sheet.close=typeof returned==='function'?returned:null;

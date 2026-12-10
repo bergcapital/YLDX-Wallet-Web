@@ -4,6 +4,7 @@ import {mountAppProfile} from './app-profile-view.mjs';
 import {createAppWallet} from './app-wallet-view.mjs';
 import {mountAppServices} from './app-services-view.mjs';
 import {mountAppEcosystem} from './app-ecosystem-view.mjs';
+import {mountAppWelcome} from './app-welcome-view.mjs';
 import {formatNanoTon,parseTonAccount} from './ton-domain.mjs';
 import {NETWORKS,publicAddress} from './watch-domain.mjs';
 
@@ -17,9 +18,9 @@ const TAB_IDS=['home','services','activity','profile'];
 const TOOLS=[['cards','▰'],['sbp','↗'],['esim','◎'],['stars','✦'],['bank-withdraw','↙'],['play','▦'],['steam','◉'],['referrals','∞'],['onchain','⇄'],['promo','⌁']];
 
 /** A local UI shell. All financial authority remains in the existing wallet repository. */
-export function mountMiniApp({document:doc,window:win,profileStore,walletFactory=createAppWallet,servicesFactory=mountAppServices,ecosystemFactory=mountAppEcosystem,profileMount=mountAppProfile,welcome=false}={}){
+export function mountMiniApp({document:doc,window:win,profileStore,walletFactory=createAppWallet,servicesFactory=mountAppServices,ecosystemFactory=mountAppEcosystem,profileMount=mountAppProfile,welcomeFactory=mountAppWelcome,welcome=false}={}){
   const by=id=>doc.getElementById(id),root=doc.documentElement;
-  let disposed=false,tab='home',hiddenBalance=false,prefs={...DEFAULT_APP_PREFERENCES},wallet,services,ecosystem,ecosystemActive=false,ecosystemScroll=0,ecosystemFocus=null,ecosystemReturnTab='home',profileStop=null,sheetClose=null;
+  let disposed=false,tab='home',hiddenBalance=false,prefs={...DEFAULT_APP_PREFERENCES},wallet,services,ecosystem,ecosystemActive=false,ecosystemScroll=0,ecosystemFocus=null,ecosystemReturnTab='home',profileStop=null,sheetClose=null,welcomeView=null;
   const cleanup=[];const listen=(target,type,fn)=>{target?.addEventListener(type,fn);cleanup.push(()=>target?.removeEventListener(type,fn));};
   const c=()=>COPY[prefs.locale]||COPY.en;
   function status(message){if(disposed)return;const node=by('app-status');node.textContent=message;node.hidden=!message;}
@@ -81,7 +82,9 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
     // wallet action, advertising SDK, automatic navigation or tracking request.
     for(const id of ['alpha','whitelabel','trading','prediction','terrasim','vpn']){const el=by('app-ecosystem-'+id+'-open');if(el)el.textContent=({en:'Explore',it:'Esplora',es:'Explorar',ru:'Открыть'})[prefs.locale];}
     for(const [id,value]of Object.entries({'app-promo-play-title':text.playTitle,'app-promo-play-copy':text.playCopy,'app-promo-install-title':text.installTitle,'app-promo-install-copy':text.installCopy,'app-promo-steam-title':text.steamTitle,'app-promo-steam-copy':text.steamCopy,'app-home-history-title':text.activity,'app-home-history-open':text.homeHistoryOpen,'app-home-history-note':text.homeHistoryNote,'app-secondary-summary':text.secondary})){const el=by(id);if(el)el.textContent=value;}
-    by('app-promotions')?.setAttribute('aria-label',text.promotions);ecosystem?.setLocale(prefs.locale);
+    by('app-promotions')?.setAttribute('aria-label',text.promotions);ecosystem?.setLocale(prefs.locale);welcomeView?.refresh();
+    for(const [id,value]of Object.entries({'app-profile-eyebrow':text.greeting,'app-services-eyebrow':({en:'YLDX ECOSYSTEM',it:'ECOSISTEMA YLDX',es:'ECOSISTEMA YLDX',ru:'ЭКОСИСТЕМА YLDX'})[prefs.locale],'app-skip-link':({en:'Skip to content',it:'Vai al contenuto',es:'Ir al contenido',ru:'Перейти к содержимому'})[prefs.locale]})){const el=by(id);if(el)el.textContent=value;}
+    by('app-nav')?.setAttribute('aria-label',({en:'Navigation',it:'Navigazione',es:'Navegación',ru:'Навигация'})[prefs.locale]);
     renderTools();updateWallet();
     if(tab==='services')renderServices();notifyBackState();
   }
@@ -177,9 +180,8 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
   listen(by('app-promo-play'),'click',()=>openService('play'));listen(by('app-promo-steam'),'click',()=>openService('steam'));listen(by('app-promo-install'),'click',showInstall);
   const welcomeDialog=by('app-welcome');
   const closeWelcome=()=>{if(welcomeDialog?.open)welcomeDialog.close();if(!disposed){by('app-account').focus?.({preventScroll:true});win.scrollTo?.({top:0,behavior:'instant'});}};
-  listen(by('app-welcome-start'),'click',closeWelcome);
-  listen(welcomeDialog,'cancel',event=>{event.preventDefault();closeWelcome();});
-  const dispose=()=>{if(disposed)return;disposed=true;if(welcomeDialog?.open)welcomeDialog.close();sheetClose?.();wallet?.dispose();services?.dispose();ecosystem?.dispose();profileStop?.();for(const off of cleanup.splice(0))off();};
+  if(welcome&&welcomeDialog?.showModal){welcomeView=welcomeFactory({document:doc,window:win,container:welcomeDialog,getLocale:()=>prefs.locale,getReducedMotion:()=>prefs.reducedMotion,shellReady:true,onEnter:closeWelcome});listen(welcomeDialog,'cancel',event=>{event.preventDefault();welcomeView?.enter();});listen(welcomeDialog,'close',()=>welcomeView?.dispose());}
+  const dispose=()=>{if(disposed)return;disposed=true;if(welcomeDialog?.open)welcomeDialog.close();welcomeView?.dispose();sheetClose?.();wallet?.dispose();services?.dispose();ecosystem?.dispose();profileStop?.();for(const off of cleanup.splice(0))off();};
   listen(win,'pagehide',event=>{if(!event.persisted)dispose();});applyPreferences(prefs);if(profileError)status(c().storedError);
   if(welcome&&welcomeDialog?.showModal)welcomeDialog.showModal();
   return Object.freeze({navigate,showSheet,handleBack,dispose,snapshot});

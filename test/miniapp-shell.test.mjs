@@ -282,9 +282,9 @@ test('bfcache pagehide preserves the live shell; permanent unload disposes each 
 
 
 test('branded welcome is a local presentation gate, never wallet consent or an artificial loading timer',()=>{
-  const f=fixture({welcome:true});assert.equal(f.by('app-welcome').open,true);assert.match(f.by('app-welcome-title').textContent,/Web3/);assert.match(f.by('app-welcome-note').textContent,/TON testnet/);
+  const f=fixture({welcome:true});assert.equal(f.by('app-welcome').open,true);assert.match(f.by('app-welcome').textContent,/Немного магии/);assert.match(f.by('app-welcome').textContent,/TON testnet/);
   assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.calls.services,[]);assert.deepEqual(f.calls.profile,[]);assert.equal(f.writes.length,0);
-  f.by('app-welcome-start').click();assert.equal(f.by('app-welcome').open,false);assert.equal(f.document.activeElement,f.by('app-account'));assert.deepEqual(f.calls.wallet,['mount']);
+  const descend=node=>[node,...node.children.flatMap(descend)];const enter=descend(f.by('app-welcome')).find(node=>node.getAttribute('data-welcome-action')==='enter');assert.ok(enter);enter.click();assert.equal(f.by('app-welcome').open,false);assert.equal(f.document.activeElement,f.by('app-account'));assert.deepEqual(f.calls.wallet,['mount']);
   assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'TON_FENCE');f.app.dispose();
 });
 test('welcome can be dismissed with native cancel and closes on permanent unload without reopening',()=>{

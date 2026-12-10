@@ -70,3 +70,22 @@ consent and manual search remain required. TON testnet addresses use the fixed
 correct-network public explorer. Native Telegram Back closes the current inner
 screen before leaving its tab; source/mocks do not replace real Telegram-device
 acceptance. No new signed or funded transfer is claimed.
+
+## 0.5.1 preparation
+
+DeFi School expands to 30 four-choice lessons in four languages. The original first 15 are retained; the added questions are authored educational material informed by the old game video, not a purported exact transcription. Learning points have no monetary value. The interactive welcome uses only first-party mage/brain assets, real shell/image readiness, optional tap effects and reduced-motion support; no progress percentage or artificial minimum loading time is used.
+
+The Post tasks screen supports platform/format preparation, memory-only public post URL validation, review and a separate local preference draft. It does not publish to social accounts. Campaign listing, submission and status ports remain unbound in production. No campaigns, funded budgets, approved claims, earnings or payments are invented. The optional server adapter must verify identity, campaign eligibility, proof, funding and an exact-once canonical reward ledger before any earned balance can be displayed.
+
+| Module | Working without commercial credentials | Remaining binding |
+|---|---|---|
+| Wallet | External-wallet TON testnet workspace, public address/balance reads | Real Telegram/device acceptance; mainnet signing is separate |
+| DeFi School | Local 30-question quiz, explanations, hints, four locales | No paid game or reward entitlement |
+| Ecosystem | Six internal product overviews and capabilities | Verified existing-account data; books remain separate |
+| VPN | Real sanitized public plans and local plan review | Additive Wallet bot audience/account policy, subscription and client acceptance |
+| Cards | Existing canonical design/preorder module and local preparation | Issuer contract/API credentials, KYC/eligibility, funding and delivery |
+| eSIM | Country navigation, local selection, mock-tested private provider adapter | Supplier credentials, live package catalogue, durable order/payment/delivery |
+| Digital/fiat | Selection, review, local drafts and availability boundary | Supported provider, quotes, payment-policy compliance and delivery |
+| Post tasks | Local preferences, public URL format review, local draft | Authenticated/funded campaign backend, proof verification, exact-once ledger |
+
+A clickable screen is not proof of provider fulfilment. API_NOT_CONFIGURED/API_NOT_BOUND outcomes cannot become a paid order, delivered service or payable reward.

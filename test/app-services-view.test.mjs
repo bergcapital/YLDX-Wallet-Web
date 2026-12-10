@@ -38,9 +38,9 @@ function fixture(initialLocale='ru',onOpenProduct){
 }
 
 test('all observed service families have reachable screens without financial-provider claims',()=>{
-  assert.deepEqual(APP_SERVICE_SCREENS.map(item=>item.id),['cards','sbp','bank-topup','qr','bank-withdraw','esim','stars','premium','steam','referrals','promo','play','onchain','vpn']);
+  assert.deepEqual(APP_SERVICE_SCREENS.map(item=>item.id),['cards','sbp','bank-topup','qr','bank-withdraw','esim','stars','premium','steam','referrals','promo','play','post-rewards','onchain','vpn']);
   assert.ok(Object.isFrozen(APP_SERVICE_SCREENS));
-  const f=fixture();assert.equal(tiles(f.container).length,14);
+  const f=fixture();assert.equal(tiles(f.container).length,15);
   for(const item of APP_SERVICE_SCREENS){
     action(f.container,'open-'+item.id).fire('click');assert.equal(f.last().host.getAttribute('data-service-screen'),item.id);
     if(item.family){assert.match(f.last().host.textContent,/Поставщик не подключён|Выпуск внутри Mini App не подключён|Покрытие|тарифы|Список стран/);assert.equal(action(f.last().host,'checkout-unavailable'),undefined);if(item.id!=='esim')assert.equal(action(f.last().host,'prepare-draft').disabled,false);}
@@ -55,7 +55,7 @@ test('service navigation combines real local search, categories, empty state and
   action(f.container,'filter-travel').fire('click');assert.equal(tiles(f.container).every(node=>node.hidden),true);assert.match(live(f.container),/Ничего не найдено/);
   search.value='';search.fire('input');assert.deepEqual(tiles(f.container).filter(node=>!node.hidden).map(node=>node.getAttribute('data-service-id')),['esim']);
   f.setLocale('en');f.view.refresh();assert.equal(action(f.container,'open-esim').getAttribute('aria-label'),'eSIM');
-  action(f.container,'filter-all').fire('click');assert.equal(tiles(f.container).filter(node=>!node.hidden).length,14);
+  action(f.container,'filter-all').fire('click');assert.equal(tiles(f.container).filter(node=>!node.hidden).length,15);
   action(f.container,'open-cards').fire('click');assert.equal(f.last().options.title,'Cards');assert.match(f.last().host.textContent,/not an issued card/);assert.match(f.last().host.textContent,/Issuance in this Mini App unavailable/);
   f.view.refresh();assert.equal(f.container.className.split(/\s+/).filter(name=>name==='app-services').length,1);f.view.dispose();
 });
@@ -177,8 +177,8 @@ test('memory game enforces pairs, one outstanding mismatch, bounded moves and a 
 test('Play opens the real DeFi School with local quiz state and closes without timers or money binding',()=>{
   const f=fixture();f.view.open('play');const host=f.last().host;
   const schoolAction=id=>all(host,node=>node.getAttribute('data-school-action')===id)[0];
-  assert.equal(f.last().options.title,'DeFi School');assert.match(host.textContent,/15 уровней/);assert.match(host.textContent,/Без денег, ставок, призов/);
-  schoolAction('start').fire('click');assert.ok(schoolAction('answer-1'));schoolAction('answer-1').fire('click');assert.match(host.textContent,/Верно/);assert.equal(schoolAction('answer-1').disabled,true);schoolAction('next').fire('click');assert.match(host.textContent,/Уровень 2 из 15/);assert.equal(f.timers.size,0);
+  assert.equal(f.last().options.title,'DeFi School');assert.match(host.textContent,/30 уровней/);assert.match(host.textContent,/Без денег, ставок, призов/);
+  schoolAction('start').fire('click');assert.ok(schoolAction('answer-1'));schoolAction('answer-1').fire('click');assert.match(host.textContent,/Верно/);assert.equal(schoolAction('answer-1').disabled,true);schoolAction('next').fire('click');assert.match(host.textContent,/Уровень 2 из 30/);assert.equal(f.timers.size,0);
   assert.equal(f.view.handleBack(),true);assert.equal(f.last().closed,true);assert.equal(handlers(host),0);assert.deepEqual(f.walletActions,[]);f.view.open('play');assert.ok(all(f.last().host,node=>node.getAttribute('data-school-action')==='start')[0]);f.view.dispose();
 });
 

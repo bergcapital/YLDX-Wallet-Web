@@ -11,7 +11,7 @@
   <script type="module" src="./miniapp.mjs"></script>
 </head>
 <body data-entry="website">
-<a class="skip" href="#app-content">Skip to content</a>
+<a class="skip" id="app-skip-link" href="#app-content">Skip to content</a>
 <div class="app-layout">
 <aside class="app-rail" aria-label="YLDX Terminal">
   <a class="app-rail-brand" href="./"><img src="./wordmark.svg" width="106" height="50" alt="YLDX"><span>WALLET TERMINAL</span></a>
@@ -23,7 +23,7 @@
 <div class="app-shell" id="app-shell">
   <header class="app-header">
     <a class="app-brand" href="./miniapp.html" aria-label="YLDX Wallet"><img src="./wordmark.svg" alt="YLDX" width="88" height="42"><span>WALLET</span></a>
-    <div class="app-header-actions"><span class="app-version">0.5.0</span><button type="button" class="app-avatar" id="app-profile-shortcut" aria-label="Профиль">Y</button></div>
+    <div class="app-header-actions"><span class="app-version">0.5.1</span><button type="button" class="app-avatar" id="app-profile-shortcut" aria-label="Профиль">Y</button></div>
   </header>
   <main id="app-content" tabindex="-1">
     <noscript><p class="app-alert">Для интерактивного кошелька нужен JavaScript. <a href="./privacy.html">Privacy</a> · <a href="https://github.com/bergcapital/YLDX-Wallet-Web">Исходный код</a></p></noscript>
@@ -82,9 +82,9 @@
       <p class="app-footnote" id="app-home-disclosure">Ключи остаются во внешнем кошельке. Здесь нет ввода seed-фразы. Переводы доступны только в TON testnet; коммерческие сервисы ещё не подключены.</p>
     </section>
     <section id="app-ecosystem-detail" hidden aria-label="Ecosystem product" tabindex="-1"></section>
-    <section id="app-services" hidden aria-labelledby="app-services-title"><div class="app-title-row"><div><p class="app-eyebrow">YLDX ECOSYSTEM</p><h1 id="app-services-title">Сервисы.</h1></div></div><div id="app-services-content"></div></section>
+    <section id="app-services" hidden aria-labelledby="app-services-title"><div class="app-title-row"><div><p class="app-eyebrow" id="app-services-eyebrow">YLDX ECOSYSTEM</p><h1 id="app-services-title">Сервисы.</h1></div></div><div id="app-services-content"></div></section>
     <section id="app-activity" hidden aria-labelledby="app-activity-title"><div class="app-title-row"><div><p class="app-eyebrow">TON TESTNET</p><h1 id="app-activity-title">История.</h1></div></div><div id="app-activity-content"></div></section>
-    <section id="app-profile" hidden aria-labelledby="app-profile-title"><div class="app-title-row"><div><p class="app-eyebrow">YOUR SPACE</p><h1 id="app-profile-title">Профиль.</h1></div></div><div id="app-profile-content"></div></section>
+    <section id="app-profile" hidden aria-labelledby="app-profile-title"><div class="app-title-row"><div><p class="app-eyebrow" id="app-profile-eyebrow">YOUR SPACE</p><h1 id="app-profile-title">Профиль.</h1></div></div><div id="app-profile-content"></div></section>
     <div class="app-toast" id="app-status" role="status" aria-live="polite" hidden></div>
     <footer class="app-footer"><a href="./privacy.html" id="app-privacy-link">Privacy</a><a href="https://github.com/bergcapital/YLDX-Wallet-Web" target="_blank" rel="noopener noreferrer" id="app-source-link">Open source ↗</a></footer>
   </main>
