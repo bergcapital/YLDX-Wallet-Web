@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Optional Telegram presentation shell. No account or wallet authority.
 const EDGES=Object.freeze(['top','bottom','left','right']);
+const PREVIEW_COPY=Object.freeze({en:['Review preview','Browser preview'],it:['Anteprima di verifica','Anteprima browser'],es:['Vista de revisión','Vista del navegador'],ru:['Предпросмотр для проверки','Предпросмотр в браузере']});
 const VIEW_BUTTONS=Object.freeze(['watch-view-assets','watch-view-lp','watch-view-activity']);
 const DOM_EVENTS=Object.freeze([
   ['watch-view-assets','click'],['watch-view-lp','click'],['watch-view-activity','click'],
@@ -57,15 +58,17 @@ export function mountTelegramShell({api,document:doc,window:win}={}){
 
   const compatible=atLeast('6.1');
   const back=compatible?field(api,'BackButton'):null;
+  function previewStatus(){if(status){const copy=PREVIEW_COPY[doc?.documentElement?.lang]??PREVIEW_COPY.en;status.textContent=copy[api?0:1];}}
   function syncBack(){
-    if(disposed||!back)return;
+    if(disposed)return;previewStatus();if(!back)return;
     const nonAssets=VIEW_BUTTONS.slice(1).some(id=>{
       const button=byId(id);
       return typeof button?.getAttribute==='function'&&button.getAttribute('aria-pressed')==='true';
     });
     const selected=doc?.querySelector?.('[data-tab][aria-current="page"]');
     const nonHome=selected&&selected.getAttribute('data-tab')!=='home';
-    call(back,nonAssets||nonHome?'show':'hide');
+    const sheet=byId('app-sheet')?.open===true,product=byId('app-ecosystem-detail')?.hidden===false;
+    call(back,nonAssets||nonHome||sheet||product?'show':'hide');
   }
   function queueSync(){
     if(disposed||queued)return;
@@ -77,6 +80,11 @@ export function mountTelegramShell({api,document:doc,window:win}={}){
   }
   function nativeBack(){
     if(disposed)return;
+    // The local app gets first refusal: inner review, modal, product, then tab.
+    // This event carries no Telegram launch data, wallet or payment authority.
+    const request=new Event('yldx-app-back',{cancelable:true});
+    call(win,'dispatchEvent',request);
+    if(request.defaultPrevented){queueSync();return;}
     const home=doc?.querySelector?.('[data-tab="home"]');
     call(home||byId('watch-view-assets'),'click');
     queueSync();
@@ -93,7 +101,7 @@ export function mountTelegramShell({api,document:doc,window:win}={}){
     writtenProperties.clear();
   }
 
-  if(status)status.textContent=api?'Review preview':'Browser preview';
+  previewStatus();
   listen(win,'pagehide',event=>{if(!event?.persisted)dispose();});
   listen(win,'pageshow',event=>{if(event?.persisted&&!disposed){updateSizing();syncBack();}});
   if(!compatible)return dispose;
@@ -104,6 +112,7 @@ export function mountTelegramShell({api,document:doc,window:win}={}){
   call(api,'setBackgroundColor','#0c0d12');
   if(atLeast('7.10'))call(api,'setBottomBarColor','#0c0d12');
   if(call(back,'onClick',nativeBack))cleanups.push(()=>call(back,'offClick',nativeBack));
+  listen(win,'yldx-app-navigation',queueSync);
   for(const [id,type] of DOM_EVENTS)listen(byId(id),type,queueSync);
   const events=['viewportChanged',...(atLeast('8.0')?['safeAreaChanged','contentSafeAreaChanged']:[])];
   for(const event of events){

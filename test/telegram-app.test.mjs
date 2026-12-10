@@ -16,6 +16,7 @@ function fixture(version='8.0'){
   const api={isVersionAtLeast(v){const a=version.split('.').map(Number),b=String(v).split('.').map(Number);return a[0]>b[0]||(a[0]===b[0]&&(a[1]||0)>=(b[1]||0));},ready(){calls.push('ready');},expand(){calls.push('expand');},setHeaderColor(c){calls.push('header:'+c);},setBackgroundColor(c){calls.push('background:'+c);},setBottomBarColor(c){calls.push('bottom:'+c);},BackButton,viewportHeight:720,viewportStableHeight:700,safeAreaInset:{top:10,bottom:12,left:0,right:0},contentSafeAreaInset:{top:20,bottom:4,left:0,right:0},onEvent(k,f){events.set(k,f);},offEvent(k,f){assert.equal(events.get(k),f);events.delete(k);}};
   for(const name of ['initData','initDataUnsafe','user','CloudStorage','DeviceStorage','SecureStorage','BiometricManager','LocationManager','sendData','openInvoice','requestContact','requestWriteAccess'])Object.defineProperty(api,name,{get(){forbiddenReads++;throw Error('Forbidden identity, authority or payment capability');}});
   const win=element();win.queueMicrotask=f=>microtasks.push(f);
+  win.dispatchEvent=event=>{win.fire(event.type,event);return !event.defaultPrevented;};
   const doc={getElementById:byId,documentElement:{style:{setProperty:(k,v)=>properties.set(k,v),getPropertyValue:k=>properties.get(k),removeProperty:k=>properties.delete(k)}}};
   const flush=()=>{while(microtasks.length)microtasks.shift()();};
   return {api,doc,win,byId,calls,events,properties,select,flush,nativeBack:()=>backHandler?.(),forbiddenReads:()=>forbiddenReads};
@@ -98,4 +99,22 @@ test('native Telegram Back follows integrated app selection and returns through 
 test('bottom-bar styling is guarded at Telegram 7.10 without authority access',()=>{
   for(const version of ['6.1','7.9']){const f=fixture(version);Object.defineProperty(f.api,'setBottomBarColor',{get(){assert.fail('unsupported bottom-bar capability accessed');}});const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});assert.equal(f.forbiddenReads(),0);stop();}
   const f=fixture('7.10');const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});assert.ok(f.calls.includes('bottom:#0c0d12'));assert.equal(f.forbiddenReads(),0);stop();
+});
+
+test('Home modal and native product Back visibility follow presentation events before fallback Home navigation',()=>{
+  const f=fixture(),sheet=f.byId('app-sheet'),product=f.byId('app-ecosystem-detail');let home=0;
+  f.doc.querySelector=selector=>selector==='[data-tab="home"]'?{click(){home++;}}:selector==='[data-tab][aria-current="page"]'?{getAttribute:()=> 'home'}:null;
+  sheet.open=true;product.hidden=true;
+  const localBack=event=>{if(sheet.open){sheet.open=false;event.preventDefault();}else if(!product.hidden){product.hidden=true;event.preventDefault();}};
+  f.win.addEventListener('yldx-app-back',localBack);
+  const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});assert.equal(f.calls.at(-1),'back.show');
+  f.nativeBack();f.flush();assert.equal(sheet.open,false);assert.equal(home,0);assert.equal(f.calls.at(-1),'back.hide');
+  product.hidden=false;f.win.fire('yldx-app-navigation');f.flush();assert.equal(f.calls.at(-1),'back.show');f.nativeBack();f.flush();assert.equal(product.hidden,true);assert.equal(home,0);assert.equal(f.calls.at(-1),'back.hide');
+  assert.equal(f.forbiddenReads(),0);stop();const count=f.calls.length;f.win.fire('yldx-app-navigation');f.flush();assert.equal(f.calls.length,count);assert.equal(f.win.listeners.get('yldx-app-navigation').length,0);
+});
+
+test('presentation labels support English, Italian, Spanish and Russian with English fallback without reading profile storage',()=>{
+  for(const [locale,label]of Object.entries({en:'Review preview',it:'Anteprima di verifica',es:'Vista de revisión',ru:'Предпросмотр для проверки',unsupported:'Review preview'})){
+    const f=fixture();f.doc.documentElement.lang=locale;Object.defineProperty(f.win,'localStorage',{get(){assert.fail('Telegram presentation must not inspect local account data.');}});const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});assert.equal(f.byId('telegram-shell-status').textContent,label);assert.equal(f.forbiddenReads(),0);f.doc.documentElement.lang='it';f.win.fire('yldx-app-navigation');f.flush();assert.equal(f.byId('telegram-shell-status').textContent,'Anteprima di verifica');stop();
+  }
 });

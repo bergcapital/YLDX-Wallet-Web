@@ -100,26 +100,125 @@ html[data-theme=light] .app-promo{color:#f3eefb}html[data-theme=light] .app-home
 .app-ecosystem-cta{display:flex;align-items:center;gap:21px;font-size:9px;margin-top:3px;color:#e5dcff}
 .app-ecosystem-cta>span:last-child{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid #d0bdff55;background:#c9b6ff12;font-size:15px}
 .app-ecosystem-art{position:absolute;z-index:1;right:-7px;bottom:-6px;width:170px;height:164px;pointer-events:none}
-.app-ecosystem-brain{right:-15px;bottom:-4px;width:185px;height:185px;opacity:.86}
-.app-ecosystem-brain img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 38%,transparent 73%)}
+.app-ecosystem-strategist{right:-15px;bottom:-4px;width:185px;height:185px;opacity:.98}
+.app-ecosystem-strategist img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;mask-image:radial-gradient(ellipse at 60% 48%,#000 38%,transparent 74%)}
 .app-ecosystem-whitelabel{background:radial-gradient(ellipse at 88% 40%,#bdb4e244,transparent 70%),linear-gradient(120deg,#292631,#18171d)}
 .app-ecosystem-stack{transform:rotate(-13deg);right:4px;bottom:-6px}
-.app-ecosystem-stack i{position:absolute;display:grid;place-items:center;width:82px;height:103px;top:31px;left:45px;border:1px solid #d4cbff8f;border-radius:15px;background:linear-gradient(125deg,#e4dbffb3,#8c78b9ad 35%,#3b304d);box-shadow:inset 2px 2px 8px #fff5,4px 8px 16px #0d091f66;transform:translate(-23px,-10px) rotate(-13deg)}
-.app-ecosystem-stack i:nth-child(2){transform:translate(-10px,-3px) rotate(-2deg);background:linear-gradient(125deg,#b7a4ec,#584473 70%)}
-.app-ecosystem-stack i:last-child{transform:translate(6px,8px) rotate(10deg);background:linear-gradient(130deg,#d9ccfb,#ab8ee0 38%,#594474)}
+.app-ecosystem-stack i{position:absolute;display:grid;place-items:center;width:82px;height:103px;top:31px;left:45px;border:1px solid #d4cbff8f;border-radius:15px;background:linear-gradient(125deg,#78e7ffe0,#a479e0ce 35%,#43294f);box-shadow:inset 2px 2px 8px #fff5,4px 8px 16px #0d091f66;transform:translate(-23px,-10px) rotate(-13deg)}
+.app-ecosystem-stack i:nth-child(2){transform:translate(-10px,-3px) rotate(-2deg);background:linear-gradient(125deg,#ffc1ef,#ad51c0 45%,#4a2d66 78%)}
+.app-ecosystem-stack i:last-child{transform:translate(6px,8px) rotate(10deg);background:linear-gradient(130deg,#c3efff,#a275ef 38%,#8d367c)}
 .app-ecosystem-stack img{width:38px;height:38px;opacity:.9}
 .app-ecosystem-trading{background:radial-gradient(ellipse at 90% 50%,#7d75dd48,transparent 70%),linear-gradient(120deg,#222235,#14151f)}
 .app-ecosystem-chart{display:flex;align-items:flex-end;justify-content:center;gap:9px;padding:27px 15px 28px;transform:rotate(-10deg)}
-.app-ecosystem-chart>i{width:20px;height:34px;border-radius:6px;border:1px solid #d8cfff9c;background:linear-gradient(110deg,#e5d7ff,#8b70d1 58%,#463157);box-shadow:inset 3px 1px 5px #fff7,5px 5px 0 #49335d,9px 10px 18px #0a071b70}
+.app-ecosystem-chart>i{width:20px;height:34px;border-radius:6px;border:1px solid #d8cfff9c;background:linear-gradient(110deg,#9aefff,#a278ed 45%,#e05ac4 82%,#6a306a);box-shadow:inset 3px 1px 5px #fff7,5px 5px 0 #713d88,9px 10px 18px #0a071b70}
 .app-ecosystem-chart>i:nth-child(2){height:65px}.app-ecosystem-chart>i:nth-child(3){height:48px}.app-ecosystem-chart>i:nth-child(4){height:92px}
 .app-ecosystem-sprite{position:absolute;width:135px;height:135px;background-image:url('./service-icons-3d.png');background-size:500% 300%;background-repeat:no-repeat;filter:drop-shadow(0 10px 10px #0a061e50)}
 .app-ecosystem-chart .app-ecosystem-sprite{background-position:50% 100%;width:81px;height:81px;right:-4px;top:11px;transform:rotate(12deg)}
 .app-ecosystem-prediction{background:radial-gradient(ellipse at 85% 55%,#a575cd44,transparent 68%),linear-gradient(120deg,#28202f,#17141e)}
-.app-ecosystem-orbits>i{position:absolute;width:79px;height:79px;right:13px;top:35px;border-radius:50%;background:radial-gradient(circle at 30% 23%,#f8f2ff,#c4a4ef 19%,#70528e 60%,#2d1f42);box-shadow:inset -5px -5px 10px #130a2550,7px 12px 20px #0a061e55}
-.app-ecosystem-orbits>i:nth-child(2){width:53px;height:53px;right:76px;top:88px;background:radial-gradient(circle at 30% 22%,#fff,#cabfe2 25%,#746784 65%,#32283e)}
+.app-ecosystem-orbits>i{position:absolute;width:79px;height:79px;right:13px;top:35px;border-radius:50%;background:radial-gradient(circle at 30% 23%,#fff4fc,#f993dd 19%,#a74bc0 52%,#3e275d 78%,#171c36);box-shadow:inset -5px -5px 10px #130a2550,7px 12px 20px #0a061e55}
+.app-ecosystem-orbits>i:nth-child(2){width:53px;height:53px;right:76px;top:88px;background:radial-gradient(circle at 30% 22%,#f1ffff,#80dff4 25%,#5378c1 58%,#352958 85%)}
 .app-ecosystem-orbits .app-ecosystem-sprite{width:86px;height:86px;right:61px;top:9px;background-position:75% 0;transform:rotate(-17deg)}
 .app-ecosystem-terrasim{background:radial-gradient(ellipse at 85% 50%,#a4a8df3c,transparent 70%),linear-gradient(120deg,#23242e,#15161d)}
 .app-ecosystem-terra .app-ecosystem-sprite{width:155px;height:155px;right:-1px;top:0;background-position:75% 50%;transform:rotate(-12deg)}
-.app-ecosystem-terra>i{position:absolute;right:20px;bottom:15px;width:128px;height:23px;border:1px solid #e0d4ff55;border-radius:50%;background:radial-gradient(ellipse,#b194db52,transparent 68%);transform:rotate(-9deg);z-index:-1}
-@media(min-width:1120px){.app-ecosystem-card{flex-basis:82%;min-height:177px;padding:22px 24px}.app-ecosystem-copy>strong{font-size:34px;max-width:240px}.app-ecosystem-copy>span:not(.app-ecosystem-cta){font-size:10px;max-width:230px}.app-ecosystem-art{right:10px}.app-ecosystem-brain{width:209px;height:209px;bottom:-18px;right:-7px}}
+.app-ecosystem-terra>i{position:absolute;right:20px;bottom:15px;width:128px;height:23px;border:1px solid #e0d4ff55;border-radius:50%;background:radial-gradient(ellipse,#ce65d966,#5578d94d 40%,transparent 68%);transform:rotate(-9deg);z-index:-1}
+@media(min-width:1120px){.app-ecosystem-card{flex-basis:82%;min-height:177px;padding:22px 24px}.app-ecosystem-copy>strong{font-size:34px;max-width:240px}.app-ecosystem-copy>span:not(.app-ecosystem-cta){font-size:10px;max-width:230px}.app-ecosystem-art{right:10px}.app-ecosystem-strategist{width:209px;height:209px;bottom:-18px;right:-7px}}
 @media(prefers-reduced-motion:reduce){.app-ecosystem-card{transition:none}}html[data-motion=reduce] .app-ecosystem-card{transition:none}
+
+/* Local service preparation and saved drafts; separate from transfer history. */
+.app-service-workflow-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;padding:15px 0;margin:0;font-size:12px}.app-service-workflow-summary dt{color:var(--muted);overflow-wrap:anywhere}.app-service-workflow-summary dd{margin:0;text-align:right;overflow-wrap:anywhere}.app-service-workflow-row{padding:18px;border:1px solid var(--line);border-radius:20px;margin:12px 0;background:var(--panel-glass)}[data-workflow-stage]>.app-services-choice{margin:6px 6px 6px 0;min-height:44px}
+
+/* 0.5.0: one ecosystem shelf and native product workspaces. */
+.app-ecosystem-card{font:inherit;text-align:left;cursor:pointer}
+.app-home-tools{margin-top:5px}
+.app-product-page{min-width:0;padding:0 0 24px;color:var(--text)}
+.app-product-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px}
+.app-product-back,.app-product-secondary{border:1px solid #d5c9ff28;background:#b9a2ff09;color:var(--text);border-radius:15px;min-height:44px;padding:12px 16px;font:inherit;font-size:12px;cursor:pointer}
+.app-product-status{font-size:9px;color:var(--muted);max-width:60%;text-align:right}
+.app-product-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:228px;overflow:hidden;padding:25px 22px;margin:0 0 22px;border:1px solid #cbb6ff35;border-radius:28px;background:radial-gradient(ellipse at 87% 45%,#975ee637,transparent 65%),linear-gradient(130deg,#282130,#11121a);box-shadow:inset 0 1px #fff2}
+.app-product-hero-copy{position:relative;z-index:2;max-width:67%;min-width:0}
+.app-product-title{margin:0 0 15px;font-size:clamp(29px,7vw,41px);line-height:1.04;font-weight:600;letter-spacing:-.05em;overflow-wrap:normal}
+.app-product-tagline{margin:0;max-width:205px;color:#d4cbdf;font-size:12px;line-height:1.55}
+.app-product-art{position:absolute;z-index:1;right:-20px;bottom:-13px;width:210px;height:210px;pointer-events:none}
+.app-product-art-mage{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;mask-image:radial-gradient(ellipse at 60% 48%,#000 38%,transparent 74%)}
+.app-product-art-sprite{width:100%;height:100%;background-image:url('./service-icons-3d.png');background-size:500% 300%;background-repeat:no-repeat;filter:drop-shadow(0 13px 15px #09041450)}
+.app-product-art-sprite[data-art=white-label]{background-position:75% 100%}
+.app-product-art-sprite[data-art=trading]{background-position:50% 100%}
+.app-product-art-sprite[data-art=prediction]{background-position:50% 50%}
+.app-product-art-sprite[data-art=terrasim]{background-position:75% 50%}
+.app-product-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;margin:0 0 21px;border:1px solid #d2bff521;border-radius:17px;background:#a98ee909}
+.app-product-tab{border:1px solid transparent;border-radius:12px;background:transparent;color:var(--muted);min-height:43px;padding:10px 6px;font:inherit;font-size:11px;cursor:pointer}
+.app-product-tab[aria-selected=true]{background:linear-gradient(135deg,#9b72dc33,#d56bc522);border-color:#d6bfff27;color:var(--text);box-shadow:inset 0 1px #fff1}
+.app-product-panel{min-width:0;outline:none}
+.app-product-section,.app-product-account-boundary{border:1px solid #c6b5e61f;border-radius:20px;padding:18px;margin:0 0 15px;background:linear-gradient(145deg,#b79bd50c,#15131b44)}
+.app-product-section h2,.app-product-account-boundary h2,.app-product-panel>h2{font-size:18px;font-weight:550;letter-spacing:-.025em;margin:0 0 10px}
+.app-product-section p,.app-product-account-boundary p,.app-product-panel>p{color:var(--muted);font-size:12px;line-height:1.7;margin:0 0 10px}
+.app-product-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.app-product-feature{padding:16px;border:1px solid #c7b4e125;border-radius:18px;background:linear-gradient(140deg,#b5a2e014,#20192333);min-width:0}
+.app-product-feature h3{margin:0 0 9px;font-size:14px;letter-spacing:-.02em;font-weight:550}
+.app-product-feature p{color:var(--muted);font-size:11px;line-height:1.65;margin:0}
+.app-product-requirements{padding-left:17px;margin:12px 0;color:var(--muted);font-size:12px;line-height:1.8}
+.app-product-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.app-product-primary,.app-product-platform-link{display:block;width:100%;padding:15px 18px;border:1px solid #d3baff38;border-radius:16px;background:linear-gradient(125deg,#a086ea,#7963bd);color:#fff;text-align:center;text-decoration:none;font:inherit;font-size:12px;cursor:pointer;min-height:46px}
+.app-product-platform-link{background:#a891d815;color:#e4d8ff}
+.app-product-notice{margin:13px 0 0;color:#d5c1ed;font-size:12px;line-height:1.6}
+.app-product button:focus-visible,.app-product a:focus-visible{outline:2px solid #d4bdff;outline-offset:3px}
+@media(max-width:350px){.app-product-hero{min-height:210px;padding:22px 18px}.app-product-art{width:185px;height:185px;right:-25px}.app-product-title{font-size:29px}.app-product-tab{font-size:10px}.app-product-feature{padding:13px}}
+.app-ecosystem-vpn{background:radial-gradient(ellipse at 87% 45%,#765be747,transparent 70%),linear-gradient(120deg,#202333,#15131e)}
+.app-ecosystem-vpn-art .app-ecosystem-sprite{width:152px;height:152px;right:2px;top:3px;background-position:100% 100%}
+.app-product-art-sprite[data-art=vpn]{background-position:100% 100%}
+
+/* DeFi School: a knowledge ladder without financial prizes. */
+.app-school{min-width:0;color:var(--text);padding-bottom:10px}
+.app-school-hero{position:relative;isolation:isolate;overflow:hidden;min-height:188px;padding:24px 18px;border:1px solid #c9abfa2e;border-radius:23px;background:radial-gradient(ellipse at 86% 45%,#bb56c42b,transparent 65%),linear-gradient(125deg,#2c213e,#14121c);margin:0 0 18px}
+.app-school-mage{position:absolute;z-index:-1;width:206px;height:206px;right:-21px;bottom:-24px;object-fit:contain;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 38%,transparent 73%)}
+.app-school-title{font-size:clamp(28px,7vw,38px);font-weight:600;letter-spacing:-.05em;line-height:1.04;margin:0 0 12px;max-width:70%}
+.app-school-intro{font-size:12px;line-height:1.65;color:#d4c8e4;max-width:70%;margin:0}
+.app-school-actions{display:flex;flex-direction:column;gap:9px;margin:17px 0 0}
+.app-school-primary,.app-school-secondary{min-height:46px;border:1px solid #d6c1fc32;border-radius:15px;padding:13px 17px;font:inherit;font-size:12px;cursor:pointer;background:linear-gradient(125deg,#a18ae8,#8163bc);color:#fff}
+.app-school-secondary{background:#a58ac111;color:var(--text)}
+.app-school-status,.app-school-score{font-size:12px;line-height:1.7;color:var(--muted);margin:12px 0}
+.app-school-score{font-size:19px;color:#e8d8ff;font-weight:550;letter-spacing:-.025em}
+.app-school-progress{font-size:11px;color:#c9b8df;margin:0 0 9px}
+.app-school-ladder{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;padding:0;list-style:none;margin:0 0 21px}
+.app-school-step{height:27px;min-width:0;display:grid;place-items:center;border:1px solid #c7b1ee20;border-radius:6px;color:#92869f;font-size:8px;background:#a28bcb08}
+.app-school-step[data-state=current]{color:#fff;border-color:#dfa1f470;background:linear-gradient(130deg,#ba65cc75,#6b77d980);box-shadow:0 0 14px #b775e521}
+.app-school-step[data-state=complete],.app-school-step[data-state=passed]{color:#b4edfb;background:#5cb3d21a;border-color:#91dbec40}
+.app-school-question{font-size:21px;font-weight:550;letter-spacing:-.025em;line-height:1.35;margin:0 0 19px}
+.app-school-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.app-school-choice{min-height:78px;border:1px solid #bca3e735;border-radius:18px;padding:15px;text-align:left;background:linear-gradient(135deg,#a88bd212,#1b172231);color:var(--text);font:inherit;font-size:12px;line-height:1.55;cursor:pointer}
+.app-school-choice[data-answer-state=correct]{border-color:#9cddf59c;background:linear-gradient(135deg,#77a7e62d,#a978cc29);color:#e4faff}
+.app-school-choice[data-answer-state=incorrect]{border-color:#ef80b892;background:#b8498030;color:#ffe4f2}
+.app-school-choice[data-answer-state=eliminated]{opacity:.25}
+.app-school-choice:disabled{cursor:default}
+.app-school-lifelines{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+.app-school-lifelines button{flex:1;min-height:42px;border:1px solid #c6b1f92e;border-radius:13px;padding:11px;background:#ad8cd711;color:#decdf5;font:inherit;font-size:11px;cursor:pointer}
+.app-school-lifelines button:disabled{opacity:.42;cursor:default}
+.app-school-explanation,.app-school-hint{padding:16px;border:1px solid #c2b1ef28;border-radius:17px;margin:15px 0;font-size:12px;line-height:1.75;color:#d3c7e4;background:linear-gradient(145deg,#9d72d314,#17131e)}
+.app-school button:focus-visible{outline:2px solid #d5b6ff;outline-offset:3px}
+@media(max-width:350px){.app-school-choices{grid-template-columns:1fr}.app-school-choice{min-height:56px}.app-school-question{font-size:19px}.app-school-title{font-size:29px}}
+
+/* Internal VPN: dated public plans, separate from account and checkout authority. */
+.app-vpn{min-width:0;color:var(--text);padding:3px 0 15px}
+.app-vpn-title{font-size:30px;font-weight:600;letter-spacing:-.045em;line-height:1.1;margin:18px 0 12px}
+.app-vpn-intro,.app-vpn-note,.app-vpn-boundary,.app-vpn-status,.app-vpn-observed{font-size:12px;line-height:1.7;color:var(--muted);margin:10px 0}
+.app-vpn-boundary{padding:14px 16px;border:1px solid #c6b1ef28;border-radius:16px;color:#d8c9ec;background:#a78bd70d}
+.app-vpn-source{display:block;color:var(--muted);font-size:9px;overflow-wrap:anywhere;line-height:1.6;margin:8px 0 18px}
+.app-vpn-button{min-height:44px;padding:13px 17px;border:1px solid #d5c0fa32;border-radius:15px;background:linear-gradient(125deg,#a18ae8,#7e63bc);color:#fff;font:inherit;font-size:12px;cursor:pointer;margin:4px 0}
+.app-vpn-button[data-vpn-action=back],.app-vpn-button[data-vpn-action=cancel-load],.app-vpn-button[data-vpn-action=cancel-selection]{background:#a98cd710;color:var(--text)}
+.app-vpn-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}
+.app-vpn-plan{padding:17px 12px;min-width:0;overflow-wrap:anywhere;border:1px solid #c8b1f332;border-radius:21px;background:radial-gradient(ellipse at 70% 15%,#b565d723,transparent 65%),linear-gradient(140deg,#ad91d911,#17131e)}
+.app-vpn-plan h2{font-size:14px;font-weight:550;margin:0 0 16px;line-height:1.4}
+.app-vpn-price{display:block;font-size:23px;font-weight:600;letter-spacing:-.035em;color:#e8d9ff;margin:8px 0}
+.app-vpn-plan p{font-size:11px;color:var(--muted);line-height:1.6}
+.app-vpn-plan .app-vpn-button{width:100%;padding:11px 6px;font-size:10px}
+.app-vpn-trial{padding:16px;border:1px solid #9db6ed2e;border-radius:17px;background:#819cdb0c;color:#cbdbf3;font-size:12px;line-height:1.65}
+.app-vpn-review{max-width:100%;padding:22px;margin:18px 0}
+.app-vpn-review .app-vpn-price{font-size:38px}
+.app-vpn button:focus-visible{outline:2px solid #d9b8ff;outline-offset:3px}
+@media(max-width:350px){.app-vpn-plans{grid-template-columns:1fr}.app-vpn-plan{padding:17px}.app-vpn-plan .app-vpn-button{width:auto;padding:12px 18px}.app-vpn-title{font-size:28px}}
+.app-product .app-product-eyebrow,.app-school .app-school-eyebrow{font-size:8px;letter-spacing:.13em;line-height:1.55;color:#b8aaca;margin:0 0 16px;max-width:190px}
+.app-product .app-product-title{font-size:34px;max-width:215px;line-height:1.04;font-weight:600;letter-spacing:-.05em}
+.app-product .app-product-feature h2{font-size:15px;line-height:1.25;font-weight:550;margin:0 0 10px;letter-spacing:-.02em}
+.app-product .app-product-art-mage{opacity:.82}
+.app-school .app-school-title{font-size:34px;line-height:1.04;font-weight:600;letter-spacing:-.05em}
+@media(max-width:350px){.app-product .app-product-title,.app-school .app-school-title{font-size:29px}}

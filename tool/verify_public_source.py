@@ -11,8 +11,10 @@ import zlib
 
 MANIFEST = 'PUBLICATION-MANIFEST.json'
 SERVICE_ICONS = 'web/service-icons-3d.png'
-SERVICE_ICONS_SHA256 = 'ecbdd4f56809b4e5b5bf5395f28f2126d4e9daa5816564541b44ac03ec98f583'
+SERVICE_ICONS_SHA256 = '4a409f6823370ea2f052bf0c0f7c66ab33f1b9e6e36f50e3881a409ab8dbe875'
 MAX_SERVICE_ICONS_FILE = 2 * 1024 * 1024
+STRATEGIST = 'web/defiguru-strategist.webp'
+STRATEGIST_SHA256 = 'c2cead7191652a6150cb419490857abde3d2002d2a70a8b261b8941b17e21afc'
 
 
 def file_limit(path):
@@ -20,7 +22,7 @@ def file_limit(path):
 
 
 def verify_service_icons(data):
-    if (len(data) != 1853121 or len(data) > MAX_SERVICE_ICONS_FILE or
+    if (len(data) != 1931995 or len(data) > MAX_SERVICE_ICONS_FILE or
             hashlib.sha256(data).hexdigest() != SERVICE_ICONS_SHA256 or
             data[:16] != b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR' or
             int.from_bytes(data[16:20], 'big') != 1619 or
@@ -28,6 +30,17 @@ def verify_service_icons(data):
             data[24:29] != b'\x08\x06\x00\x00\x00' or
             data[29:33] != zlib.crc32(data[12:29]).to_bytes(4, 'big')):
         raise ValueError('Unreviewed YLDX service atlas PNG.')
+
+
+def verify_strategist(data):
+    if (len(data) != 99828 or hashlib.sha256(data).hexdigest() != STRATEGIST_SHA256 or
+            data[:4] != b'RIFF' or data[8:16] != b'WEBPVP8 ' or
+            int.from_bytes(data[4:8], 'little') != len(data) - 8 or
+            int.from_bytes(data[16:20], 'little') != len(data) - 20 or
+            data[23:26] != b'\x9d\x01\x2a' or
+            int.from_bytes(data[26:28], 'little') & 0x3fff != 900 or
+            int.from_bytes(data[28:30], 'little') & 0x3fff != 900):
+        raise ValueError('Unreviewed DeFiGuru strategist WebP.')
 
 
 def verify(root):
@@ -56,7 +69,7 @@ def verify(root):
             raise ValueError('Invalid file identity.')
         if not isinstance(row['gitBlob'], str) or not re.fullmatch(r'[0-9a-f]{40}', row['gitBlob']) or not isinstance(row['source'], str) or not re.fullmatch(r'[A-Za-z0-9._/-]{1,180}', row['source']):
             raise ValueError('Invalid source entry.')
-        if SERVICE_ICONS in (row['source'], name) and row['source'] != name:
+        if any(p in (row['source'], name) and row['source'] != name for p in (SERVICE_ICONS, STRATEGIST)):
             raise ValueError('The reviewed service atlas PNG path cannot be renamed.')
         expected.add(name)
         file = root / name
@@ -70,11 +83,13 @@ def verify(root):
             raise ValueError('Oversized snapshot.')
         if len(data) > file_limit(name) or len(data) != row.get('bytes') or hashlib.sha256(data).hexdigest() != row.get('sha256'):
             raise ValueError('Source identity differs: ' + name)
+        if name == STRATEGIST:
+            verify_strategist(data)
         if name == SERVICE_ICONS:
             verify_service_icons(data)
         if row.get('mode') not in ('100644', '100755') or stat.S_IMODE(file.stat().st_mode) != (int(row['mode'], 8) & 0o777):
             raise ValueError('Source mode differs: ' + name)
-        expected_license = ('LicenseRef-YLDX-Brand' if name in ('web/mark.svg', 'web/wordmark.svg', 'web/ton-icon-180.png', 'web/defiguru-brain.webp', SERVICE_ICONS) else
+        expected_license = ('LicenseRef-YLDX-Brand' if name in ('web/mark.svg', 'web/wordmark.svg', 'web/ton-icon-180.png', 'web/defiguru-brain.webp', SERVICE_ICONS, STRATEGIST) else
                             'Apache-2.0 AND MIT AND BSD-3-Clause' if name in ('web/ton-codec-0.63.1.mjs', 'web/ton-codec-0.63.1.LICENSES.txt') else
                             'MIT' if name == 'tool/ton-codec/esbuild-LICENSE.md' else 'Apache-2.0')
         if row.get('license') != expected_license:

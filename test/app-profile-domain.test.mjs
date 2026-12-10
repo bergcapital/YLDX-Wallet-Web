@@ -2,7 +2,7 @@
 // Synthetic public addresses only. No signing, secrets or network requests.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {APP_PROFILE_STORAGE_KEY as KEY,APP_PROFILE_SCHEMA,APP_PROFILE_ADDRESS_LIMIT,DEFAULT_APP_PREFERENCES,createAppProfileStore} from '../web/app-profile-domain.mjs';
+import {APP_PROFILE_STORAGE_KEY as KEY,APP_PROFILE_SCHEMA,APP_PROFILE_ADDRESS_LIMIT,APP_PROFILE_LOCALES,DEFAULT_APP_PREFERENCES,createAppProfileStore} from '../web/app-profile-domain.mjs';
 const EVM='0x'+'1'.repeat(40),RAW='0:'+'2'.repeat(64);
 const TON='0QDKbjIcfM6ezt8KjKJJLshZJJSqX7XOA4ff-W72r5gqPleK'; // Published TEP-2 vector. Never fund.
 function storage(values=[]){const map=new Map(values),calls=[];return {map,calls,getItem(key){calls.push(['get',key]);return map.get(key)??null;},setItem(key,value){calls.push(['set',key]);map.set(key,value);},removeItem(key){calls.push(['remove',key]);map.delete(key);}};}
@@ -12,8 +12,18 @@ test('new local profile is immutable and does not create identity, wallet or net
   const s=storage(),store=createAppProfileStore(s),state=store.read();
   assert.deepEqual(state,{schema:APP_PROFILE_SCHEMA,preferences:DEFAULT_APP_PREFERENCES,addresses:[]});
   assert.deepEqual(store.readPreferences(),DEFAULT_APP_PREFERENCES);assert.equal(s.map.size,0);
+  assert.equal(state.preferences.locale,'en');
   assert.ok(Object.isFrozen(state)&&Object.isFrozen(state.preferences)&&Object.isFrozen(state.addresses));
   assert.throws(()=>state.preferences.theme='light');
+});
+
+test('all four exact locales persist while legacy Russian profiles remain unchanged on read',()=>{
+  assert.deepEqual(APP_PROFILE_LOCALES,['en','it','es','ru']);assert.ok(Object.isFrozen(APP_PROFILE_LOCALES));
+  const s=storage(),store=createAppProfileStore(s);store.addAddress({network:'base',address:EVM,label:'Public only'});
+  for(const locale of APP_PROFILE_LOCALES){store.patchPreferences({locale});assert.equal(createAppProfileStore(s).readPreferences().locale,locale);assert.equal(JSON.parse(store.exportData()).preferences.locale,locale);}
+  const legacy=s.map.get(KEY),legacyState=JSON.parse(legacy);assert.equal(legacyState.preferences.locale,'ru');s.calls.length=0;
+  const restored=createAppProfileStore(s).read();assert.equal(restored.preferences.locale,'ru');assert.equal(restored.addresses[0].address,EVM);assert.equal(s.map.get(KEY),legacy);assert.equal(s.calls.some(([op])=>op==='set'||op==='remove'),false);
+  for(const locale of ['de','fr','en-US','IT','','EN',null]){const raw=JSON.stringify({...legacyState,preferences:{...legacyState.preferences,locale}});s.map.set(KEY,raw);code(()=>createAppProfileStore(s).readPreferences(),'INVALID_PREFERENCE');assert.equal(s.map.get(KEY),raw);assert.throws(()=>createAppProfileStore(s).patchPreferences({theme:'light'}));assert.equal(s.map.get(KEY),raw);}
 });
 
 test('preferences update only validated exact fields and survive a new store instance',()=>{

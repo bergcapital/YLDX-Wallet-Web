@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {mountMiniApp} from '../web/miniapp.mjs';
-import {createAppProfileStore,DEFAULT_APP_PREFERENCES} from '../web/app-profile-domain.mjs';
+import {createAppProfileStore,DEFAULT_APP_PREFERENCES,APP_PROFILE_SCHEMA,APP_PROFILE_STORAGE_KEY} from '../web/app-profile-domain.mjs';
 
 const HTML=readFileSync(new URL('../web/miniapp.html',import.meta.url),'utf8');
 const INDEX=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
@@ -14,6 +14,7 @@ class Target{
   constructor(){this.listeners=new Map();}
   addEventListener(type,fn){if(!this.listeners.has(type))this.listeners.set(type,new Set());this.listeners.get(type).add(fn);}
   removeEventListener(type,fn){this.listeners.get(type)?.delete(fn);}
+  dispatchEvent(event){for(const fn of [...this.listeners.get(event.type)??[]])fn(event);return !event.defaultPrevented;}
   fire(type,extra={}){const event={type,preventDefault(){this.defaultPrevented=true;},...extra};for(const fn of [...this.listeners.get(type)??[]])fn(event);return event;}
 }
 class Element extends Target{
@@ -34,7 +35,7 @@ class Element extends Target{
   close(){if(!this.open)return;this.open=false;this.closeCount=(this.closeCount??0)+1;this.fire('close');}
 }
 function dom(html=HTML){
-  const doc={focusLog:[],ids:new Map(),tabs:new Map(),jumps:new Map(),labels:new Map(),activeElement:null};
+  const doc={focusLog:[],ids:new Map(),tabs:new Map(),jumps:new Map(),labels:new Map(),ecosystem:new Map(),activeElement:null};
   doc.documentElement=new Element('html',doc);doc.documentElement.connected=true;doc.createElement=tag=>new Element(tag,doc);
   for(const match of html.matchAll(/<([a-z][a-z0-9-]*)\b[^>]*\bid="([^"]+)"[^>]*>/gi)){
     const el=doc.createElement(match[1]);el.id=match[2];if(/\bhidden(?:\s|>|=)/.test(match[0]))el.hidden=true;doc.ids.set(el.id,el);doc.documentElement.append(el);
@@ -51,6 +52,8 @@ function dom(html=HTML){
   for(const match of html.matchAll(/data-action="([^"]+)"/g)){
     const el=doc.createElement('button');el.setAttribute('data-action',match[1]);doc.ids.get('app-quick-actions').append(el);
   }
+  for(const match of html.matchAll(/<(button|a)\b[^>]*data-ecosystem="([^"]+)"[^>]*>/g)){const el=doc.createElement(match[1]);el.setAttribute('data-ecosystem',match[2]);doc.ecosystem.set(match[2],el);doc.documentElement.append(el);}
+  doc.querySelectorAll=selector=>selector==='[data-ecosystem]'?[...doc.ecosystem.values()]:[];
   doc.getElementById=id=>doc.ids.get(id)??null;
   doc.querySelector=selector=>{const match=/^\[data-(tab|nav-label)="([^"]+)"\]$/.exec(selector);if(!match)throw new Error('Unsupported test selector '+selector);return (match[1]==='tab'?doc.tabs:doc.labels).get(match[2])??null;};
   return doc;
@@ -61,17 +64,20 @@ function fixture(options={}){
   window.localStorage=storage;window.scrolls=[];window.scrollTo=target=>window.scrolls.push(target);window.navigator={clipboard:{writeText:async()=>{}}};
   window.fetch=()=>assert.fail('The shell must never automatically fetch.');window.open=()=>assert.fail('The shell must never automatically open a wallet.');
   Object.defineProperty(window,'Telegram',{get(){if(Object.hasOwn(options,'telegram'))return options.telegram;assert.fail('The shell must not inspect Telegram identity.');}});
-  const calls={wallet:[],services:[],profile:[],disposed:{wallet:0,services:0,profile:0}};let walletOptions,profileOptions,serviceOptions;
+  const calls={wallet:[],services:[],profile:[],ecosystem:[],disposed:{wallet:0,services:0,profile:0}};let walletOptions,profileOptions,serviceOptions,ecosystemOptions;
   let state={account:null,balance:null,history:[],busy:false,...options.state};
   const walletFactory=configuration=>{
     calls.wallet.push('mount');walletOptions=configuration;
     return {snapshot:()=>state,openConnect(){calls.wallet.push('connect');configuration.showSheet({title:'Connect',render:host=>host.append(document.createElement('p'))});},openReceive(){calls.wallet.push('receive');},openSend(){calls.wallet.push('send');},openHistory(){calls.wallet.push('history');},openMainnetBalance(){calls.wallet.push('watch-mainnet');},refreshBalance(){calls.wallet.push('refresh');return options.refresh?.();},dispose(){calls.disposed.wallet++;}};
   };
-  const servicesFactory=configuration=>{serviceOptions=configuration;calls.services.push('mount');return {open(id){calls.services.push(id);configuration.showSheet({title:'Service '+id});},dispose(){calls.disposed.services++;}};};
+  const servicesFactory=configuration=>{serviceOptions=configuration;calls.services.push('mount');return {open(id){calls.services.push(id);configuration.showSheet({title:'Service '+id});},handleBack(){return options.serviceBack?.()===true;},dispose(){calls.disposed.services++;}};};
   const profileMount=configuration=>{profileOptions=configuration;calls.profile.push('mount');const dispose=()=>{calls.disposed.profile++;};dispose.refresh=()=>{};return dispose;};
+  const ecosystemFactory=configuration=>{ecosystemOptions=configuration;let opened=false;return {open(id){opened=true;calls.ecosystem.push('open:'+id);configuration.container.hidden=false;return true;},setLocale(locale){calls.ecosystem.push('locale:'+locale);},close(){opened=false;configuration.container.hidden=true;},handleBack(){if(!opened)return false;opened=false;configuration.onBack();return true;},isOpen:()=>opened,dispose(){opened=false;calls.ecosystem.push('dispose');}};};
+  if(!options.emptyProfile)map.set(APP_PROFILE_STORAGE_KEY,JSON.stringify({schema:APP_PROFILE_SCHEMA,preferences:{...DEFAULT_APP_PREFERENCES,locale:options.locale??'ru'},addresses:[]}));
   const suppliedStore=options.profileStore??createAppProfileStore(storage);
-  const app=mountMiniApp({document,window,profileStore:suppliedStore,walletFactory,servicesFactory,profileMount,welcome:options.welcome===true});
-  return {document,window,map,reads,writes,calls,app,store:suppliedStore,by:id=>document.getElementById(id),tab:id=>document.tabs.get(id),jump:id=>document.jumps.get(id),quick:id=>document.getElementById('app-quick-actions').children.find(el=>el.dataset.action===id),walletOptions:()=>walletOptions,profileOptions:()=>profileOptions,serviceOptions:()=>serviceOptions,setState(next){state={...state,...next};walletOptions.onChange();}};
+  const app=mountMiniApp({document,window,profileStore:suppliedStore,walletFactory,servicesFactory,ecosystemFactory,profileMount,welcome:options.welcome===true});
+  const walk=node=>[node,...node.children.flatMap(walk)];
+  return {document,window,map,reads,writes,calls,app,store:suppliedStore,tool:id=>walk(document.getElementById('app-profile-content')).find(el=>el.getAttribute('data-profile-tool')===id),ecosystem:id=>document.ecosystem.get(id),ecosystemOptions:()=>ecosystemOptions,by:id=>document.getElementById(id),tab:id=>document.tabs.get(id),jump:id=>document.jumps.get(id),quick:id=>document.getElementById('app-quick-actions').children.find(el=>el.dataset.action===id),walletOptions:()=>walletOptions,profileOptions:()=>profileOptions,serviceOptions:()=>serviceOptions,setState(next){state={...state,...next};walletOptions.onChange();}};
 }
 const ACCOUNT={chain:'-3',address:'0:'+'1'.repeat(64),friendly:'0Q'+'A'.repeat(46)};
 
@@ -155,18 +161,15 @@ test('four primary home actions route to existing receive/send, honest exchange 
   f.by('app-sheet-close').click();f.quick('services').click();assert.equal(f.by('app-services').hidden,false);assert.deepEqual(f.calls.services,['mount']);f.app.dispose();
 });
 
-test('three home promotions open Play, shortcut instructions and Steam without pretending store publication or buying',()=>{
-  const f=fixture();for(const html of [HTML,INDEX]){assert.match(html,/id="app-promotions"/);assert.match(html,/class="app-promo app-promo-play"/);assert.match(html,/class="app-promo app-promo-install"/);assert.match(html,/class="app-promo app-promo-steam"/);assert.ok(html.indexOf('id="app-promotions"')<html.indexOf('id="app-tools"'));assert.ok(html.indexOf('id="app-tools"')<html.indexOf('id="app-home-history"'));assert.ok(html.indexOf('id="app-home-history"')<html.indexOf('id="app-secondary-workspace"'));}
-  f.by('app-promo-play').click();assert.equal(f.calls.services.at(-1),'play');f.by('app-sheet-close').click();
-  f.by('app-promo-install').click();assert.equal(f.by('app-sheet-title').textContent,'Кошелёк на главном экране');assert.match(f.by('app-sheet-content').textContent,/Если клиент поддерживает ярлыки/);assert.match(f.by('app-sheet-content').textContent,/Нативные приложения пока не опубликованы/);assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);
-  f.by('app-sheet-content').children.find(child=>child.tagName==='BUTTON').click();assert.equal(f.by('app-sheet').open,false);
-  f.by('app-promo-steam').click();assert.equal(f.calls.services.at(-1),'steam');f.by('app-sheet-close').click();f.app.dispose();
+test('Play and Steam remain reachable through services while shortcut instructions live in Profile',()=>{
+  const f=fixture();f.by('app-tools').children[5].click();assert.equal(f.calls.services.at(-1),'play');f.by('app-sheet-close').click();f.by('app-tools').children[6].click();assert.equal(f.calls.services.at(-1),'steam');f.by('app-sheet-close').click();
+  f.tab('profile').click();f.tool('install').click();assert.equal(f.by('app-sheet-title').textContent,'Кошелёк на главном экране');assert.match(f.by('app-sheet-content').textContent,/Нативные приложения пока не опубликованы/);assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);f.app.dispose();
 });
 
 test('supported Telegram shortcut capability is read only after opening instructions and prompts exactly once on a separate click',()=>{
   const calls=[],api={isVersionAtLeast(version){calls.push('version:'+version);return true;},addToHomeScreen(){assert.equal(this,api);calls.push('prompt');}};
   for(const field of ['initData','initDataUnsafe','DeviceStorage','SecureStorage','CloudStorage','checkHomeScreenStatus'])Object.defineProperty(api,field,{get(){assert.fail('Shortcut UI must not access '+field);}});
-  const f=fixture({telegram:{WebApp:api}});assert.deepEqual(calls,[]);f.by('app-promo-install').click();assert.deepEqual(calls,['version:8.0']);
+  const f=fixture({telegram:{WebApp:api}});assert.deepEqual(calls,[]);f.tab('profile').click();f.tool('install').click();assert.deepEqual(calls,['version:8.0']);
   const add=f.by('app-sheet-content').children.find(child=>child.getAttribute('data-install-action')==='add-shortcut');assert.ok(add);assert.equal(add.textContent,'Добавить на главный экран');assert.deepEqual(f.calls.wallet,['mount']);
   add.click();add.click();assert.deepEqual(calls,['version:8.0','prompt']);assert.equal(add.disabled,true);assert.match(f.by('app-sheet-content').textContent,/Наличие ярлыка здесь не проверяется/);assert.match(f.by('app-sheet-content').textContent,/Нативные приложения пока не опубликованы/);assert.equal(f.writes.length,0);f.app.dispose();
 });
@@ -174,13 +177,13 @@ test('supported Telegram shortcut capability is read only after opening instruct
 test('unsupported, missing or throwing Telegram capabilities keep manual shortcut instructions usable',()=>{
   const old={isVersionAtLeast:()=>false};Object.defineProperty(old,'addToHomeScreen',{get(){assert.fail('Old clients must not access the newer shortcut API.');}});
   for(const telegram of [undefined,{}, {WebApp:old},{WebApp:{isVersionAtLeast:()=>true}},{WebApp:{isVersionAtLeast(){throw new Error('Unsupported client');}}}]){
-    const f=fixture({telegram});f.by('app-promo-install').click();assert.equal(f.by('app-sheet-content').children.some(child=>child.getAttribute('data-install-action')==='add-shortcut'),false);assert.match(f.by('app-sheet-content').textContent,/Если клиент поддерживает ярлыки/);assert.match(f.by('app-sheet-content').textContent,/закладки/);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
+    const f=fixture({telegram});f.tab('profile').click();f.tool('install').click();assert.equal(f.by('app-sheet-content').children.some(child=>child.getAttribute('data-install-action')==='add-shortcut'),false);assert.match(f.by('app-sheet-content').textContent,/Если клиент поддерживает ярлыки/);assert.match(f.by('app-sheet-content').textContent,/закладки/);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
   }
-  let prompts=0;const f=fixture({telegram:{WebApp:{isVersionAtLeast:()=>true,addToHomeScreen(){prompts++;throw new Error('Private native message must not enter the UI');}}}});f.by('app-promo-install').click();const add=f.by('app-sheet-content').children.find(child=>child.getAttribute('data-install-action')==='add-shortcut');add.click();assert.equal(prompts,1);assert.match(f.by('app-sheet-content').textContent,/Используйте инструкцию выше/);assert.equal(f.by('app-sheet-content').textContent.includes('Private native'),false);assert.match(f.by('app-sheet-content').textContent,/добавить эту страницу в закладки/);f.app.dispose();
+  let prompts=0;const f=fixture({telegram:{WebApp:{isVersionAtLeast:()=>true,addToHomeScreen(){prompts++;throw new Error('Private native message must not enter the UI');}}}});f.tab('profile').click();f.tool('install').click();const add=f.by('app-sheet-content').children.find(child=>child.getAttribute('data-install-action')==='add-shortcut');add.click();assert.equal(prompts,1);assert.match(f.by('app-sheet-content').textContent,/Используйте инструкцию выше/);assert.equal(f.by('app-sheet-content').textContent.includes('Private native'),false);assert.match(f.by('app-sheet-content').textContent,/добавить эту страницу в закладки/);f.app.dispose();
 });
 
 test('closed shortcut sheet cannot prompt Telegram and the supported action is localized',()=>{
-  let prompts=0;const f=fixture({telegram:{WebApp:{isVersionAtLeast:()=>true,addToHomeScreen(){prompts++;}}}});f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});f.tab('home').click();f.by('app-promo-install').click();const add=f.by('app-sheet-content').children.find(child=>child.getAttribute('data-install-action')==='add-shortcut');assert.equal(add.textContent,'Add to Home Screen');f.by('app-sheet-close').click();add.click();assert.equal(prompts,0);f.app.dispose();
+  let prompts=0;const f=fixture({telegram:{WebApp:{isVersionAtLeast:()=>true,addToHomeScreen(){prompts++;}}}});f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});f.tab('home').click();f.tab('profile').click();f.tool('install').click();const add=f.by('app-sheet-content').children.find(child=>child.getAttribute('data-install-action')==='add-shortcut');assert.equal(add.textContent,'Add to Home Screen');f.by('app-sheet-close').click();add.click();assert.equal(prompts,0);f.app.dispose();
 });
 
 test('home history stays local and truthful, renders only bounded status/time summaries and opens the full journal',()=>{
@@ -192,8 +195,8 @@ test('home history stays local and truthful, renders only bounded status/time su
 
 test('new home labels and local install/exchange disclosures follow the saved language',()=>{
   const f=fixture();f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});
-  assert.equal(f.by('app-receive-label').textContent,'Top up');assert.equal(f.by('app-exchange-label').textContent,'Exchange');assert.equal(f.by('app-services-label').textContent,'Services');assert.equal(f.by('app-promo-play-title').textContent,'Time for Play');assert.equal(f.by('app-promo-install-copy').textContent,'On your home screen');assert.equal(f.by('app-promo-steam-copy').textContent,'Explore Steam');assert.equal(f.by('app-home-history-title').textContent,'Activity');assert.match(f.by('app-secondary-summary').textContent,/Assets/);
-  f.tab('home').click();f.by('app-promo-install').click();assert.match(f.by('app-sheet-content').textContent,/Native apps have not been published/);f.by('app-sheet-close').click();f.quick('exchange').click();assert.equal(f.by('app-sheet-title').textContent,'Exchange');assert.match(f.by('app-sheet-content').textContent,/no live quotes or exchange provider/);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
+  assert.equal(f.by('app-receive-label').textContent,'Top up');assert.equal(f.by('app-exchange-label').textContent,'Exchange');assert.equal(f.by('app-services-label').textContent,'Services');assert.equal(f.by('app-home-history-title').textContent,'Activity');assert.match(f.by('app-secondary-summary').textContent,/Assets/);
+  f.tab('home').click();f.tab('profile').click();f.tool('install').click();assert.match(f.by('app-sheet-content').textContent,/Native apps have not been published/);f.by('app-sheet-close').click();f.quick('exchange').click();assert.equal(f.by('app-sheet-title').textContent,'Exchange');assert.match(f.by('app-sheet-content').textContent,/no live quotes or exchange provider/);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
 });
 
 test('only explicit account, receive, send and refresh actions cross the injected wallet boundary',async()=>{
@@ -266,7 +269,7 @@ test('public address view is watch-only and cannot impersonate the connected sig
 });
 
 test('failed local settings retain a reachable profile recovery boundary while wallet UI stays usable and journals remain intact',()=>{
-  const profileStore={readPreferences(){throw new Error('blocked');}};const f=fixture({profileStore});assert.match(f.by('app-status').textContent,/журнал переводов не изменён/);f.tab('profile').click();assert.deepEqual(f.calls.profile,['mount']);assert.equal(f.profileOptions().store,profileStore);assert.throws(()=>f.profileOptions().store.readPreferences(),/blocked/);
+  const profileStore={readPreferences(){throw new Error('blocked');}};const f=fixture({profileStore});assert.match(f.by('app-status').textContent,/transfer journals were not changed/);f.tab('profile').click();assert.deepEqual(f.calls.profile,['mount']);assert.equal(f.profileOptions().store,profileStore);assert.throws(()=>f.profileOptions().store.readPreferences(),/blocked/);
   f.tab('home').click();f.quick('receive').click();assert.deepEqual(f.calls.wallet,['mount','receive']);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'TON_FENCE');assert.equal(f.map.get('yldx-transfer-journal'),'EVM_FENCE');assert.equal(f.writes.length,0);f.app.dispose();
 });
 
@@ -294,3 +297,59 @@ test('website keeps the prototype CTA directly available while the Mini App uses
 });
 
 test('home mainnet balance entry opens a separate explicit public observer without connecting or sending',()=>{const f=fixture();assert.deepEqual(f.calls.wallet,['mount']);f.by('app-watch-ton').click();assert.deepEqual(f.calls.wallet,['mount','watch-mainnet']);assert.equal(f.app.snapshot().account,null);assert.equal(f.app.snapshot().balance,null);f.app.dispose();});
+
+
+test('last observed balance is explicitly stale after a failed actual-view refresh and only a new observation clears it',()=>{
+  const f=fixture({state:{account:ACCOUNT,balance:{units:2000000000n,observedAt:1800000000000},balanceReadFailed:true}});
+  assert.equal(f.by('app-balance-value').textContent,'2');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'stale');assert.match(f.by('app-balance-context').textContent,/запрос недоступен/);
+  f.setState({balance:null,balanceReadFailed:true});assert.equal(f.by('app-balance-value').textContent,'—');assert.match(f.by('app-balance-context').textContent,/это не ноль/);
+  f.setState({balance:{units:0n,observedAt:1800000000001},balanceReadFailed:false});assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'observed');assert.equal(f.by('app-balance-value').textContent,'0');f.app.dispose();
+});
+
+test('saved address actions keep network and address bound, using a local nonconsenting EVM prefill or a fixed testnet explorer',()=>{
+  const f=fixture();f.tab('profile').click();const owner='0x'+'2'.repeat(40);f.profileOptions().onWatchAddress({network:'ethereum',address:owner,displayAddress:owner});
+  let link=f.by('app-sheet-content').children.find(el=>el.tagName==='A');assert.equal(link.href,'./portfolio.html#yldx-watch?network=ethereum&address='+owner);assert.deepEqual(f.calls.wallet,['mount']);
+  f.by('app-sheet-close').click();f.profileOptions().onWatchAddress({network:'ton-testnet',address:'0:'+'1'.repeat(64),displayAddress:ACCOUNT.friendly});link=f.by('app-sheet-content').children.find(el=>el.tagName==='A');assert.match(link.href,/^https:\/\/testnet\.tonviewer\.com\//);assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');assert.deepEqual(f.calls.wallet,['mount']);
+  f.profileOptions().onWatchAddress({network:'unknown',address:owner,displayAddress:owner});assert.match(f.by('app-sheet-content').textContent,/не прошли проверку/);assert.equal(f.by('app-sheet-content').children.some(el=>el.tagName==='A'),false);f.app.dispose();
+});
+
+test('presentation back closes the innermost sheet before changing tabs and listeners are removed on disposal',()=>{
+  let inner=0;const f=fixture({serviceBack:()=>{inner++;return inner===1;}});f.tab('services').click();f.app.showSheet({title:'Service review'});
+  const first=new Event('yldx-app-back',{cancelable:true});f.window.dispatchEvent(first);assert.equal(first.defaultPrevented,true);assert.equal(f.by('app-sheet').open,true);assert.equal(f.by('app-services').hidden,false);
+  f.window.dispatchEvent(new Event('yldx-app-back',{cancelable:true}));assert.equal(f.by('app-sheet').open,false);assert.equal(f.by('app-services').hidden,false);
+  f.window.dispatchEvent(new Event('yldx-app-back',{cancelable:true}));assert.equal(f.by('app-home').hidden,false);const last=new Event('yldx-app-back',{cancelable:true});f.window.dispatchEvent(last);assert.equal(last.defaultPrevented,false);f.app.dispose();assert.equal(f.window.listeners.get('yldx-app-back').size,0);
+});
+
+test('native ecosystem route opens internally, closes a modal first, and restores Home scroll and focus',()=>{
+  const html=HTML+(HTML.includes('id="app-ecosystem-detail"')?'':'<section id="app-ecosystem-detail" hidden></section>'),f=fixture({html});
+  f.window.scrollY=321;const trigger=f.ecosystem('alpha');trigger.focus();trigger.click();assert.equal(f.calls.ecosystem.includes('open:alpha'),true);assert.equal(f.by('app-home').hidden,true);assert.equal(f.by('app-ecosystem-detail').hidden,false);
+  f.app.showSheet({title:'Product help'});assert.equal(f.app.handleBack(),true);assert.equal(f.by('app-sheet').open,false);assert.equal(f.by('app-ecosystem-detail').hidden,false);
+  assert.equal(f.app.handleBack(),true);assert.equal(f.by('app-home').hidden,false);assert.equal(f.by('app-ecosystem-detail').hidden,true);assert.equal(f.window.scrolls.at(-1).top,321);assert.equal(f.document.activeElement,trigger);f.app.dispose();assert.equal(f.calls.ecosystem.at(-1),'dispose');
+});
+
+test('English is the empty-profile base while all four saved locales keep working routes, errors and Back',()=>{
+  const base=fixture({emptyProfile:true});assert.equal(base.document.documentElement.lang,'en');assert.equal(base.by('app-home-title').textContent,'Wallet.');assert.equal(base.writes.length,0);base.app.dispose();
+  const expected={en:['Wallet.','Wallet on your home screen','Exchange','did not pass validation'],it:['Portafoglio.','Portafoglio sulla schermata Home','Scambio','non validi'],es:['Cartera.','Cartera en tu pantalla de inicio','Cambio','no superaron'],ru:['Кошелёк.','Кошелёк на главном экране','Обмен','не прошли проверку']};
+  for(const [locale,labels]of Object.entries(expected)){
+    const html=HTML+(HTML.includes('id="app-ecosystem-detail"')?'':'<section id="app-ecosystem-detail" hidden></section>'),f=fixture({locale,html});assert.equal(f.document.documentElement.lang,locale);assert.equal(f.by('app-home-title').textContent,labels[0]);
+    f.tab('profile').click();f.tool('install').click();assert.equal(f.by('app-sheet-title').textContent,labels[1]);assert.equal(f.app.handleBack(),true);assert.equal(f.by('app-profile').hidden,false);
+    f.profileOptions().onWatchAddress({network:'unsupported',address:'invalid'});assert.ok(f.by('app-sheet-content').textContent.includes(labels[3]));f.app.handleBack();f.app.handleBack();
+    f.quick('exchange').click();assert.equal(f.by('app-sheet-title').textContent,labels[2]);f.app.handleBack();f.ecosystem('alpha').click();assert.equal(f.by('app-ecosystem-detail').hidden,false);assert.equal(f.app.handleBack(),true);assert.equal(f.by('app-home').hidden,false);assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);f.app.dispose();
+  }
+  const saved=fixture({locale:'ru'});saved.tab('profile').click();saved.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'unsupported'});assert.equal(saved.document.documentElement.lang,'en');assert.equal(saved.store.readPreferences().locale,'ru');assert.equal(saved.writes.length,0);saved.app.dispose();
+});
+
+test('changing interface language closes the current sheet once before applying new labels without authorizing another request',()=>{
+  const f=fixture();f.tab('profile').click();let closed=0;f.app.showSheet({title:'Previous locale',onClose(){closed++;}});f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'it'});assert.equal(closed,1);assert.equal(f.by('app-sheet').open,false);assert.equal(f.document.documentElement.lang,'it');assert.equal(f.tool('install').textContent,'Aggiungi alla schermata Home');assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();assert.equal(closed,1);
+});
+
+
+test('VPN opened from Services returns to the same Services view with filter context, scroll and focus',()=>{
+  const html=HTML+(HTML.includes('id="app-ecosystem-detail"')?'':'<section id="app-ecosystem-detail" hidden></section>'),f=fixture({html});
+  f.app.navigate('services');const view=f.by('app-services-content'),marker=f.document.createElement('input');marker.value='saved-filter';view.append(marker);marker.focus();f.window.scrollY=467;
+  const mounts=f.calls.services.filter(value=>value==='mount').length;f.serviceOptions().onOpenProduct('vpn');
+  assert.equal(f.calls.ecosystem.at(-1),'open:vpn');assert.equal(f.by('app-services').hidden,true);assert.equal(f.by('app-ecosystem-detail').hidden,false);
+  assert.equal(f.app.handleBack(),true);assert.equal(f.by('app-services').hidden,false);assert.equal(f.by('app-home').hidden,true);assert.equal(view.children.includes(marker),true);assert.equal(marker.value,'saved-filter');
+  assert.equal(f.calls.services.filter(value=>value==='mount').length,mounts);assert.equal(f.window.scrolls.at(-1).top,467);assert.equal(f.document.activeElement,marker);
+  assert.equal(f.app.handleBack(),true);assert.equal(f.by('app-home').hidden,false);f.app.dispose();
+});

@@ -610,6 +610,96 @@
       "source": "web/service-icons-3d.png",
       "path": "web/service-icons-3d.png",
       "license": "LicenseRef-YLDX-Brand"
+    },
+    {
+      "source": "web/defiguru-strategist.webp",
+      "path": "web/defiguru-strategist.webp",
+      "license": "LicenseRef-YLDX-Brand"
+    },
+    {
+      "source": "web/app-service-intents.mjs",
+      "path": "web/app-service-intents.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-ecosystem-view.mjs",
+      "path": "web/app-ecosystem-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-service-intents.test.mjs",
+      "path": "test/app-service-intents.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-service-workflow-view.test.mjs",
+      "path": "test/app-service-workflow-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/SERVICE-API-CONTRACT.md",
+      "path": "docs/SERVICE-API-CONTRACT.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-ecosystem-view.test.mjs",
+      "path": "test/app-ecosystem-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/watch-prefill.test.mjs",
+      "path": "test/watch-prefill.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-vpn-view.mjs",
+      "path": "web/app-vpn-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/defi-school-domain.mjs",
+      "path": "web/defi-school-domain.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-defi-school-view.mjs",
+      "path": "web/app-defi-school-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/vpn-public-proxy.mjs",
+      "path": "tool/vpn-public-proxy.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/vpn-public-proxy.test.mjs",
+      "path": "test/vpn-public-proxy.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-vpn-view.test.mjs",
+      "path": "test/app-vpn-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/defi-school-domain.test.mjs",
+      "path": "test/defi-school-domain.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-defi-school-view.test.mjs",
+      "path": "test/app-defi-school-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/vpn-server.test.mjs",
+      "path": "test/vpn-server.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/SERVICE-WORKSPACE.md",
+      "path": "docs/SERVICE-WORKSPACE.md",
+      "license": "Apache-2.0"
     }
   ]
 }
