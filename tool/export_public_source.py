@@ -21,8 +21,14 @@ ROOTS = {'web', 'test', 'tool', 'docs', 'publication', '.github'}
 EXTENSIONS = {'.md', '.mjs', '.py', '.json', '.html', '.css', '.svg', '.yml'}
 FORBIDDEN_NAMES = {'DECISIONS.md', 'HANDOFF.md', 'MIGRATION-MAP.md'}
 BRAND = {
+    'web/ton-icon-180.png': 'a6f520d978f619a1feeb6d1f93e1a76bb2e3344efc3f7fe5a20b3525d3ac55c0',
     'web/mark.svg': 'd271e511c9a769f81548c3c3656bc6aa508acfdeb54460e05c9576e39bf84e31',
     'web/wordmark.svg': '01953cd8006317df1f8ad24c2be6b78461de2bcd2d0b4ba2cf114accf0e4ac34',
+}
+THIRD_PARTY = {
+    'web/ton-codec-0.63.1.mjs': 'Apache-2.0 AND MIT AND BSD-3-Clause',
+    'web/ton-codec-0.63.1.LICENSES.txt': 'Apache-2.0 AND MIT AND BSD-3-Clause',
+    'tool/ton-codec/esbuild-LICENSE.md': 'MIT',
 }
 SECRET_PATTERNS = (
     rb'-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----',
@@ -45,12 +51,16 @@ def safe_path(value):
         raise ValueError('Invalid publication path.')
     if any(p.startswith('.env') or p in FORBIDDEN_NAMES for p in parts):
         raise ValueError('Private configuration cannot be published.')
-    if value not in ROOT_FILES and (parts[0] not in ROOTS or Path(value).suffix not in EXTENSIONS):
+    if value not in ROOT_FILES and (parts[0] not in ROOTS or Path(value).suffix not in EXTENSIONS and value not in BRAND and value not in THIRD_PARTY):
         raise ValueError('Path outside the web publication boundary.')
     return value
 
 
 def scan(path, data):
+    if path == 'web/ton-icon-180.png':
+        if len(data) != 2335 or sha(data) != BRAND[path] or data[:8] != b'\x89PNG\r\n\x1a\n' or data[16:24] != b'\x00\x00\x00\xb4\x00\x00\x00\xb4':
+            raise ValueError('Unreviewed brand PNG.')
+        return
     if len(data) > MAX_FILE or b'\0' in data:
         raise ValueError('Oversized or binary publication input: ' + path)
     try:
@@ -80,7 +90,7 @@ def policy_rows(data):
         if row['path'] in paths or row['path'] == MANIFEST:
             raise ValueError('Duplicate or reserved publication path.')
         paths.add(row['path'])
-        expected = 'LicenseRef-YLDX-Brand' if row['source'] in BRAND else 'Apache-2.0'
+        expected = 'LicenseRef-YLDX-Brand' if row['source'] in BRAND else THIRD_PARTY.get(row['source'], 'Apache-2.0')
         if row['license'] != expected:
             raise ValueError('Unexpected path license classification.')
     required = {'README.md', 'LICENSE', 'NOTICE', 'SECURITY.md', 'package.json',

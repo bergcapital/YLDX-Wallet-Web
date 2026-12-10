@@ -91,7 +91,8 @@ export function mountTelegramShell({api,document:doc,window:win}={}){
   }
 
   if(status)status.textContent=api?'Review preview':'Browser preview';
-  listen(win,'pagehide',dispose);
+  listen(win,'pagehide',event=>{if(!event?.persisted)dispose();});
+  listen(win,'pageshow',event=>{if(event?.persisted&&!disposed){updateSizing();syncBack();}});
   if(!compatible)return dispose;
 
   call(api,'ready');

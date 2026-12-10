@@ -5,19 +5,23 @@ import {readFile,readdir,lstat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {TON_SDK,TON_BRIDGE_ORIGINS} from '../web/ton-config.mjs';
+import {createTonReadProxy,tonReadRequest,TonReadError} from './ton-read-proxy.mjs';
 export const CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 export const WATCH_CSP=CSP.replace("connect-src 'none'","connect-src 'self'");
 export const MINIAPP_CSP=WATCH_CSP.replace("script-src 'self'","script-src 'self' https://telegram.org/js/telegram-web-app.js").replace("frame-ancestors 'none'","frame-ancestors https://web.telegram.org");
+export const SERVICES_CSP=CSP.replace("frame-ancestors 'none'","frame-ancestors https://web.telegram.org");
+export const TON_CSP=MINIAPP_CSP.replace("script-src 'self'","script-src 'self' "+TON_SDK.url).replace("connect-src 'self'","connect-src 'self' https://raw.githubusercontent.com https://config.ton.org "+TON_BRIDGE_ORIGINS.join(' '));
 const ADDRESS=/^0x[0-9a-fA-F]{40}$/;
 const TAG=/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,15})$/;
 const ZERO=/^0x0{40}$/i;
-const ASSETS=new Set(['index.html','explorer.html','miniapp.html','telegram-app.mjs','privacy.html','styles.css','mark.svg','wordmark.svg','app.mjs','controller.mjs','wallet-repository.mjs','domain.mjs','journal.mjs','watch-app.mjs','watch-controller.mjs','watch-repository.mjs','watch-domain.mjs']);
+const ASSETS=new Set(['index.html','explorer.html','miniapp.html','telegram-app.mjs','privacy.html','styles.css','mark.svg','wordmark.svg','app.mjs','controller.mjs','wallet-repository.mjs','domain.mjs','journal.mjs','watch-app.mjs','watch-controller.mjs','watch-repository.mjs','watch-domain.mjs','services.html','service-catalog.mjs','service-domain.mjs','ton-wallet.html','ton-wallet-app.mjs','ton-config.mjs','ton-connect-port.mjs','ton-domain.mjs','ton-journal.mjs','ton-wallet-repository.mjs','ton-reconciliation.mjs','ton-codec-0.63.1.mjs','ton-codec-0.63.1.LICENSES.txt','tonconnect-manifest.json','ton-icon-180.png']);
 const NETWORKS=Object.freeze({
   base:{id:8453,rpc:'https://mainnet.base.org',indexer:'https://base.blockscout.com',factory:'0x8909dc15e40173ff4699343b6eb8132c65e18ec6'},
   ethereum:{id:1,rpc:'https://ethereum-rpc.publicnode.com',indexer:'https://api.routescan.io',factory:'0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f'},
   sepolia:{id:11155111,rpc:'https://ethereum-sepolia-rpc.publicnode.com',indexer:'https://eth-sepolia.blockscout.com',factory:'0xf62c03e08ada871a0beb309762e260a7a6a880e6'},
 });
-const TYPES={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',mjs:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8'};
+const TYPES={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',mjs:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8',txt:'text/plain; charset=utf-8',png:'image/png'};
 class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
 const invalid=()=>{throw new HttpError(400,'Unsupported public read.');};
 const address=x=>{if(typeof x!=='string'||!ADDRESS.test(x)||ZERO.test(x))invalid();return x.toLowerCase();};
@@ -104,25 +108,30 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
   const files=new Map([['release.json',releaseBytes]]);
   if((await readdir(distRoot)).some(f=>!ASSETS.has(f)&&f!=='release.json'))throw new Error('Unexpected file in static release.');
   for(const entry of release.files){const p=path.join(distRoot,entry.path),stat=await lstat(p);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>1024*1024)throw new Error('Unsafe static release file.');const bytes=await readFile(p);if(bytes.length!==entry.bytes||createHash('sha256').update(bytes).digest('hex')!==entry.sha256)throw new Error('Static release identity mismatch.');files.set(entry.path,bytes);}
-  const releaseSha256=createHash('sha256').update(releaseBytes).digest('hex'),clients=new Map();let active=0,yieldActive=false,yieldCache=null;
+  const releaseSha256=createHash('sha256').update(releaseBytes).digest('hex'),clients=new Map(),tonRead=createTonReadProxy({fetchImpl,now});let active=0,yieldActive=false,yieldCache=null;
   const server=createServer(async(req,res)=>{
     const closeAbort=new AbortController();req.once('aborted',()=>closeAbort.abort());res.once('close',()=>{if(!res.writableEnded)closeAbort.abort();});
     function send(status,bytes,type='application/json; charset=utf-8'){res.statusCode=status;res.setHeader('Content-Type',type);res.setHeader('Content-Length',bytes.length);res.end(req.method==='HEAD'?undefined:bytes);}
     try{
       const url=new URL(req.url,'http://localhost');
-      res.setHeader('Content-Security-Policy',url.pathname==='/miniapp.html'?MINIAPP_CSP:url.pathname==='/explorer.html'?WATCH_CSP:CSP);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cache-Control','no-store');
+      res.setHeader('Content-Security-Policy',url.pathname==='/ton-wallet.html'?TON_CSP:url.pathname==='/services.html'?SERVICES_CSP:url.pathname==='/miniapp.html'?MINIAPP_CSP:url.pathname==='/explorer.html'?WATCH_CSP:CSP);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cache-Control','no-store');
       if(url.pathname==='/healthz'){
-        if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');query(url,[]);send(200,Buffer.from(JSON.stringify({product:release.product,version:release.version,releaseSha256,mode:'public-read-only-address-explorer; separate Sepolia external-wallet workspace'})));return;
+        if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');query(url,[]);send(200,Buffer.from(JSON.stringify({product:release.product,version:release.version,releaseSha256,mode:'public-read-only-address-explorer; separate Sepolia and TON testnet external-wallet workspaces; provider services not configured'})));return;
       }
       if(!url.pathname.startsWith('/api/')){
         if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');const name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!files.has(name))throw new HttpError(404,'Not found.');
-        if(name==='miniapp.html'){query(url,['tgWebAppStartParam']);const start=url.searchParams.get('tgWebAppStartParam');if(start!==null&&!/^[A-Za-z0-9_-]{1,512}$/.test(start))throw new HttpError(400,'Unsupported launch parameter.');}
+        if(['miniapp.html','ton-wallet.html'].includes(name)){query(url,['tgWebAppStartParam']);const start=url.searchParams.get('tgWebAppStartParam');if(start!==null&&!/^[A-Za-z0-9_-]{1,512}$/.test(start))throw new HttpError(400,'Unsupported launch parameter.');}
         else if(url.search)throw new HttpError(404,'Not found.');
+        if(['tonconnect-manifest.json','ton-icon-180.png'].includes(name))res.setHeader('Access-Control-Allow-Origin','*');
         send(200,files.get(name),TYPES[name.split('.').pop()]);return;
       }
       if(req.headers.origin&&req.headers.origin!==publicOrigin||req.headers['sec-fetch-site']==='cross-site')throw new HttpError(403,'Same-origin requests only.');
       const timestamp=now(),client=req.socket.remoteAddress||'unknown';for(const [k,v]of clients)if(timestamp-v.start>=60000)clients.delete(k);
       let bucket=clients.get(client);if(!bucket){if(clients.size>=512)throw new HttpError(429,'The read service is busy. Try again later.');bucket={start:timestamp,count:0};clients.set(client,bucket);}if(++bucket.count>requestsPerMinute||active>=maxActive)throw new HttpError(429,'The read service is busy. Try again later.');
+      if(url.pathname.startsWith('/api/ton/')){
+        if(req.method!=='GET')throw new HttpError(405,'Method not allowed.');const request=tonReadRequest(url);
+        active++;try{const data=await tonRead(request,AbortSignal.any([closeAbort.signal,AbortSignal.timeout(request.kind==='trace'?18000:timeoutMs)]));if(!res.destroyed)send(200,Buffer.from(JSON.stringify(data)));}finally{active--;}return;
+      }
       const match=/^\/api\/watch\/(base|ethereum|sepolia)\/(rpc|tokens|transactions)$/.exec(url.pathname);let upstream,options={method:'GET'},limit=1024*1024,isYield=false,yieldTarget=null;
       if(url.pathname==='/api/watch/yields'){
         if(req.method!=='GET')throw new HttpError(405,'Method not allowed.');yieldTarget=yieldQuery(url);
@@ -147,7 +156,7 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
         if(isYield){const payload=await upstreamJson(fetchImpl,upstream,options,limit,signal,true);yieldCache={rows:normalizeYieldFeed(payload),at:now()};if(!res.destroyed)send(200,projectYieldRows(yieldCache,yieldTarget,now()));}
         else{const bytes=await upstreamJson(fetchImpl,upstream,options,limit,signal);if(!res.destroyed)send(200,bytes);}
       }finally{active--;if(isYield)yieldActive=false;}
-    }catch(e){if(!res.destroyed&&!res.headersSent)send(e instanceof HttpError?e.status:502,Buffer.from(JSON.stringify({error:e instanceof HttpError?e.message:'The public data request could not complete. Try again later.'})));else if(!res.destroyed)res.end();}
+    }catch(e){const known=e instanceof HttpError||e instanceof TonReadError;if(!res.destroyed&&!res.headersSent)send(known?e.status:502,Buffer.from(JSON.stringify({error:known?e.message:'The public data request could not complete. Try again later.'})));else if(!res.destroyed)res.end();}
   });
   server.requestTimeout=20000;server.headersTimeout=10000;server.maxHeadersCount=32;server.keepAliveTimeout=5000;server.maxConnections=128;server.maxRequestsPerSocket=64;return server;
 }

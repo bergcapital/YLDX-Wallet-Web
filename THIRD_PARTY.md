@@ -9,7 +9,7 @@ materials retain their own terms.
 
 ### Isolated Telegram Mini App preview — 10 December 2026
 
-Only `miniapp.html` loads the official remote Telegram WebApp SDK. It is not
+`miniapp.html` and the separate `ton-wallet.html` load the official remote Telegram WebApp SDK. It is not
 vendored, bundled into the container or relicensed under Apache-2.0. Telegram's
 [integration documentation](https://core.telegram.org/bots/webapps) describes
 remote embedding; a separate redistribution licence has not been established.
@@ -17,7 +17,7 @@ The reviewed `https://telegram.org/js/telegram-web-app.js?65` response is 127770
 bytes, SHA-256 `baa788a6f686f4238db1b82ce8e76470930af7411b18b521ebb95a2c1480a267`.
 The HTML requires its exact SHA-384 integrity and anonymous CORS. An upstream
 change disables that SDK load until reviewed; `?65` is not an immutable version.
-Standalone explorer and transfer pages do not load this script. The SDK reads
+Standalone explorer and the EVM Sepolia transfer page do not load this script. The SDK reads
 and session-caches its own launch parameters; YLDX's adapter does not use or send
 them for identity, account authority or payments. Telegram configuration,
 platform-policy review and real Telegram-device acceptance remain separate.
@@ -32,8 +32,7 @@ repository license does not grant trademark rights or relicense that artwork.
 The outlined wordmark requires no downloaded or bundled font.
 
 The intended companion uses browser/platform APIs and an explicitly selected
-external wallet provider, with no bundled third-party runtime dependency. Verify
-that statement against the exact source and build before release. A provider
+external wallet provider, with the separately inventoried TON observation codec below. A provider
 installed by the user is not thereby bundled, endorsed or licensed by YLDX.
 Any added library, font, icon set, remote script or bundled SDK needs an inventory
 entry and its applicable notices before inclusion.
@@ -94,3 +93,42 @@ historical private audit kit contained them.
 No evidence here establishes copyright assignment for the recovered application
 itself, approved operator/privacy facts, third-party endorsement or completed
 independent security review.
+
+
+## TON Connect testnet and observation codec — 10 December 2026
+
+The unmodified official headless `@tonconnect/sdk@5.1.2` is loaded remotely,
+only after explicit consent/action, from
+`https://unpkg.com/@tonconnect/sdk@5.1.2/dist/tonconnect-sdk.min.js`.
+The reviewed bytes match the published npm archive: 217852 bytes, SHA256
+`345b153f25d5d13ca18ffe4feda1064f62c92e036cf2b90f0c50ff986ebda350`.
+The page enforces SHA384 SRI from `web/ton-config.mjs`, anonymous CORS and no
+referrer. It is not vendored into the source archive or hosting container.
+SDK/protocol/isomorphic-fetch/eventsource packages are Apache-2.0; TweetNaCl
+and TweetNaCl util are Unlicense dependencies of this remote SDK. Their licences
+remain their own; YLDX does not relicense the remote runtime. Official registry
+entries are retained in the picker; capability/transport availability determines
+whether they can connect. SDK analytics is explicitly off. Transport keys use
+an in-memory SDK storage implementation, separate from the public journal.
+
+The shipped `web/ton-codec-0.63.1.mjs` is a derived public-observation bundle:
+@ton/core 0.63.1, @ton/crypto 3.3.0 (official SHA256 module only),
+@ton/crypto-primitives 2.1.0, buffer 6.0.3 and base64-js 1.5.1 (MIT), plus
+jssha 3.2.0 and ieee754 1.2.1 (BSD-3-Clause). Own entry/shim are Apache-2.0.
+All seven full upstream licence/copyright/disclaimer texts are distributed in
+`web/ton-codec-0.63.1.LICENSES.txt`. The adjacent upstream legal comments are
+included there. Build tools esbuild/native esbuild are MIT and not browser code;
+full esbuild notice is retained under `tool/ton-codec/`. TweetNaCl is excluded
+from this codec graph. No mnemonic, wallet-key or signing entrypoint is exported.
+
+Exact package archives, hashes, browser resolution, narrowed source entry,
+metafile, source hashes and a rebuild without npm/lifecycle scripts are in
+`tool/ton-codec/`. Its README distinguishes the macOS reproduction actually run
+from Linux execution still awaiting CI. This limited codec graph contains no
+LGPL component; that is not a statement about the separate native WalletCore
+SDK. Hash/SRI/reproduction are integrity measures, not independent audits.
+
+`web/ton-icon-180.png` is a 180px rasterization of the owner's unchanged
+`mark.svg`, not third-party icon artwork. It retains LicenseRef-YLDX-Brand:
+2335 bytes, SHA256 `a6f520d978f619a1feeb6d1f93e1a76bb2e3344efc3f7fe5a20b3525d3ac55c0`.
+No Telegram, TON Connect, Ape Wallet or other third-party brand asset is copied.

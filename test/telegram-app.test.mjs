@@ -6,7 +6,7 @@ import {mountTelegramShell} from '../web/telegram-app.mjs';
 
 function fixture(version='8.0'){
   const calls=[],events=new Map(),elements=new Map(),properties=new Map(),microtasks=[];
-  const element=()=>({attributes:new Map(),listeners:new Map(),textContent:'',getAttribute(k){return this.attributes.get(k);},addEventListener(k,f){const a=this.listeners.get(k)||[];a.push(f);this.listeners.set(k,a);},removeEventListener(k,f){this.listeners.set(k,(this.listeners.get(k)||[]).filter(x=>x!==f));},fire(k){for(const f of [...(this.listeners.get(k)||[])])f();},click(){this.fire('click');}});
+  const element=()=>({attributes:new Map(),listeners:new Map(),textContent:'',getAttribute(k){return this.attributes.get(k);},addEventListener(k,f){const a=this.listeners.get(k)||[];a.push(f);this.listeners.set(k,a);},removeEventListener(k,f){this.listeners.set(k,(this.listeners.get(k)||[]).filter(x=>x!==f));},fire(k,event){for(const f of [...(this.listeners.get(k)||[])])f(event);},click(){this.fire('click');}});
   const byId=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id);};
   const select=view=>{for(const v of ['assets','lp','activity'])byId('watch-view-'+v).attributes.set('aria-pressed',String(v===view));};
   for(const v of ['assets','lp','activity'])byId('watch-view-'+v).addEventListener('click',()=>select(v));
@@ -74,4 +74,13 @@ test('pagehide cleans up handlers, queued callbacks and only its own unchanged C
   assert.equal(f.properties.has('--miniapp-safe-bottom'),false);
   f.byId('watch-view-activity').click();f.flush();assert.equal(f.calls.length,count);
   stop();assert.equal(f.calls.length,count);assert.equal(f.forbiddenReads(),0);
+});
+
+
+test('bfcache navigation keeps the Telegram shell alive and refreshes safe-area measurements on return',()=>{
+  const f=fixture();const stop=mountTelegramShell({api:f.api,document:f.doc,window:f.win});
+  f.win.fire('pagehide',{persisted:true});assert.ok(f.events.size>0);
+  f.api.safeAreaInset.top=18;f.win.fire('pageshow',{persisted:true});assert.equal(f.properties.get('--miniapp-safe-top'),'18px');
+  f.byId('watch-view-lp').click();f.flush();assert.equal(f.calls.at(-1),'back.show');
+  f.win.fire('pagehide',{persisted:false});assert.equal(f.events.size,0);stop();assert.equal(f.forbiddenReads(),0);
 });

@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "node": "v24.24.0",
+  "reviewedOutputFilesMatched": [
+    {
+      "path": "output/ton-codec-0.63.1.mjs",
+      "bytes": 126550,
+      "sha256": "1fe709147e1fd96e51732fbfdec5b8e95098ca35c2becc222f81b2b7f474230b"
+    },
+    {
+      "path": "output/ton-codec-0.63.1.LICENSES.txt",
+      "bytes": 9854,
+      "sha256": "8432cd186858cfbeb8d23349f6c50feb048c476310bf142812f12fb1904f5ae4"
+    },
+    {
+      "path": "output/runtime-packages.json",
+      "bytes": 3558,
+      "sha256": "91401aa58b60868fd76c504e3ba6aa6813fbf52687fb1eed347119d55d4eaa31"
+    },
+    {
+      "path": "output/synthetic-fixtures.json",
+      "bytes": 10994,
+      "sha256": "38a71e1a03ad7e702ea613b245b71eb3c4635490d5203b455f6cc5f04eee1b12"
+    },
+    {
+      "path": "output/esbuild-metafile.json",
+      "bytes": 45859,
+      "sha256": "dfee8a4cb4b15abf31e72c0e7b828a19e0940e0ecebd0807eaf87948fbaecc6a"
+    }
+  ],
+  "lifecycleScriptsExecuted": false,
+  "credentialsUsed": false,
+  "liveWalletActions": 0
+}
