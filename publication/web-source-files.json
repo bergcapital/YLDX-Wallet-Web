@@ -102,6 +102,11 @@
       "license": "Apache-2.0"
     },
     {
+      "source": "docs/TELEGRAM-MINIAPP-2026-12-10.md",
+      "path": "docs/TELEGRAM-MINIAPP-2026-12-10.md",
+      "license": "Apache-2.0"
+    },
+    {
       "source": "docs/THREAT-MODEL.md",
       "path": "docs/THREAT-MODEL.md",
       "license": "Apache-2.0"
@@ -157,8 +162,18 @@
       "license": "Apache-2.0"
     },
     {
+      "source": "test/lp-composition.test.mjs",
+      "path": "test/lp-composition.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
       "source": "test/reconciliation.test.mjs",
       "path": "test/reconciliation.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/telegram-app.test.mjs",
+      "path": "test/telegram-app.test.mjs",
       "license": "Apache-2.0"
     },
     {
@@ -247,6 +262,11 @@
       "license": "LicenseRef-YLDX-Brand"
     },
     {
+      "source": "web/miniapp.html",
+      "path": "web/miniapp.html",
+      "license": "Apache-2.0"
+    },
+    {
       "source": "web/privacy.html",
       "path": "web/privacy.html",
       "license": "Apache-2.0"
@@ -254,6 +274,11 @@
     {
       "source": "web/styles.css",
       "path": "web/styles.css",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/telegram-app.mjs",
+      "path": "web/telegram-app.mjs",
       "license": "Apache-2.0"
     },
     {
@@ -285,11 +310,6 @@
       "source": "web/wordmark.svg",
       "path": "web/wordmark.svg",
       "license": "LicenseRef-YLDX-Brand"
-    },
-    {
-      "source": "test/lp-composition.test.mjs",
-      "path": "test/lp-composition.test.mjs",
-      "license": "Apache-2.0"
     }
   ]
 }

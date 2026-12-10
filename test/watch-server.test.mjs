@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {request as httpRequest} from 'node:http';
-import {createWalletWebServer,validateRpc,indexerUrl,normalizeYieldFeed,projectYieldRows} from '../tool/wallet-web-server.mjs';
+import {createWalletWebServer,validateRpc,indexerUrl,normalizeYieldFeed,projectYieldRows,MINIAPP_CSP} from '../tool/wallet-web-server.mjs';
 import {NETWORKS,abiAddress} from '../web/watch-domain.mjs';
 const A='0x1111111111111111111111111111111111111111',B='0x2222222222222222222222222222222222222222';
 const YIELD_QUERY='/api/watch/yields?network=ethereum&token0='+A+'&token1='+B;
@@ -30,6 +30,20 @@ test('public proxy denies all signing, sending, approval and arbitrary-call tunn
   for(const method of ['eth_sendRawTransaction','eth_sendTransaction','eth_sign','personal_sign','eth_signTypedData_v4','wallet_switchEthereumChain','debug_traceTransaction'])assert.equal((await fetch(url+'/api/watch/base/rpc',post(rpc(method,[])))).status,400);
   for(const request of [rpc('eth_call',[{to:A,data:'0x095ea7b3'+abiAddress(B)+'f'.repeat(64)},'0x1']),rpc('eth_call',[{to:A,data:'0x18160ddd',value:'0x0'},'0x1']),rpc('eth_call',[{to:A,data:'0x18160ddd'},'latest']),rpc('eth_getBalance',[A,'latest']),[{...rpc('eth_chainId')}],{...rpc('eth_chainId'),url:'http://169.254.169.254'}])assert.equal((await fetch(url+'/api/watch/base/rpc',post(request))).status,400);
   assert.equal(calls,0);
+});
+test('only the isolated Mini App route permits its Telegram SDK and bounded inert launch parameter',async t=>{
+  const url=await local(t,{fetchImpl:()=>assert.fail('Static Mini App request contacted an upstream')});
+  const plain=await fetch(url+'/miniapp.html'),launched=await fetch(url+'/miniapp.html?tgWebAppStartParam=review_34');
+  assert.equal(plain.status,200);assert.equal(launched.status,200);
+  assert.equal(plain.headers.get('content-security-policy'),MINIAPP_CSP);
+  assert.match(MINIAPP_CSP,/frame-ancestors https:\/\/web\.telegram\.org/);
+  assert.match(MINIAPP_CSP,/script-src 'self' https:\/\/telegram\.org\/js\/telegram-web-app\.js/);
+  assert.equal(await plain.text(),await launched.text(),'launch input never selects an account, service or action');
+  for(const path of ['/','/index.html','/explorer.html','/privacy.html']){
+    const r=await fetch(url+path);assert.doesNotMatch(r.headers.get('content-security-policy'),/telegram\.org/);assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+  }
+  for(const query of ['?tgWebAppStartParam=x&tgWebAppStartParam=y','?tgWebAppStartParam='+ 'a'.repeat(513),'?tgWebAppStartParam=https%3A%2F%2Fexample.com','?wallet=0x123'])assert.equal((await fetch(url+'/miniapp.html'+query)).status,400);
+  assert.equal((await fetch(url+'/explorer.html?tgWebAppStartParam=x')).status,404);
 });
 test('RPC factory selector validates its exact ABI length and canonical network-specific target',()=>{
   const data='0xe6a43905'+abiAddress(A)+abiAddress(B);assert.equal(validateRpc(rpc('eth_call',[{to:NETWORKS.base.factory,data},'0x1']),'base').method,'eth_call');

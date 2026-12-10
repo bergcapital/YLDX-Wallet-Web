@@ -54,3 +54,15 @@ Read docs/WEB-EXPLORER-RELEASE.md, docs/THREAT-MODEL.md and SECURITY.md for trus
 boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
+
+## Telegram Mini App review preview
+
+`/miniapp.html` adds an optional Telegram presentation shell to the public-address
+portfolio. The app does not authorize Telegram accounts or process orders or
+payments. It never accepts a recovery phrase. The official SDK is a remote,
+integrity-pinned dependency only on this page, with its own launch-data handling;
+see THIRD_PARTY.md. Standalone explorer and Sepolia paths remain separate.
+
+Bot configuration, platform-policy review and acceptance in real Telegram iOS/
+Android clients are not established by this source release or browser tests.
+[Integration scope and prerequisites](docs/TELEGRAM-MINIAPP-2026-12-10.md).
