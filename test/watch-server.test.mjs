@@ -104,3 +104,23 @@ test('simultaneous partial POST bodies cannot race past the upstream concurrency
   let timer;try{const firstStatus=await Promise.race([...responses,new Promise((_resolve,reject)=>{timer=setTimeout(()=>reject(new Error('Capacity rejection never arrived.')),2000);})]);assert.equal(firstStatus,429);assert.equal(calls,1);}finally{clearTimeout(timer);release();}
   assert.deepEqual((await Promise.all(responses)).sort(),[200,429,429]);
 });
+
+test('TON workspace alone permits pinned SDK/bridges while public manifest and icon have credential-free CORS',async t=>{
+  const url=await local(t,{fetchImpl:()=>assert.fail('Static route contacted a provider')});
+  const response=await fetch(url+'/ton-wallet.html?tgWebAppStartParam=review_35');assert.equal(response.status,200);
+  const policy=response.headers.get('content-security-policy');assert.match(policy,/https:\/\/unpkg\.com\/@tonconnect\/sdk@5\.1\.2\/dist\/tonconnect-sdk\.min\.js/);assert.match(policy,/https:\/\/web\.telegram\.org/);assert.doesNotMatch(policy,/unsafe-inline|unsafe-eval|https:\*/);
+  for(const name of ['services.html','explorer.html','index.html','miniapp.html']){const r=await fetch(url+'/'+name);assert.doesNotMatch(r.headers.get('content-security-policy'),/unpkg\.com|tonbridge|tonconnectbridge/);}
+  const service=await fetch(url+'/services.html');assert.match(service.headers.get('content-security-policy'),/frame-ancestors https:\/\/web\.telegram\.org/);assert.match(service.headers.get('content-security-policy'),/connect-src 'none'/);
+  const manifest=await fetch(url+'/tonconnect-manifest.json');assert.equal(manifest.status,200);assert.equal(manifest.headers.get('access-control-allow-origin'),'*');const value=await manifest.json();assert.equal(value.url,'https://wallet.yldx.ai/ton-wallet.html');assert.equal(value.iconUrl,'https://wallet.yldx.ai/ton-icon-180.png');
+  const icon=await fetch(url+'/ton-icon-180.png');assert.equal(icon.headers.get('content-type'),'image/png');assert.equal(icon.headers.get('access-control-allow-origin'),'*');assert.equal((await icon.arrayBuffer()).byteLength,2335);
+  assert.equal((await fetch(url+'/ton-wallet.html?account=x')).status,400);
+});
+test('TON proxy HTTP boundary is GET-only fixed testnet and forwards no incoming credentials or arbitrary destinations',async t=>{
+  const calls=[];const url=await local(t,{fetchImpl:async(u,options)=>{calls.push({url:String(u),options});return new Response(JSON.stringify({ok:true,result:'0'}),{headers:{'Content-Type':'application/json'}});}});
+  const owner='0:'+'1'.repeat(64),response=await fetch(url+'/api/ton/testnet/balance?address='+encodeURIComponent(owner),{headers:{Cookie:'ignored',Authorization:'ignored'}});
+  assert.equal(response.status,200);assert.deepEqual(await response.json(),{network:'-3',address:owner,nanoTon:'0'});assert.equal(response.headers.get('access-control-allow-origin'),null);assert.equal(calls.length,1);assert.equal(new URL(calls[0].url).hostname,'testnet.toncenter.com');assert.deepEqual(calls[0].options.headers,{Accept:'application/json'});
+  const count=calls.length;
+  for(const path of ['/api/ton/mainnet/balance?address='+owner,'/api/ton/testnet/send','/api/ton/testnet/trace?boc=AAAA','/api/ton/testnet/balance?address='+owner+'&url=https://example.com','/api/ton/testnet/balance?address='+owner+'&address='+owner])assert.ok([400,404].includes((await fetch(url+path)).status));
+  assert.equal((await fetch(url+'/api/ton/testnet/balance?address='+owner,{method:'POST',body:'{}'})).status,405);
+  assert.equal((await fetch(url+'/api/ton/testnet/balance?address='+owner,{headers:{Origin:'https://example.com'}})).status,403);assert.equal(calls.length,count);
+});

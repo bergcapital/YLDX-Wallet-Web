@@ -107,6 +107,11 @@
       "license": "Apache-2.0"
     },
     {
+      "source": "docs/TELEGRAM-TON-TESTNET-2026-12-10.md",
+      "path": "docs/TELEGRAM-TON-TESTNET-2026-12-10.md",
+      "license": "Apache-2.0"
+    },
+    {
       "source": "docs/THREAT-MODEL.md",
       "path": "docs/THREAT-MODEL.md",
       "license": "Apache-2.0"
@@ -172,8 +177,53 @@
       "license": "Apache-2.0"
     },
     {
+      "source": "test/service-catalog.test.mjs",
+      "path": "test/service-catalog.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/service-domain.test.mjs",
+      "path": "test/service-domain.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
       "source": "test/telegram-app.test.mjs",
       "path": "test/telegram-app.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/ton-connect-port.test.mjs",
+      "path": "test/ton-connect-port.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/ton-domain.test.mjs",
+      "path": "test/ton-domain.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/ton-journal.test.mjs",
+      "path": "test/ton-journal.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/ton-read-proxy.test.mjs",
+      "path": "test/ton-read-proxy.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/ton-reconciliation.test.mjs",
+      "path": "test/ton-reconciliation.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/ton-wallet-app.test.mjs",
+      "path": "test/ton-wallet-app.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/ton-wallet-repository.test.mjs",
+      "path": "test/ton-wallet-repository.test.mjs",
       "license": "Apache-2.0"
     },
     {
@@ -214,6 +264,96 @@
     {
       "source": "tool/tests/test_public_source.py",
       "path": "tool/tests/test_public_source.py",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/README.md",
+      "path": "tool/ton-codec/README.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/buffer-shim.mjs",
+      "path": "tool/ton-codec/buffer-shim.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/build-codec.mjs",
+      "path": "tool/ton-codec/build-codec.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/bundle-identity.json",
+      "path": "tool/ton-codec/bundle-identity.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/codec-entry.mjs",
+      "path": "tool/ton-codec/codec-entry.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/codec.test.mjs",
+      "path": "tool/ton-codec/codec.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/esbuild-LICENSE.md",
+      "path": "tool/ton-codec/esbuild-LICENSE.md",
+      "license": "MIT"
+    },
+    {
+      "source": "tool/ton-codec/esbuild-metafile.json",
+      "path": "tool/ton-codec/esbuild-metafile.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/fetch-packages.py",
+      "path": "tool/ton-codec/fetch-packages.py",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/generate-fixtures.mjs",
+      "path": "tool/ton-codec/generate-fixtures.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/local-reproduction.json",
+      "path": "tool/ton-codec/local-reproduction.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/package-pins.json",
+      "path": "tool/ton-codec/package-pins.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/registry-provenance.json",
+      "path": "tool/ton-codec/registry-provenance.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/reproduce.py",
+      "path": "tool/ton-codec/reproduce.py",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/reviewed-bundle.json",
+      "path": "tool/ton-codec/reviewed-bundle.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/runtime-packages.json",
+      "path": "tool/ton-codec/runtime-packages.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-codec/runtime-source-lock.json",
+      "path": "tool/ton-codec/runtime-source-lock.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-read-proxy.mjs",
+      "path": "tool/ton-read-proxy.mjs",
       "license": "Apache-2.0"
     },
     {
@@ -272,6 +412,21 @@
       "license": "Apache-2.0"
     },
     {
+      "source": "web/service-catalog.mjs",
+      "path": "web/service-catalog.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/service-domain.mjs",
+      "path": "web/service-domain.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/services.html",
+      "path": "web/services.html",
+      "license": "Apache-2.0"
+    },
+    {
       "source": "web/styles.css",
       "path": "web/styles.css",
       "license": "Apache-2.0"
@@ -279,6 +434,66 @@
     {
       "source": "web/telegram-app.mjs",
       "path": "web/telegram-app.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/ton-codec-0.63.1.LICENSES.txt",
+      "path": "web/ton-codec-0.63.1.LICENSES.txt",
+      "license": "Apache-2.0 AND MIT AND BSD-3-Clause"
+    },
+    {
+      "source": "web/ton-codec-0.63.1.mjs",
+      "path": "web/ton-codec-0.63.1.mjs",
+      "license": "Apache-2.0 AND MIT AND BSD-3-Clause"
+    },
+    {
+      "source": "web/ton-config.mjs",
+      "path": "web/ton-config.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/ton-connect-port.mjs",
+      "path": "web/ton-connect-port.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/ton-domain.mjs",
+      "path": "web/ton-domain.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/ton-icon-180.png",
+      "path": "web/ton-icon-180.png",
+      "license": "LicenseRef-YLDX-Brand"
+    },
+    {
+      "source": "web/ton-journal.mjs",
+      "path": "web/ton-journal.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/ton-reconciliation.mjs",
+      "path": "web/ton-reconciliation.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/ton-wallet-app.mjs",
+      "path": "web/ton-wallet-app.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/ton-wallet-repository.mjs",
+      "path": "web/ton-wallet-repository.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/ton-wallet.html",
+      "path": "web/ton-wallet.html",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/tonconnect-manifest.json",
+      "path": "web/tonconnect-manifest.json",
       "license": "Apache-2.0"
     },
     {

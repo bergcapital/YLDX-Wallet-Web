@@ -1,0 +1,329 @@
+{
+  "files": [
+    {
+      "path": "buffer-shim.mjs",
+      "bytes": 132,
+      "sha256": "27b7f2eeb652809d630d369007980bc9bf81c23de436aa68e87b07f7b39872a0"
+    },
+    {
+      "path": "codec-entry.mjs",
+      "bytes": 7567,
+      "sha256": "4ebefd5a485d00c3f1cbe07acc1d859bbd6f0477f7766ea11ee4e78e10e71a01"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/address/Address.js",
+      "bytes": 6321,
+      "sha256": "9cb70571d04201305f3443b79a1f7b70d398b87ba8ca8a41d170596274c18c14"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/address/ExternalAddress.js",
+      "bytes": 742,
+      "sha256": "f12cb814651f52cbf07c340f5343ec209eb95ec9b262f01f961254969c80508d"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/BitBuilder.js",
+      "bytes": 8550,
+      "sha256": "e04e086d679621b83016e23cbaf82bb18b4c42e9fcef6bf5266a0c32b2337226"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/BitReader.js",
+      "bytes": 14191,
+      "sha256": "99c3298b1767571f34926bca0cb25ff541261a95eac1ae2af6cad38641482675"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/BitString.js",
+      "bytes": 5341,
+      "sha256": "29426953959b701921519cbd3129f7da8590c64d69a0d93982f86ec495dd8ef2"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/Builder.js",
+      "bytes": 11306,
+      "sha256": "2e6fed3b136a83050ab44afb461f9ddec6cb6bd493f63f3a38172f76bd223dc1"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/Cell.js",
+      "bytes": 6674,
+      "sha256": "1ad41afe05aa8088d3ec9a09f20349d042c34b834ad9a480d0d5c656fd26ad70"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/CellType.js",
+      "bytes": 670,
+      "sha256": "e0e453ff13e39768e69556cb2d59e7cd42005491e781d951abf66f46abe47c60"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/Slice.js",
+      "bytes": 11716,
+      "sha256": "419ab7386b77c0c979e069429f795093083d4338018b987bc82a6b8901ce878f"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/cell/LevelMask.js",
+      "bytes": 1234,
+      "sha256": "2a969814eb808ca2c3b66c1b8e1ac973d4e565a2c21805db2424bb95c12bbf46"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/cell/descriptor.js",
+      "bytes": 2103,
+      "sha256": "93b58a1ffc510f3b5135b01546dbf09d881bf744b165d5e928ca309e22e615a7"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/cell/exoticLibrary.js",
+      "bytes": 823,
+      "sha256": "7031a0b4389f98bfb0b55e374e7a30b298bba995649829eb3971456b917be1e4"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/cell/exoticMerkleProof.js",
+      "bytes": 1898,
+      "sha256": "614df00e912d8d714de1f56ea518a9549b877f61fafee929b6d61a857854cae1"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/cell/exoticMerkleUpdate.js",
+      "bytes": 2020,
+      "sha256": "24628342fee3e0898de5ca3fa86ab3720eee320f813c0e2a3a031614d424b06d"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/cell/exoticPruned.js",
+      "bytes": 2247,
+      "sha256": "a579db11b38705af85a45221866658e3c32c31bb95fada9d06cad912121aea06"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/cell/resolveExotic.js",
+      "bytes": 2861,
+      "sha256": "a0f0eef54996bead86e58f0cff9ae155d9256527e71f793879600974a147ca2a"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/cell/serialization.js",
+      "bytes": 9295,
+      "sha256": "2e9117af5c9cfa211e86b9b86efd68eabfdec6383dd23af1d7d3faf0c34a480c"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/cell/utils/topologicalSort.js",
+      "bytes": 2032,
+      "sha256": "22136e1f2c05705d99ec19dda80475da8eea8fd051bad73b4c58ba2879d350aa"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/cell/wonderCalculator.js",
+      "bytes": 5509,
+      "sha256": "0a89939653f7b08262fc16cf4a7f857f82500ad88046a1c0e4468f3bec227c31"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/utils/paddedBits.js",
+      "bytes": 1747,
+      "sha256": "bd902874219123f562d590505d3f78fb77b12d66e5f78e5e7e3b2a5544cd417e"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/boc/utils/strings.js",
+      "bytes": 1965,
+      "sha256": "f60f575e65f5aab976e31fa983b07cf496bc93c53e87285e39fcfafd562cc177"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/dict/Dictionary.js",
+      "bytes": 18988,
+      "sha256": "aca866e0dc827d92aed80663547d2202734726717140cde2fdaaccd6376504c0"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/dict/generateMerkleProof.js",
+      "bytes": 3489,
+      "sha256": "340e76781fbff698e99c12a037161757b33bfb5cf9a008bced150404015d3bd0"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/dict/generateMerkleUpdate.js",
+      "bytes": 953,
+      "sha256": "ea97390e002af3814b82acb81d416e5840f564f2db5d9abd193147c20fd58ed4"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/dict/parseDict.js",
+      "bytes": 2142,
+      "sha256": "9ef2d30e457fcecab2bf07a0b480dde03aaecf6ce45bb827e74d6b65f36ab1f2"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/dict/serializeDict.js",
+      "bytes": 5760,
+      "sha256": "a3feb69ef28ca623591246940c11542f515f2991e058d33a40ae846ca3fd7028"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/dict/utils/findCommonPrefix.js",
+      "bytes": 773,
+      "sha256": "7506cf80cfe4d1ff2e57c11d7ac0e8a8fb2436eec19faca2e4d296c924ac88a8"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/dict/utils/internalKeySerializer.js",
+      "bytes": 2459,
+      "sha256": "2dda571b5b911dfee5d5a4e46db1ce152a2793ec04e23eec6a31d1557b43af64"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/dict/utils/readUnaryLength.js",
+      "bytes": 274,
+      "sha256": "9e027f13f2990457ee1f7c4ddd5836b0ac1feffebe84a3d033eb8d10de88a6f5"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/inspect.js",
+      "bytes": 229,
+      "sha256": "8cae98e0d2f5e6a7cfbb3fd669857f70d860370a6303495820530e49768c3a8c"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/AccountStatus.js",
+      "bytes": 1483,
+      "sha256": "87774739d8fa0031b55434f9837d31cd4ee62b429137b74260ac2ce69eada5c6"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/AccountStatusChange.js",
+      "bytes": 1135,
+      "sha256": "befb7665e878c0f4a15bd55ff534c0e48ca515934055dbe5479966bc652fd460"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/CommonMessageInfo.js",
+      "bytes": 3367,
+      "sha256": "de219864d277eb7a76db61963f727629b092c1bca1a14a4a71678049a03212ab"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/ComputeSkipReason.js",
+      "bytes": 1207,
+      "sha256": "e35c5ab2b6fd487f07caee42b194bbf204478c6cf6b0a406072d40c85f4e3d27"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/CurrencyCollection.js",
+      "bytes": 1112,
+      "sha256": "ac05f5801cfae8ea495ed39e5f924b16d280466ba0097a4a0ab72dc24e13c147"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/HashUpdate.js",
+      "bytes": 831,
+      "sha256": "c37d5bc704cac78bf9086755cc2a51542d34c6037de5a3357d6ae866207d904d"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/Message.js",
+      "bytes": 3024,
+      "sha256": "3ed5ef95798ce0c991abe628cc5b5c4adf75390180d3fee83c908507f8633942"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/SimpleLibrary.js",
+      "bytes": 900,
+      "sha256": "e72d29d4f2cd9701e39173f74cacff514e19da55ab2d1d791d90e47cbf78a768"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/SplitMergeInfo.js",
+      "bytes": 1081,
+      "sha256": "6cd9d4bffbae4dc16b589aa8d717da7d1fe8c4a459f94619afd6033241e256f7"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/StateInit.js",
+      "bytes": 1876,
+      "sha256": "4a2fbd478462983b6d49713fc75ab2681a53616bbb6acd12303d04077def775d"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/StorageUsed.js",
+      "bytes": 698,
+      "sha256": "8112ff623a4c37f5c1cd7630f4c890335a026379d1a39e71f79ab60c41e14f57"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/TickTock.js",
+      "bytes": 651,
+      "sha256": "e07bdd2f899ee28870f7c85aa99ca18a28e5e14c3dd685b059a0fadc3330e760"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/Transaction.js",
+      "bytes": 3542,
+      "sha256": "1bb7f0ffdae5195a08b497df05b6daf6528ce82ee30abad9d7d9de9bc6d0a3ee"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/TransactionActionPhase.js",
+      "bytes": 2520,
+      "sha256": "362cd034e10dbf8ee46038ec7d78d42639de4dd69575fe6a62e88dc2161231af"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/TransactionBouncePhase.js",
+      "bytes": 2097,
+      "sha256": "6cfa388d44f311a3ca071cd8144096a7eb9f6fa6ea518096fda5ebb70c05c2e6"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/TransactionComputePhase.js",
+      "bytes": 2991,
+      "sha256": "c5f8f32c8628b3b3e615afbb20c17fd831f071fc443a52597aa215800afcb9e2"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/TransactionCreditPhase.js",
+      "bytes": 1230,
+      "sha256": "927393bb9893be2604a7fe1d2e0ca471c65f8eca07a4c7abe134ef0c7c9de234"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/TransactionDescription.js",
+      "bytes": 8349,
+      "sha256": "f0cc41a91c3380ab9846ad37c0a5cbf3338b04bf81e171fac02f2ebba0d62f7c"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/types/TransactionStoragePhase.js",
+      "bytes": 1417,
+      "sha256": "a9e31f8ff8c37831ad1a6feb217437b50efdb586b088ed018ee7856ddf523f7c"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/utils/bitsForNumber.js",
+      "bytes": 898,
+      "sha256": "ef13c47b8a1cb982aa0109db21172a55ec0d038e3eef6476ac27b2fd128ddedf"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/utils/crc16.js",
+      "bytes": 840,
+      "sha256": "91f549bf4e9e5cab4d9d467f257b92f308240ccea5a93bb537142cae20110fdc"
+    },
+    {
+      "path": "node_modules/@ton/core/dist/utils/crc32c.js",
+      "bytes": 1055,
+      "sha256": "3bfe5ce37ad3311c6148759c585ad2b5db90825c5d6fd550d2822eda776490a6"
+    },
+    {
+      "path": "node_modules/@ton/crypto-primitives/dist/browser.js",
+      "bytes": 1450,
+      "sha256": "e8658c368740e0d7769647fe6c192e0228cf99fd2e4a152c8208042a2ff7a2a9"
+    },
+    {
+      "path": "node_modules/@ton/crypto-primitives/dist/browser/getSecureRandom.js",
+      "bytes": 666,
+      "sha256": "7c0f8a891029a90f9af772963177298127ac79580d7ac3d36e43db2c6ad8cd68"
+    },
+    {
+      "path": "node_modules/@ton/crypto-primitives/dist/browser/hmac_sha512.js",
+      "bytes": 777,
+      "sha256": "0b5da667e7352d7b64efab6c771cfb2f20fba64bb9ee2739c63bf71cadb10925"
+    },
+    {
+      "path": "node_modules/@ton/crypto-primitives/dist/browser/pbkdf2_sha512.js",
+      "bytes": 894,
+      "sha256": "2384012deae47aef61a75858dc2611a3d9987901c34f9b5f5a6201db68a8be6b"
+    },
+    {
+      "path": "node_modules/@ton/crypto-primitives/dist/browser/sha256.js",
+      "bytes": 564,
+      "sha256": "ccc647d1d2dc9a8541f3a76eecc298c15816718d3e8133c79ccb52ee5ac46ee2"
+    },
+    {
+      "path": "node_modules/@ton/crypto-primitives/dist/browser/sha512.js",
+      "bytes": 564,
+      "sha256": "e94af8d0674890505dd6d65dd4d737e932ef0f42abbf0e613cae4d05bf7c911d"
+    },
+    {
+      "path": "node_modules/@ton/crypto/dist/primitives/sha256.js",
+      "bytes": 1210,
+      "sha256": "1b0ac5d2c30b583fdba4543e5ac717d9a6e635eccd3ab4d1fe7b79cde8dac6bf"
+    },
+    {
+      "path": "node_modules/base64-js/index.js",
+      "bytes": 3932,
+      "sha256": "829eadd8a1a441d25be0cb93b00e16a0d0c20fd294db95d8f2ed87e6954b7182"
+    },
+    {
+      "path": "node_modules/buffer/index.js",
+      "bytes": 58353,
+      "sha256": "c25853fd31addfce188b01061fe85bfe667d5fb6c7a7bbb1c83d0ddfd8627acc"
+    },
+    {
+      "path": "node_modules/ieee754/index.js",
+      "bytes": 2154,
+      "sha256": "fe3e2b20c1ebb57c3b390c8f685ad1e04e6f493517fa7e432f4351bb77a1a4d0"
+    },
+    {
+      "path": "node_modules/jssha/dist/sha.js",
+      "bytes": 23399,
+      "sha256": "c60c1c151020251e9cc7617c08624bf686d40254c3e0aece9bb5fc55fc565aad"
+    }
+  ]
+}

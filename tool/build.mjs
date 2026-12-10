@@ -4,8 +4,8 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const files=['index.html','explorer.html','miniapp.html','telegram-app.mjs','privacy.html','styles.css','mark.svg','wordmark.svg','app.mjs','controller.mjs','wallet-repository.mjs','domain.mjs','journal.mjs','watch-app.mjs','watch-controller.mjs','watch-repository.mjs','watch-domain.mjs'];
-const manifest={product:'YLDX Wallet',version:'0.3.4',scope:'public read-only Base/Ethereum/Sepolia portfolio; isolated Telegram Mini App review preview; separate external-wallet Sepolia preview; no web seed custody or Telegram account/payment authority',files:[]};
+const files=['index.html','explorer.html','miniapp.html','telegram-app.mjs','privacy.html','styles.css','mark.svg','wordmark.svg','app.mjs','controller.mjs','wallet-repository.mjs','domain.mjs','journal.mjs','watch-app.mjs','watch-controller.mjs','watch-repository.mjs','watch-domain.mjs','services.html','service-catalog.mjs','service-domain.mjs','ton-wallet.html','ton-wallet-app.mjs','ton-config.mjs','ton-connect-port.mjs','ton-domain.mjs','ton-journal.mjs','ton-wallet-repository.mjs','ton-reconciliation.mjs','ton-codec-0.63.1.mjs','ton-codec-0.63.1.LICENSES.txt','tonconnect-manifest.json','ton-icon-180.png'];
+const manifest={product:'YLDX Wallet',version:'0.3.5',scope:'public read-only Base/Ethereum/Sepolia portfolio; Telegram TON Connect testnet native-transfer preview and raw linked receipt observations; unavailable provider service catalogue; separate external-wallet Sepolia preview; no web seed custody or Telegram account/payment authority',files:[]};
 await mkdir(path.join(root,'dist'),{recursive:true});
 for(const file of files){const bytes=await readFile(path.join(root,'web',file));manifest.files.push({path:file,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});await copyFile(path.join(root,'web',file),path.join(root,'dist',file));}
 const expected=new Set([...files,'release.json']);

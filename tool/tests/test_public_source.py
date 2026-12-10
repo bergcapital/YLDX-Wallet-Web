@@ -253,5 +253,27 @@ class PublicSourceTests(unittest.TestCase):
             verify.verify(folder)
 
 
+class TonPublicationBoundaryTests(unittest.TestCase):
+    def test_only_exact_reviewed_brand_png_is_permitted(self):
+        data = (ROOT / 'web/ton-icon-180.png').read_bytes()
+        export.safe_path('web/ton-icon-180.png')
+        export.scan('web/ton-icon-180.png', data)
+        for bad in (data + b'x', data[:-1], data.replace(b'IHDR', b'JHDR', 1)):
+            with self.assertRaises(ValueError):
+                export.scan('web/ton-icon-180.png', bad)
+        with self.assertRaises(ValueError):
+            export.safe_path('web/unreviewed.png')
+
+    def test_bundled_upstream_licenses_are_path_specific(self):
+        rows = export.policy_rows((ROOT / export.POLICY).read_bytes())
+        by_name = {row['source']: row for row in rows}
+        self.assertEqual(by_name['web/ton-codec-0.63.1.mjs']['license'], 'Apache-2.0 AND MIT AND BSD-3-Clause')
+        self.assertEqual(by_name['tool/ton-codec/esbuild-LICENSE.md']['license'], 'MIT')
+        changed = copy.deepcopy(rows)
+        next(row for row in changed if row['source'] == 'web/ton-codec-0.63.1.mjs')['license'] = 'Apache-2.0'
+        with self.assertRaises(ValueError):
+            export.policy_rows(json.dumps({'schema':'yldx.web-publication-policy.v1','files':changed}).encode())
+
+
 if __name__ == '__main__':
     unittest.main()

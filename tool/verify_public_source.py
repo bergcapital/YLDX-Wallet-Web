@@ -51,7 +51,10 @@ def verify(root):
             raise ValueError('Source identity differs: ' + name)
         if row.get('mode') not in ('100644', '100755') or stat.S_IMODE(file.stat().st_mode) != (int(row['mode'], 8) & 0o777):
             raise ValueError('Source mode differs: ' + name)
-        if row.get('license') not in ('Apache-2.0', 'LicenseRef-YLDX-Brand'):
+        expected_license = ('LicenseRef-YLDX-Brand' if name in ('web/mark.svg', 'web/wordmark.svg', 'web/ton-icon-180.png') else
+                            'Apache-2.0 AND MIT AND BSD-3-Clause' if name in ('web/ton-codec-0.63.1.mjs', 'web/ton-codec-0.63.1.LICENSES.txt') else
+                            'MIT' if name == 'tool/ton-codec/esbuild-LICENSE.md' else 'Apache-2.0')
+        if row.get('license') != expected_license:
             raise ValueError('Unknown license classification.')
     actual = set()
     for path in root.rglob('*'):

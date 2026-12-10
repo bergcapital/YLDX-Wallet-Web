@@ -118,3 +118,16 @@ notices, and never submit real secrets or wallet state. A future contribution
 policy may specify an inbound licensing mechanism; no signed contributor
 agreement or transfer is implied by this document. “MetaWallet” has not been
 identified as a specific upstream project and is not an approved code source.
+
+
+## TON candidate 0.3.5 — separately licensed browser observer
+
+The selected web snapshot now also includes the TON testnet workspace, pure
+service-order core and unavailable-provider catalogue. Own code is Apache-2.0;
+`web/ton-codec-0.63.1.mjs` retains Apache-2.0 own wrapper plus seven MIT/BSD-3-Clause
+components. Full notices, narrow original entry, exact graph/pins and rebuild
+are included. The remote official TON Connect SDK is unmodified, versioned and
+SRI-pinned, not vendored/relicensed. The derived 180px own-brand PNG retains the
+same separate brand scope. No native source/SDK, private history, account data,
+reference video, spending keys or credentials are added to the public snapshot.
+See THIRD_PARTY.md and TELEGRAM-TON-TESTNET-2026-12-10.md for the precise limits.

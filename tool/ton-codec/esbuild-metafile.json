@@ -1,0 +1,1585 @@
+{
+  "inputs": {
+    "buffer-shim.mjs": {
+      "bytes": 132,
+      "imports": [
+        {
+          "path": "node_modules/buffer/index.js",
+          "kind": "import-statement",
+          "original": "buffer"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/base64-js/index.js": {
+      "bytes": 3932,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/ieee754/index.js": {
+      "bytes": 2154,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/buffer/index.js": {
+      "bytes": 58353,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/base64-js/index.js",
+          "kind": "require-call",
+          "original": "base64-js"
+        },
+        {
+          "path": "node_modules/ieee754/index.js",
+          "kind": "require-call",
+          "original": "ieee754"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/inspect.js": {
+      "bytes": 229,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/utils/crc16.js": {
+      "bytes": 840,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/address/Address.js": {
+      "bytes": 6321,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/inspect.js",
+          "kind": "require-call",
+          "original": "../inspect"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/utils/crc16.js",
+          "kind": "require-call",
+          "original": "../utils/crc16"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/address/ExternalAddress.js": {
+      "bytes": 742,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/inspect.js",
+          "kind": "require-call",
+          "original": "../inspect"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/BitBuilder.js": {
+      "bytes": 8550,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/address/Address.js",
+          "kind": "require-call",
+          "original": "../address/Address"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/address/ExternalAddress.js",
+          "kind": "require-call",
+          "original": "../address/ExternalAddress"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitString.js",
+          "kind": "require-call",
+          "original": "./BitString"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/utils/paddedBits.js": {
+      "bytes": 1747,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitBuilder.js",
+          "kind": "require-call",
+          "original": "../BitBuilder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitString.js",
+          "kind": "require-call",
+          "original": "../BitString"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/BitString.js": {
+      "bytes": 5341,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/utils/paddedBits.js",
+          "kind": "require-call",
+          "original": "./utils/paddedBits"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/inspect.js",
+          "kind": "require-call",
+          "original": "../inspect"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/CellType.js": {
+      "bytes": 670,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/utils/strings.js": {
+      "bytes": 1965,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "../Builder"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/Builder.js": {
+      "bytes": 11306,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitBuilder.js",
+          "kind": "require-call",
+          "original": "./BitBuilder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Cell.js",
+          "kind": "require-call",
+          "original": "./Cell"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/utils/strings.js",
+          "kind": "require-call",
+          "original": "./utils/strings"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/dict/utils/readUnaryLength.js": {
+      "bytes": 274,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/BitReader.js": {
+      "bytes": 14191,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/address/Address.js",
+          "kind": "require-call",
+          "original": "../address/Address"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/address/ExternalAddress.js",
+          "kind": "require-call",
+          "original": "../address/ExternalAddress"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/cell/exoticMerkleProof.js": {
+      "bytes": 1898,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitReader.js",
+          "kind": "require-call",
+          "original": "../BitReader"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "../Builder"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/dict/generateMerkleProof.js": {
+      "bytes": 3489,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "../boc/Builder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/utils/readUnaryLength.js",
+          "kind": "require-call",
+          "original": "./utils/readUnaryLength"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/exoticMerkleProof.js",
+          "kind": "require-call",
+          "original": "../boc/cell/exoticMerkleProof"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/dict/generateMerkleUpdate.js": {
+      "bytes": 953,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "../boc/Builder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/generateMerkleProof.js",
+          "kind": "require-call",
+          "original": "./generateMerkleProof"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/dict/parseDict.js": {
+      "bytes": 2142,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/dict/utils/findCommonPrefix.js": {
+      "bytes": 773,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/dict/serializeDict.js": {
+      "bytes": 5760,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "../boc/Builder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/utils/findCommonPrefix.js",
+          "kind": "require-call",
+          "original": "./utils/findCommonPrefix"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/dict/utils/internalKeySerializer.js": {
+      "bytes": 2459,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/address/Address.js",
+          "kind": "require-call",
+          "original": "../../address/Address"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitString.js",
+          "kind": "require-call",
+          "original": "../../boc/BitString"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/utils/paddedBits.js",
+          "kind": "require-call",
+          "original": "../../boc/utils/paddedBits"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/dict/Dictionary.js": {
+      "bytes": 18988,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/address/Address.js",
+          "kind": "require-call",
+          "original": "../address/Address"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "../boc/Builder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Cell.js",
+          "kind": "require-call",
+          "original": "../boc/Cell"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitString.js",
+          "kind": "require-call",
+          "original": "../boc/BitString"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/generateMerkleProof.js",
+          "kind": "require-call",
+          "original": "./generateMerkleProof"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/generateMerkleUpdate.js",
+          "kind": "require-call",
+          "original": "./generateMerkleUpdate"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/parseDict.js",
+          "kind": "require-call",
+          "original": "./parseDict"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/serializeDict.js",
+          "kind": "require-call",
+          "original": "./serializeDict"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/utils/internalKeySerializer.js",
+          "kind": "require-call",
+          "original": "./utils/internalKeySerializer"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/Slice.js": {
+      "bytes": 11716,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/inspect.js",
+          "kind": "require-call",
+          "original": "../inspect"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/Dictionary.js",
+          "kind": "require-call",
+          "original": "../dict/Dictionary"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "./Builder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/utils/strings.js",
+          "kind": "require-call",
+          "original": "./utils/strings"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/cell/exoticLibrary.js": {
+      "bytes": 823,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitReader.js",
+          "kind": "require-call",
+          "original": "../BitReader"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/cell/exoticMerkleUpdate.js": {
+      "bytes": 2020,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitReader.js",
+          "kind": "require-call",
+          "original": "../BitReader"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/cell/LevelMask.js": {
+      "bytes": 1234,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/cell/exoticPruned.js": {
+      "bytes": 2247,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitReader.js",
+          "kind": "require-call",
+          "original": "../BitReader"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/LevelMask.js",
+          "kind": "require-call",
+          "original": "./LevelMask"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/cell/resolveExotic.js": {
+      "bytes": 2861,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitReader.js",
+          "kind": "require-call",
+          "original": "../BitReader"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/CellType.js",
+          "kind": "require-call",
+          "original": "../CellType"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/exoticLibrary.js",
+          "kind": "require-call",
+          "original": "./exoticLibrary"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/exoticMerkleProof.js",
+          "kind": "require-call",
+          "original": "./exoticMerkleProof"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/exoticMerkleUpdate.js",
+          "kind": "require-call",
+          "original": "./exoticMerkleUpdate"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/exoticPruned.js",
+          "kind": "require-call",
+          "original": "./exoticPruned"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/LevelMask.js",
+          "kind": "require-call",
+          "original": "./LevelMask"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/cell/descriptor.js": {
+      "bytes": 2103,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/CellType.js",
+          "kind": "require-call",
+          "original": "../CellType"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/utils/paddedBits.js",
+          "kind": "require-call",
+          "original": "../utils/paddedBits"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/jssha/dist/sha.js": {
+      "bytes": 23399,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/crypto-primitives/dist/browser/getSecureRandom.js": {
+      "bytes": 666,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/crypto-primitives/dist/browser/hmac_sha512.js": {
+      "bytes": 777,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/crypto-primitives/dist/browser/pbkdf2_sha512.js": {
+      "bytes": 894,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/crypto-primitives/dist/browser/sha256.js": {
+      "bytes": 564,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/crypto-primitives/dist/browser/sha512.js": {
+      "bytes": 564,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/crypto-primitives/dist/browser.js": {
+      "bytes": 1450,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/crypto-primitives/dist/browser/getSecureRandom.js",
+          "kind": "require-call",
+          "original": "./browser/getSecureRandom"
+        },
+        {
+          "path": "node_modules/@ton/crypto-primitives/dist/browser/hmac_sha512.js",
+          "kind": "require-call",
+          "original": "./browser/hmac_sha512"
+        },
+        {
+          "path": "node_modules/@ton/crypto-primitives/dist/browser/pbkdf2_sha512.js",
+          "kind": "require-call",
+          "original": "./browser/pbkdf2_sha512"
+        },
+        {
+          "path": "node_modules/@ton/crypto-primitives/dist/browser/sha256.js",
+          "kind": "require-call",
+          "original": "./browser/sha256"
+        },
+        {
+          "path": "node_modules/@ton/crypto-primitives/dist/browser/sha512.js",
+          "kind": "require-call",
+          "original": "./browser/sha512"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/crypto/dist/primitives/sha256.js": {
+      "bytes": 1210,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/jssha/dist/sha.js",
+          "kind": "require-call",
+          "original": "jssha"
+        },
+        {
+          "path": "node_modules/@ton/crypto-primitives/dist/browser.js",
+          "kind": "require-call",
+          "original": "@ton/crypto-primitives"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/cell/wonderCalculator.js": {
+      "bytes": 5509,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitString.js",
+          "kind": "require-call",
+          "original": "../BitString"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/CellType.js",
+          "kind": "require-call",
+          "original": "../CellType"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/LevelMask.js",
+          "kind": "require-call",
+          "original": "./LevelMask"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/exoticPruned.js",
+          "kind": "require-call",
+          "original": "./exoticPruned"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/exoticMerkleProof.js",
+          "kind": "require-call",
+          "original": "./exoticMerkleProof"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/descriptor.js",
+          "kind": "require-call",
+          "original": "./descriptor"
+        },
+        {
+          "path": "node_modules/@ton/crypto/dist/primitives/sha256.js",
+          "kind": "require-call",
+          "original": "@ton/crypto"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/exoticMerkleUpdate.js",
+          "kind": "require-call",
+          "original": "./exoticMerkleUpdate"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/exoticLibrary.js",
+          "kind": "require-call",
+          "original": "./exoticLibrary"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/cell/utils/topologicalSort.js": {
+      "bytes": 2032,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/utils/bitsForNumber.js": {
+      "bytes": 898,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/utils/crc32c.js": {
+      "bytes": 1055,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/cell/serialization.js": {
+      "bytes": 9295,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitReader.js",
+          "kind": "require-call",
+          "original": "../BitReader"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitString.js",
+          "kind": "require-call",
+          "original": "../BitString"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Cell.js",
+          "kind": "require-call",
+          "original": "../Cell"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/utils/topologicalSort.js",
+          "kind": "require-call",
+          "original": "./utils/topologicalSort"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/utils/bitsForNumber.js",
+          "kind": "require-call",
+          "original": "../../utils/bitsForNumber"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitBuilder.js",
+          "kind": "require-call",
+          "original": "../BitBuilder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/descriptor.js",
+          "kind": "require-call",
+          "original": "./descriptor"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/utils/paddedBits.js",
+          "kind": "require-call",
+          "original": "../utils/paddedBits"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/utils/crc32c.js",
+          "kind": "require-call",
+          "original": "../../utils/crc32c"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/boc/Cell.js": {
+      "bytes": 6674,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/inspect.js",
+          "kind": "require-call",
+          "original": "../inspect"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitString.js",
+          "kind": "require-call",
+          "original": "./BitString"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/CellType.js",
+          "kind": "require-call",
+          "original": "./CellType"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Slice.js",
+          "kind": "require-call",
+          "original": "./Slice"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/resolveExotic.js",
+          "kind": "require-call",
+          "original": "./cell/resolveExotic"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/wonderCalculator.js",
+          "kind": "require-call",
+          "original": "./cell/wonderCalculator"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/cell/serialization.js",
+          "kind": "require-call",
+          "original": "./cell/serialization"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/BitReader.js",
+          "kind": "require-call",
+          "original": "./BitReader"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "./Builder"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/CurrencyCollection.js": {
+      "bytes": 1112,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/Dictionary.js",
+          "kind": "require-call",
+          "original": "../dict/Dictionary"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/CommonMessageInfo.js": {
+      "bytes": 3367,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/CurrencyCollection.js",
+          "kind": "require-call",
+          "original": "./CurrencyCollection"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/SimpleLibrary.js": {
+      "bytes": 900,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/TickTock.js": {
+      "bytes": 651,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/StateInit.js": {
+      "bytes": 1876,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/Dictionary.js",
+          "kind": "require-call",
+          "original": "../dict/Dictionary"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/SimpleLibrary.js",
+          "kind": "require-call",
+          "original": "./SimpleLibrary"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/TickTock.js",
+          "kind": "require-call",
+          "original": "./TickTock"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/Message.js": {
+      "bytes": 3024,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "../boc/Builder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/CommonMessageInfo.js",
+          "kind": "require-call",
+          "original": "./CommonMessageInfo"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/StateInit.js",
+          "kind": "require-call",
+          "original": "./StateInit"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/AccountStatus.js": {
+      "bytes": 1483,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/HashUpdate.js": {
+      "bytes": 831,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/SplitMergeInfo.js": {
+      "bytes": 1081,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/AccountStatusChange.js": {
+      "bytes": 1135,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/StorageUsed.js": {
+      "bytes": 698,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/TransactionActionPhase.js": {
+      "bytes": 2520,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/AccountStatusChange.js",
+          "kind": "require-call",
+          "original": "./AccountStatusChange"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/StorageUsed.js",
+          "kind": "require-call",
+          "original": "./StorageUsed"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/TransactionBouncePhase.js": {
+      "bytes": 2097,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/StorageUsed.js",
+          "kind": "require-call",
+          "original": "./StorageUsed"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/ComputeSkipReason.js": {
+      "bytes": 1207,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/TransactionComputePhase.js": {
+      "bytes": 2991,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "../boc/Builder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/ComputeSkipReason.js",
+          "kind": "require-call",
+          "original": "./ComputeSkipReason"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/TransactionCreditPhase.js": {
+      "bytes": 1230,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/CurrencyCollection.js",
+          "kind": "require-call",
+          "original": "./CurrencyCollection"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/TransactionStoragePhase.js": {
+      "bytes": 1417,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/AccountStatusChange.js",
+          "kind": "require-call",
+          "original": "./AccountStatusChange"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/TransactionDescription.js": {
+      "bytes": 8349,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "../boc/Builder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/SplitMergeInfo.js",
+          "kind": "require-call",
+          "original": "./SplitMergeInfo"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/Transaction.js",
+          "kind": "require-call",
+          "original": "./Transaction"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/TransactionActionPhase.js",
+          "kind": "require-call",
+          "original": "./TransactionActionPhase"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/TransactionBouncePhase.js",
+          "kind": "require-call",
+          "original": "./TransactionBouncePhase"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/TransactionComputePhase.js",
+          "kind": "require-call",
+          "original": "./TransactionComputePhase"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/TransactionCreditPhase.js",
+          "kind": "require-call",
+          "original": "./TransactionCreditPhase"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/TransactionStoragePhase.js",
+          "kind": "require-call",
+          "original": "./TransactionStoragePhase"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ton/core/dist/types/Transaction.js": {
+      "bytes": 3542,
+      "imports": [
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "require-call",
+          "original": "../boc/Builder"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/Dictionary.js",
+          "kind": "require-call",
+          "original": "../dict/Dictionary"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/AccountStatus.js",
+          "kind": "require-call",
+          "original": "./AccountStatus"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/CurrencyCollection.js",
+          "kind": "require-call",
+          "original": "./CurrencyCollection"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/HashUpdate.js",
+          "kind": "require-call",
+          "original": "./HashUpdate"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/Message.js",
+          "kind": "require-call",
+          "original": "./Message"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/TransactionDescription.js",
+          "kind": "require-call",
+          "original": "./TransactionDescription"
+        }
+      ],
+      "format": "cjs"
+    },
+    "codec-entry.mjs": {
+      "bytes": 7567,
+      "imports": [
+        {
+          "path": "node_modules/buffer/index.js",
+          "kind": "import-statement",
+          "original": "buffer"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Cell.js",
+          "kind": "import-statement",
+          "original": "@ton/core/dist/boc/Cell.js"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/boc/Builder.js",
+          "kind": "import-statement",
+          "original": "@ton/core/dist/boc/Builder.js"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/dict/Dictionary.js",
+          "kind": "import-statement",
+          "original": "@ton/core/dist/dict/Dictionary.js"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/address/Address.js",
+          "kind": "import-statement",
+          "original": "@ton/core/dist/address/Address.js"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/Message.js",
+          "kind": "import-statement",
+          "original": "@ton/core/dist/types/Message.js"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/Transaction.js",
+          "kind": "import-statement",
+          "original": "@ton/core/dist/types/Transaction.js"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/CommonMessageInfo.js",
+          "kind": "import-statement",
+          "original": "@ton/core/dist/types/CommonMessageInfo.js"
+        },
+        {
+          "path": "node_modules/@ton/core/dist/types/StateInit.js",
+          "kind": "import-statement",
+          "original": "@ton/core/dist/types/StateInit.js"
+        },
+        {
+          "path": "buffer-shim.mjs",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "output/ton-codec-0.63.1.mjs.LEGAL.txt": {
+      "imports": [],
+      "exports": [],
+      "inputs": {},
+      "bytes": 304
+    },
+    "output/ton-codec-0.63.1.mjs": {
+      "imports": [],
+      "exports": [
+        "Address",
+        "Cell",
+        "Dictionary",
+        "beginCell",
+        "inspectTransaction",
+        "loadMessage",
+        "loadTransaction",
+        "normalizeExternalBoc",
+        "storeMessage"
+      ],
+      "entryPoint": "codec-entry.mjs",
+      "inputs": {
+        "node_modules/base64-js/index.js": {
+          "bytesInOutput": 1460
+        },
+        "node_modules/ieee754/index.js": {
+          "bytesInOutput": 897
+        },
+        "node_modules/buffer/index.js": {
+          "bytesInOutput": 25267
+        },
+        "buffer-shim.mjs": {
+          "bytesInOutput": 31
+        },
+        "node_modules/@ton/core/dist/inspect.js": {
+          "bytesInOutput": 165
+        },
+        "node_modules/@ton/core/dist/utils/crc16.js": {
+          "bytesInOutput": 308
+        },
+        "node_modules/@ton/core/dist/address/Address.js": {
+          "bytesInOutput": 2673
+        },
+        "node_modules/@ton/core/dist/address/ExternalAddress.js": {
+          "bytesInOutput": 352
+        },
+        "node_modules/@ton/core/dist/boc/BitBuilder.js": {
+          "bytesInOutput": 3115
+        },
+        "node_modules/@ton/core/dist/boc/utils/paddedBits.js": {
+          "bytesInOutput": 565
+        },
+        "node_modules/@ton/core/dist/boc/BitString.js": {
+          "bytesInOutput": 1751
+        },
+        "node_modules/@ton/core/dist/boc/CellType.js": {
+          "bytesInOutput": 305
+        },
+        "node_modules/@ton/core/dist/boc/utils/strings.js": {
+          "bytesInOutput": 956
+        },
+        "node_modules/@ton/core/dist/boc/Builder.js": {
+          "bytesInOutput": 3131
+        },
+        "node_modules/@ton/core/dist/dict/utils/readUnaryLength.js": {
+          "bytesInOutput": 185
+        },
+        "node_modules/@ton/core/dist/boc/BitReader.js": {
+          "bytesInOutput": 5184
+        },
+        "node_modules/@ton/core/dist/boc/cell/exoticMerkleProof.js": {
+          "bytesInOutput": 1011
+        },
+        "node_modules/@ton/core/dist/dict/generateMerkleProof.js": {
+          "bytesInOutput": 1420
+        },
+        "node_modules/@ton/core/dist/dict/generateMerkleUpdate.js": {
+          "bytesInOutput": 505
+        },
+        "node_modules/@ton/core/dist/dict/parseDict.js": {
+          "bytesInOutput": 727
+        },
+        "node_modules/@ton/core/dist/dict/utils/findCommonPrefix.js": {
+          "bytesInOutput": 317
+        },
+        "node_modules/@ton/core/dist/dict/serializeDict.js": {
+          "bytesInOutput": 2400
+        },
+        "node_modules/@ton/core/dist/dict/utils/internalKeySerializer.js": {
+          "bytesInOutput": 1134
+        },
+        "node_modules/@ton/core/dist/dict/Dictionary.js": {
+          "bytesInOutput": 6250
+        },
+        "node_modules/@ton/core/dist/boc/Slice.js": {
+          "bytesInOutput": 3662
+        },
+        "node_modules/@ton/core/dist/boc/cell/exoticLibrary.js": {
+          "bytesInOutput": 383
+        },
+        "node_modules/@ton/core/dist/boc/cell/exoticMerkleUpdate.js": {
+          "bytesInOutput": 1195
+        },
+        "node_modules/@ton/core/dist/boc/cell/LevelMask.js": {
+          "bytesInOutput": 607
+        },
+        "node_modules/@ton/core/dist/boc/cell/exoticPruned.js": {
+          "bytesInOutput": 921
+        },
+        "node_modules/@ton/core/dist/boc/cell/resolveExotic.js": {
+          "bytesInOutput": 1093
+        },
+        "node_modules/@ton/core/dist/boc/cell/descriptor.js": {
+          "bytesInOutput": 806
+        },
+        "node_modules/jssha/dist/sha.js": {
+          "bytesInOutput": 22385
+        },
+        "node_modules/@ton/crypto-primitives/dist/browser/getSecureRandom.js": {
+          "bytesInOutput": 350
+        },
+        "node_modules/@ton/crypto-primitives/dist/browser/hmac_sha512.js": {
+          "bytesInOutput": 393
+        },
+        "node_modules/@ton/crypto-primitives/dist/browser/pbkdf2_sha512.js": {
+          "bytesInOutput": 458
+        },
+        "node_modules/@ton/crypto-primitives/dist/browser/sha256.js": {
+          "bytesInOutput": 293
+        },
+        "node_modules/@ton/crypto-primitives/dist/browser/sha512.js": {
+          "bytesInOutput": 293
+        },
+        "node_modules/@ton/crypto-primitives/dist/browser.js": {
+          "bytesInOutput": 820
+        },
+        "node_modules/@ton/crypto/dist/primitives/sha256.js": {
+          "bytesInOutput": 570
+        },
+        "node_modules/@ton/core/dist/boc/cell/wonderCalculator.js": {
+          "bytesInOutput": 1701
+        },
+        "node_modules/@ton/core/dist/boc/cell/utils/topologicalSort.js": {
+          "bytesInOutput": 800
+        },
+        "node_modules/@ton/core/dist/utils/bitsForNumber.js": {
+          "bytesInOutput": 366
+        },
+        "node_modules/@ton/core/dist/utils/crc32c.js": {
+          "bytesInOutput": 424
+        },
+        "node_modules/@ton/core/dist/boc/cell/serialization.js": {
+          "bytesInOutput": 3513
+        },
+        "node_modules/@ton/core/dist/boc/Cell.js": {
+          "bytesInOutput": 2345
+        },
+        "node_modules/@ton/core/dist/types/CurrencyCollection.js": {
+          "bytesInOutput": 464
+        },
+        "node_modules/@ton/core/dist/types/CommonMessageInfo.js": {
+          "bytesInOutput": 1524
+        },
+        "node_modules/@ton/core/dist/types/SimpleLibrary.js": {
+          "bytesInOutput": 402
+        },
+        "node_modules/@ton/core/dist/types/TickTock.js": {
+          "bytesInOutput": 284
+        },
+        "node_modules/@ton/core/dist/types/StateInit.js": {
+          "bytesInOutput": 796
+        },
+        "node_modules/@ton/core/dist/types/Message.js": {
+          "bytesInOutput": 1065
+        },
+        "node_modules/@ton/core/dist/types/AccountStatus.js": {
+          "bytesInOutput": 583
+        },
+        "node_modules/@ton/core/dist/types/HashUpdate.js": {
+          "bytesInOutput": 402
+        },
+        "node_modules/@ton/core/dist/types/SplitMergeInfo.js": {
+          "bytesInOutput": 534
+        },
+        "node_modules/@ton/core/dist/types/AccountStatusChange.js": {
+          "bytesInOutput": 491
+        },
+        "node_modules/@ton/core/dist/types/StorageUsed.js": {
+          "bytesInOutput": 326
+        },
+        "node_modules/@ton/core/dist/types/TransactionActionPhase.js": {
+          "bytesInOutput": 1276
+        },
+        "node_modules/@ton/core/dist/types/TransactionBouncePhase.js": {
+          "bytesInOutput": 968
+        },
+        "node_modules/@ton/core/dist/types/ComputeSkipReason.js": {
+          "bytesInOutput": 558
+        },
+        "node_modules/@ton/core/dist/types/TransactionComputePhase.js": {
+          "bytesInOutput": 1494
+        },
+        "node_modules/@ton/core/dist/types/TransactionCreditPhase.js": {
+          "bytesInOutput": 552
+        },
+        "node_modules/@ton/core/dist/types/TransactionStoragePhase.js": {
+          "bytesInOutput": 642
+        },
+        "node_modules/@ton/core/dist/types/TransactionDescription.js": {
+          "bytesInOutput": 3639
+        },
+        "node_modules/@ton/core/dist/types/Transaction.js": {
+          "bytesInOutput": 1731
+        },
+        "codec-entry.mjs": {
+          "bytesInOutput": 4109
+        }
+      },
+      "bytes": 126550
+    }
+  }
+}
