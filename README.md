@@ -54,7 +54,7 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.5.6
+## Integrated Telegram Mini App 0.5.7
 
 The home, services catalogue, service details, profile and activity share the same graphite/violet glass surfaces and original 3D service artwork. Image controls retain a visible fallback during loading and failures. The headline is denominated in USD, separately from native token quantities.
 An empty disconnected portfolio starts at $0.00; connected testnet assets are
@@ -166,3 +166,5 @@ state. Canonical DeFiGuru preorder counts are read separately from card issuance
 Laso public terms and DeFiGuru VPN public plans remain available. Paid provider
 accounts, purchases, delivery and reward payouts are not configured. See
 [the complete module readiness inventory](docs/SERVICE-PROVIDER-READINESS-2026-12-10.md).
+
+The eSIM country screen can explicitly request a dated retail catalogue through the fixed same-origin `/api/esim/catalogue?country=IT` proxy. Provider credentials and pricing policy stay on a separate private service. Missing configuration remains unavailable; no order, payment or installation route is exposed. Displayed prices are catalogue entries, not personal quotes. Our own frontend/backend is used; no purchased White Label is required for this source.

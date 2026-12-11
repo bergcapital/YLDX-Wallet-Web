@@ -77,7 +77,7 @@ test('eSIM flow searches, filters, opens destination details, returns and releas
   const detached=action(host,'country-DE');search.value='Turkey';search.fire('input');assert.equal(handlers(detached),0);
   assert.ok(action(host,'country-TR'));assert.equal(action(host,'country-DE'),undefined);
   action(host,'region-europe').fire('click');assert.match(live(host),/Страна не найдена/);
-  action(host,'region-asia').fire('click');action(host,'country-TR').fire('click');assert.match(host.textContent,/Турция/);assert.match(host.textContent,/Покрытие не подтверждено/);assert.match(host.textContent,/Тарифы пока недоступны/);assert.equal(inputs(host).length,0);
+  action(host,'region-asia').fire('click');action(host,'country-TR').fire('click');assert.match(host.textContent,/Турция/);assert.match(host.textContent,/Покрытие не подтверждено/);assert.match(host.textContent,/Покупка здесь пока недоступна/);assert.equal(inputs(host).length,0);
   action(host,'countries-back').fire('click');assert.equal(inputs(host).length,1);assert.equal(inputs(host)[0].value,'Turkey');assert.ok(action(host,'country-TR'));assert.equal(action(host,'country-DE'),undefined);f.last().close();assert.equal(handlers(host),0);f.view.dispose();
 });
 
