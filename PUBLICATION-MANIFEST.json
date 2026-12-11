@@ -42,12 +42,12 @@
       "source": "NOTICE"
     },
     {
-      "bytes": 14795,
-      "gitBlob": "6f98f72deaf2974205362928493d53098123c595",
+      "bytes": 15712,
+      "gitBlob": "cd0e93f9d56b0f8e508847b9ffe109db3b52cdc5",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "README.md",
-      "sha256": "d6a363a66ed6c347216267c5cda3b14e4e84abac7d23d14f35ea8990f8aae297",
+      "sha256": "11dcb18d3256df78cb3f88c40abf85ac9e49fd6c2ce667c7e9ab1cb932229e67",
       "source": "publication/WEB-README.md"
     },
     {
@@ -367,20 +367,20 @@
     },
     {
       "bytes": 262,
-      "gitBlob": "ea3399e03a2cf7a190335e77f95d9cb72bc05b22",
+      "gitBlob": "79753c26716128afee11e0e24db2e4b716e0e45e",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "package.json",
-      "sha256": "fb72a1654497c376630db96ef3e4f42e2b8e82dd8f2f414f7171c1fd1955e541",
+      "sha256": "5d34bb9cf9f5255c0c4207bb45dadd22f6c0639eff4a6ccd16cc2bac19864c69",
       "source": "package.json"
     },
     {
-      "bytes": 14795,
-      "gitBlob": "6f98f72deaf2974205362928493d53098123c595",
+      "bytes": 15712,
+      "gitBlob": "cd0e93f9d56b0f8e508847b9ffe109db3b52cdc5",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "publication/WEB-README.md",
-      "sha256": "d6a363a66ed6c347216267c5cda3b14e4e84abac7d23d14f35ea8990f8aae297",
+      "sha256": "11dcb18d3256df78cb3f88c40abf85ac9e49fd6c2ce667c7e9ab1cb932229e67",
       "source": "publication/WEB-README.md"
     },
     {
@@ -456,12 +456,12 @@
       "source": "test/app-ecosystem-view.test.mjs"
     },
     {
-      "bytes": 11666,
-      "gitBlob": "03a977e2e222f9f8578164bb185d963bd164f7ab",
+      "bytes": 22416,
+      "gitBlob": "caf9e2a94326487d4056d09321c48b69298d244c",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/app-esim-catalogue-view.test.mjs",
-      "sha256": "1e155bc96251cb0c56e4ec415a5110fc71f60d606dee13faee357f32c54dea81",
+      "sha256": "83cb8f6c31f3e243b5890692a8fb8d0522fd7f4c270648e0fb98be41a064278c",
       "source": "test/app-esim-catalogue-view.test.mjs"
     },
     {
@@ -1410,12 +1410,12 @@
       "source": "web/app-ecosystem-view.mjs"
     },
     {
-      "bytes": 21567,
-      "gitBlob": "1358de80791203f39b77f06ba709b8842f596b93",
+      "bytes": 24157,
+      "gitBlob": "686e7f3c74c6174ffbd6740a9d9c2b5a5d2e08e4",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/app-esim-catalogue-view.mjs",
-      "sha256": "343d36c5ade986310a605919894cf9f1fa7a522381b3aa5f76909b5d203c234b",
+      "sha256": "d110e7df289692e78b3854234c2dc8bf5f823c78d06509dbbcd1b984e66fca02",
       "source": "web/app-esim-catalogue-view.mjs"
     },
     {
@@ -1627,11 +1627,11 @@
     },
     {
       "bytes": 17201,
-      "gitBlob": "d4cfa7de63e9e1fbb3fe1d5f0dea40a8586a0c96",
+      "gitBlob": "285f3ff2b2f24e03eb2a189df3a2ea6bcc419d7c",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/index.html",
-      "sha256": "ae2f246b8866d8fdd269c1cd6aac32d24e2f7d87ee2ea8e03d16f12c275ecff0",
+      "sha256": "248e2fb79c13e024741ae0760ad7a293fca5820d776a00d70c932024c0ab248b",
       "source": "web/index.html"
     },
     {
@@ -1663,11 +1663,11 @@
     },
     {
       "bytes": 17128,
-      "gitBlob": "51b499963f2b72ac9bf0bf03b7d772be96c7f762",
+      "gitBlob": "95d94088393fe2c2645f5c44bc9953a4c226ec80",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.html",
-      "sha256": "f51df2c7e527008334df3cebe5a15f586fd137d05394134c779d1132639ae4d2",
+      "sha256": "9fce5a073d35eb06dc96bbf3e8463f3d2557d5f4638153a51c1ddce551db1a5a",
       "source": "web/miniapp.html"
     },
     {
@@ -2134,6 +2134,6 @@
   "policySha256": "ac6de1205480255b771dc6ed8a466219c6808bfe3bc1883a25d10b18fdd0164a",
   "schema": "yldx.web-publication.v1",
   "scope": "web source only; native mobile excluded",
-  "sourceCommit": "b13f7c79a6ec9ebfa86e948c1aef5d896f4ae3d4",
-  "sourceTree": "f1d128afb734be0a63c167dd8c04c8fb46044fea"
+  "sourceCommit": "a53f956abd59f706af8c4907ea940e6b449eacbf",
+  "sourceTree": "92918e51121072dd2b3df6c277e72e7b71f0721d"
 }

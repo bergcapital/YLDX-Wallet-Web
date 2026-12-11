@@ -54,7 +54,7 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.7.0
+## Integrated Telegram Mini App 0.7.1
 
 `/` is the responsive terminal and `/miniapp.html` opens the wallet home directly, without mandatory registration or a welcome dialog. Graphite/violet surfaces, original 3D service artwork, one ecosystem shelf, six internal product pages and English/Italian/Spanish/Russian remain consistent across screens.
 
@@ -64,9 +64,9 @@ Tokens and DeFi/LP have separate mainnet views. Explicit public Ethereum/Base re
 
 The existing card preorder stays at its canonical DeFiGuru module; no duplicate checkout/ledger is created. Public card terms, preorder aggregates and VPN plans are informational reads. The eSIM screen offers ten launch destinations and loads real retail plans from a separately configured private eSIM Access service through one fixed same-origin endpoint. Plan prices in USD, data allowance, validity and fair-use details are dated catalogue observations; checkout and delivery remain unavailable. Missing configuration and supplier errors remain explicit. [Catalogue scope and reproduction](docs/WEB-0.6.0-RELEASE-2026-12-11.md). The 30-question DeFi School is local/nonfinancial; points are not redeemable funds.
 
-Telegram identity does not prove control of a blockchain address. Seeds/spending keys are not collected on this web page. Real Telegram iOS/Android, wallet signatures, payment/fulfilment and physical-device acceptance remain separate gates; no store approval or completed independent audit is claimed.
+Telegram identity does not prove control of a blockchain address. The main dashboard never accepts recovery material; a separate network-free local-vault document handles Ethereum creation/import only on the device. Real Telegram iOS/Android, wallet signatures, payment/fulfilment and physical-device acceptance remain separate gates; no store approval or completed independent audit is claimed.
 
-The primary address action is labelled Add address in all four languages and opens a blank public-address form. It does not claim that a receiving wallet has been created. Explicit developer-only testnet Receive stays separate. [Address-action scope](docs/WEB-0.6.2-RELEASE-2026-12-11.md).
+The primary Create/Open wallet action launches the separate local Ethereum vault with a short-lived nonsecret local ticket. Add address remains a separate blank public-address form; it grants no signing authority. Developer-only testnet Receive stays isolated. The older [0.6.2 address-action record](docs/WEB-0.6.2-RELEASE-2026-12-11.md) describes the historical dashboard before the local vault.
 
 The Tokens section now starts with BTC, ETH, USDT and USDC navigation presets. Canonical observed identities retain their balances; missing observations stay unknown, and Bitcoin signing/creation is unavailable. These presets do not create wallets or turn the Telegram profile into a wallet. [Asset-list scope](docs/WEB-0.6.1-RELEASE-2026-12-11.md).
 
@@ -157,3 +157,7 @@ The eSIM country screen can explicitly request a dated retail catalogue through 
 A separate local document (`wallet-vault.html`) now provides24-word creation, English BIP39 import/restore, offline-backup challenge, fixed Ethereum address/receive QR and encrypted IndexedDB storage. It loads no Telegram SDK/remote scripts and makes no network connections. PBKDF2-SHA256/600000 and AES256GCM bind local profile/network/address metadata. Unlock rederives the public address; an opaque Telegram profile is not server proof of ownership or key recovery. Same words restore the same Ethereum address. Explicit replacement retains old encrypted revisions; there is no history-selector UI. Web mainnet sends, BTC/TON custody and commercial paid fulfilment remain unavailable.
 
 The exact scure/noble/QR dependencies, licences, source pins and reproduction tool are included. Fake IndexedDB and QR decoder bundles are test-only and are not shipped in the static runtime. Upstream audit history is not independent audit of this new composition. Browser/extension/keyboard/hosted-update compromise and WebView data loss remain risks; JS string erasure is not guaranteed. Physical-device and independent security acceptance remain open before valuable funds. [Threat model](docs/THREAT-MODEL.md).
+
+## Catalogue continuity in 0.7.1
+
+An explicitly loaded eSIM list and selected plan stay visible when the 30-second catalogue observation expires, while refreshing, after cancellation or on refresh failure. Every retained price is labelled Last seen, with the original observation time and pricing policy; it is never a current quote or checkout authority. Refresh is explicit, never polling. A fresh validated response atomically replaces the observation and retains selection only for the same canonical package code. A changed or empty list clears the old selection with an explanatory note. These changes apply in English, Italian, Spanish and Russian; paid orders and installation delivery remain unavailable.
