@@ -18,9 +18,9 @@ function fixture(locale='en'){
 test('four locales have complete UI copy and all thirty visible lessons without fallback Russian or outside requests',()=>{
   for(const locale of ['en','it','es','ru']){const c=DEFI_SCHOOL_COPY[locale];assert.deepEqual(Object.keys(c).sort(),Object.keys(DEFI_SCHOOL_COPY.en).sort());const f=fixture(locale);assert.ok(f.host.textContent.includes(c.intro));assert.ok(f.host.textContent.includes(c.local));assert.equal(action(f.host,'next'),undefined);action(f.host,'start').fire();
     for(const [index,question]of DEFI_SCHOOL_QUESTIONS.entries()){
-      assert.equal(f.doc.activeElement.textContent,getDefiSchoolQuestion(index,locale).prompt);assert.equal(all(f.host).filter(node=>node.getAttribute('data-school-action')?.startsWith('answer-')).length,4);assert.equal(all(f.host).filter(node=>node.className==='app-school-step').length,30);if(locale!=='ru')assert.equal(/[А-Яа-яЁё]/.test(f.host.textContent),false);action(f.host,'answer-'+question.correctIndex).fire();assert.ok(f.host.textContent.includes(getDefiSchoolQuestion(index,locale).why));assert.ok(all(f.host).filter(node=>node.getAttribute('data-school-action')?.startsWith('answer-')).every(node=>node.disabled));action(f.host,'next').fire();
+      const meter=all(f.host).find(node=>node.tagName==='PROGRESS');assert.ok(meter);assert.equal(meter.max,30);assert.equal(meter.value,index);assert.equal(meter.getAttribute('aria-valuetext'),c.points(index));assert.equal(f.doc.activeElement.textContent,getDefiSchoolQuestion(index,locale).prompt);assert.equal(all(f.host).filter(node=>node.getAttribute('data-school-action')?.startsWith('answer-')).length,4);assert.equal(all(f.host).filter(node=>node.className==='app-school-step').length,30);if(locale!=='ru')assert.equal(/[А-Яа-яЁё]/.test(f.host.textContent),false);action(f.host,'answer-'+question.correctIndex).fire();assert.equal(all(f.host).find(node=>node.tagName==='PROGRESS').value,index+1);assert.ok(f.host.textContent.includes(getDefiSchoolQuestion(index,locale).why));assert.ok(all(f.host).filter(node=>node.getAttribute('data-school-action')?.startsWith('answer-')).every(node=>node.disabled));action(f.host,'next').fire();
     }
-    assert.ok(f.host.textContent.includes(c.complete));assert.ok(f.host.textContent.includes(c.points(30)));assert.equal(action(f.host,'next'),undefined);action(f.host,'restart').fire();assert.ok(f.host.textContent.includes(c.level(1)));assert.ok(f.host.textContent.includes(c.points(0)));f.view.dispose();
+    assert.equal(all(f.host).find(node=>node.tagName==='PROGRESS').value,30);assert.ok(f.host.textContent.includes(c.complete));assert.ok(f.host.textContent.includes(c.points(30)));assert.equal(action(f.host,'next'),undefined);action(f.host,'restart').fire();assert.ok(f.host.textContent.includes(c.level(1)));assert.ok(f.host.textContent.includes(c.points(0)));f.view.dispose();
   }
 });
 test('lifelines have real one-use effects without granting points or enabling hidden answers',()=>{
@@ -37,4 +37,22 @@ test('back Escape and disposal erase session and callbacks fire once without sta
 });
 test('only the existing decorative mage is used and no checkout balance prize or account UI is invented',()=>{
   const f=fixture();const image=all(f.host).find(node=>node.tagName==='IMG');assert.equal(image.src,'./defiguru-strategist.webp');assert.equal(image.alt,'');assert.equal(image.getAttribute('aria-hidden'),'true');assert.equal(all(f.host).some(node=>node.tagName==='A'||node.tagName==='INPUT'),false);assert.equal(/USDT|TON balance|\$|£|€/.test(f.host.textContent),false);f.view.dispose();
+});
+
+
+test('native lesson progress changes only for correct answers and preserves actual value through hints failure locale and replay',()=>{
+  const f=fixture(),meter=()=>all(f.host).find(node=>node.tagName==='PROGRESS');assert.equal(meter(),undefined);action(f.host,'start').fire();assert.equal(meter().max,30);assert.equal(meter().value,0);assert.equal(meter().getAttribute('max'),'30');assert.equal(meter().getAttribute('value'),'0');
+  action(f.host,'lifeline-hint').fire();assert.equal(meter().value,0);f.setLocale('it');f.view.refresh();assert.equal(meter().value,0);assert.equal(meter().getAttribute('aria-label'),DEFI_SCHOOL_COPY.it.progress);const label=all(f.host).find(node=>node.getAttribute('for')===meter().id);assert.equal(label.textContent,DEFI_SCHOOL_COPY.it.progress);
+  action(f.host,'answer-0').fire();assert.equal(meter().value,0);assert.equal(action(f.host,'next'),undefined);action(f.host,'restart').fire();assert.equal(meter().value,0);action(f.host,'answer-1').fire();assert.equal(meter().value,1);const stale=action(f.host,'answer-1');stale.fire();assert.equal(meter().value,1);action(f.host,'next').fire();assert.equal(meter().value,1);f.view.dispose();
+});
+
+test('three-dimensional letter badges preserve answer labels selection semantics and localized announced correctness',()=>{
+  for(const locale of ['en','it','es','ru']){
+    const f=fixture(locale),c=DEFI_SCHOOL_COPY[locale],question=getDefiSchoolQuestion(0,locale);action(f.host,'start').fire();
+    for(const [index,text]of question.choices.entries()){
+      const choice=action(f.host,'answer-'+index),badge=choice.children.find(node=>node.className==='app-school-choice-badge'),body=choice.children.find(node=>node.className==='app-school-choice-text');assert.equal(choice.getAttribute('aria-label'),String.fromCharCode(65+index)+' · '+text);assert.equal(badge.textContent,String.fromCharCode(65+index));assert.equal(badge.getAttribute('aria-hidden'),'true');assert.equal(body.textContent,text);assert.equal(choice.getAttribute('aria-pressed'),'false');
+    }
+    action(f.host,'answer-0').fire();const wrong=action(f.host,'answer-0'),correct=action(f.host,'answer-1');assert.equal(wrong.getAttribute('aria-pressed'),'true');assert.equal(correct.getAttribute('aria-pressed'),'false');assert.equal(wrong.getAttribute('aria-description'),c.answerIncorrect);assert.equal(correct.getAttribute('aria-description'),c.answerCorrect);assert.equal(wrong.disabled,true);assert.equal(correct.disabled,true);
+    const status=all(f.host).find(node=>node.className==='app-school-status'),group=all(f.host).find(node=>node.className==='app-school-choices');assert.equal(status.getAttribute('role'),'status');assert.equal(status.getAttribute('aria-live'),'polite');assert.equal(status.getAttribute('aria-atomic'),'true');assert.equal(group.getAttribute('aria-describedby'),status.id);assert.equal(status.textContent,c.lesson);for(const choice of [wrong,correct])assert.equal(choice.children.find(node=>node.className==='app-school-choice-mark').getAttribute('aria-hidden'),'true');f.view.dispose();
+  }
 });

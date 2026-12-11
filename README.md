@@ -145,3 +145,7 @@ rewards. [Actual scope and integration gates](docs/SERVICE-WORKSPACE.md),
 ## 0.5.1 source candidate
 
 This revision expands DeFi School to 30 four-choice lessons and adds an interactive, non-blocking original-brand welcome. The post-task workspace prepares a selection and validates a public post URL locally; its campaign/claim adapter is unbound by default. Local drafts and learning points never establish payable rewards or a financial balance. Commercial providers and authenticated VPN subscriptions require separate configured credentials, contracts and acceptance.
+
+## 0.5.2 source candidate
+
+The Cards screen adds an explicit anonymous public Laso terms lookup through a fixed-path server proxy. Public fees and country restrictions retain source/time and expire after 30 seconds; they are not a live quote, personal eligibility or card issuance. No account credentials or private card data are exposed. DeFi School adds real educational progress, volumetric choice badges and optional short visual feedback, with reduced-motion support.

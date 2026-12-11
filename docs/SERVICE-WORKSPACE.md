@@ -89,3 +89,7 @@ The Post tasks screen supports platform/format preparation, memory-only public p
 | Post tasks | Local preferences, public URL format review, local draft | Authenticated/funded campaign backend, proof verification, exact-once ledger |
 
 A clickable screen is not proof of provider fulfilment. API_NOT_CONFIGURED/API_NOT_BOUND outcomes cannot become a paid order, delivered service or payable reward.
+
+## 0.5.2 public card information
+
+Cards can explicitly load the supplier’s public product fee parameters and country restrictions through `GET /api/cards/laso/terms`. This is an anonymous metadata capability only; account, eligibility, quote and issuing remain unbound. Data expires after 30 seconds and is then hidden until a new explicit read. No stale observation becomes a price guarantee. [API access audit and contract](PUBLIC-CARD-API-2026-12-10.md). DeFi School progress is based on actual correctly answered questions; animated feedback adds no points or financial claims.
