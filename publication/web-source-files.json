@@ -552,6 +552,11 @@
       "license": "Apache-2.0"
     },
     {
+      "source": "web/app-icon-view.mjs",
+      "path": "web/app-icon-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
       "source": "web/app-wallet-view.mjs",
       "path": "web/app-wallet-view.mjs",
       "license": "Apache-2.0"
@@ -569,6 +574,11 @@
     {
       "source": "test/app-profile-view.test.mjs",
       "path": "test/app-profile-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-icon-view.test.mjs",
+      "path": "test/app-icon-view.test.mjs",
       "license": "Apache-2.0"
     },
     {

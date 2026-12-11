@@ -74,7 +74,8 @@ test('stored Russian remains honored; unsupported stored locales fail closed wit
 test('address form saves a public chain-bound address, watches only via callback, and removes it',()=>{
   const f=fixture();named(f.container,'network').value='base';named(f.container,'address').value=ADDRESS;named(f.container,'label').value='<img src=x>';
   form(f.container,'address').fire('submit');assert.equal(f.store.listAddresses().length,1);
-  assert.match(f.container.textContent,/<img src=x>/);assert.equal(all(f.container).some(item=>item.tagName==='IMG'),false);
+  assert.match(f.container.textContent,/<img src=x>/);
+  const images=all(f.container).filter(item=>item.tagName==='IMG');assert.equal(images.length,1);assert.equal(images[0].src,'./defiguru-brain.webp');assert.equal(images[0].alt,'');assert.equal(images[0].getAttribute('aria-hidden'),'true');
   action(f.container,'watch-address').click();assert.equal(f.watched[0].network,'base');assert.equal(f.watched[0].address,ADDRESS);
   action(f.container,'remove-address').click();assert.deepEqual(f.store.listAddresses(),[]);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'FENCE');f.dispose();
 });

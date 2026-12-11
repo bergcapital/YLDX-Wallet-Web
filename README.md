@@ -54,9 +54,9 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.5.4
+## Integrated Telegram Mini App 0.5.6
 
-The headline is denominated in USD, separately from native token quantities.
+The home, services catalogue, service details, profile and activity share the same graphite/violet glass surfaces and original 3D service artwork. Image controls retain a visible fallback during loading and failures. The headline is denominated in USD, separately from native token quantities.
 An empty disconnected portfolio starts at $0.00; connected testnet assets are
 not converted into dollars or treated as an authoritative portfolio valuation.
 Public TON mainnet native balances, indexed jettons and the latest bounded
@@ -72,7 +72,7 @@ exact transfer reviews and durable history use the same guarded repository as
 
 Profile preferences and a chain-bound public address book are stored locally in
 one separate browser key. Resetting that profile never clears transfer journals.
-The existing YLDX card preorder stays at its canonical DeFiGuru module, opened explicitly from Cards; no duplicate checkout or sale ledger is introduced. Its payment and issuance are not validated by these tests. The memory game is local and nonfinancial. Other commercial service screens are
+The existing YLDX card preorder stays at its canonical DeFiGuru module, opened explicitly from Cards; no duplicate checkout or sale ledger is introduced. Its payment and issuance are not validated by these tests. The 30-question DeFi School is local and nonfinancial; its points are not redeemable rewards. Post-task preparation does not establish a funded rewards programme. Other commercial service screens are
 navigation/selection previews: no issuer, banking, eSIM, digital-goods purchase,
 referral rewards or orders are operational. There is no account-authentication
 backend or configured Telegram bot proven by this source release.

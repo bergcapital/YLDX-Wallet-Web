@@ -23,6 +23,7 @@ test('server serves exact hashed assets, separates CSP, exposes release identity
   const h=await health.json();assert.equal(h.version,'0.3.0');assert.match(h.releaseSha256,/^[a-f0-9]{64}$/);
   for(const p of ['/mobile/pubspec.yaml','/.env','/tool/wallet-web-server.mjs','/explorer.html?address='+A,'/%2e%2e/README.md'])assert.equal((await fetch(url+p)).status,404);
   assert.equal((await fetch(url+'/watch-app.mjs')).headers.get('content-type'),'text/javascript; charset=utf-8');
+  const icons=await fetch(url+'/app-icon-view.mjs');assert.equal(icons.status,200);assert.equal(icons.headers.get('content-type'),'text/javascript; charset=utf-8');assert.equal(await icons.text(),await readFile(new URL('../web/app-icon-view.mjs',import.meta.url),'utf8'));
   assert.match(await(await fetch(url+'/styles.css')).text(),/\[hidden\]\{display:none!important\}/);
 });
 test('public proxy denies all signing, sending, approval and arbitrary-call tunnels before any upstream request',async t=>{
