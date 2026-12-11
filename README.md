@@ -54,7 +54,7 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.5.9
+## Integrated Telegram Mini App 0.6.1
 
 `/` is the responsive terminal and `/miniapp.html` opens the wallet home directly, without mandatory registration or a welcome dialog. Graphite/violet surfaces, original 3D service artwork, one ecosystem shelf, six internal product pages and English/Italian/Spanish/Russian remain consistent across screens.
 
@@ -62,9 +62,11 @@ Inside Telegram, `app-account-session.mjs` sends the signed launch string only t
 
 Tokens and DeFi/LP have separate mainnet views. Explicit public Ethereum/Base reads include native ETH and one indexed ERC20 page, then check at most three held contracts using the existing canonical Uniswap v2 verifier. Manual inspection can verify another supported contract. Labels alone never establish an LP identity. Per-asset source/block metadata and fetch time remain separate. Other protocols/NFTs/unexamined pages are not covered. Indicative USD valuation uses a fixed credential-free DefiLlama feed for supported asset IDs, fresh confidence-filtered prices and exact decimal arithmetic. The headline covers priced observed assets, never the whole wallet; unavailable prices and stale observations remain unknown. Canonical LP estimates sum supported underlying quantities and are not redemption quotes or realized income. No wallet address or Telegram launch credential is forwarded to the price feed. A 30-second bounded cache retains the original observation time. No automatic polling occurs. Unknown USD valuation is never replaced with a balance from a merchant/provider account. TON mainnet reads remain explicit. Testnet signing is isolated behind developer opt-in with its real labels preserved.
 
-The existing card preorder stays at its canonical DeFiGuru module; no duplicate checkout/ledger is created. Public card terms, preorder aggregates and VPN plans are informational reads. The eSIM country screen uses a fixed same-origin catalogue endpoint and reports unavailable configuration honestly. Paid card/eSIM orders and delivery are not activated by this source release. The 30-question DeFi School is local/nonfinancial; points are not redeemable funds.
+The existing card preorder stays at its canonical DeFiGuru module; no duplicate checkout/ledger is created. Public card terms, preorder aggregates and VPN plans are informational reads. The eSIM screen offers ten launch destinations and loads real retail plans from a separately configured private eSIM Access service through one fixed same-origin endpoint. Plan prices in USD, data allowance, validity and fair-use details are dated catalogue observations; checkout and delivery remain unavailable. Missing configuration and supplier errors remain explicit. [Catalogue scope and reproduction](docs/WEB-0.6.0-RELEASE-2026-12-11.md). The 30-question DeFi School is local/nonfinancial; points are not redeemable funds.
 
 Telegram identity does not prove control of a blockchain address. Seeds/spending keys are not collected on this web page. Real Telegram iOS/Android, wallet signatures, payment/fulfilment and physical-device acceptance remain separate gates; no store approval or completed independent audit is claimed.
+
+The Tokens section now starts with BTC, ETH, USDT and USDC navigation presets. Canonical observed identities retain their balances; missing observations stay unknown, and Bitcoin signing/creation is unavailable. These presets do not create wallets or turn the Telegram profile into a wallet. [Asset-list scope](docs/WEB-0.6.1-RELEASE-2026-12-11.md).
 
 Own YLDX visuals implement the reference's general navigation patterns. No reference artwork or private user data are published. See [reference coverage](docs/APE-SCREEN-PARITY-2026-12-10.md) and [scope](docs/SCOPE.md).
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {APP_SERVICE_SCREENS,APP_SERVICE_COPY,APP_SERVICE_WORKFLOW_COPY,searchESimCountries,createLocalMemoryGame,mountAppServices} from '../web/app-services-view.mjs';
+import {APP_SERVICE_SCREENS,APP_SERVICE_COPY,APP_SERVICE_WORKFLOW_COPY,APP_ESIM_CATALOGUE_DESTINATIONS,searchESimCountries,searchESimCatalogueDestinations,createLocalMemoryGame,mountAppServices} from '../web/app-services-view.mjs';
 
 class Element{
   constructor(tag='div'){this.tagName=tag.toUpperCase();this.attributes=new Map();this.children=[];this.listeners=new Map();this.className='';this._text='';this.value='';this.hidden=false;this.disabled=false;this.open=false;}
@@ -71,9 +71,26 @@ test('country search is bilingual, bounded, region-aware and never represents su
   assert.throws(()=>searchESimCountries({locale:'de'}),/INVALID_LOCALE/);
 });
 
+test('launch catalogue navigation matches the ten-country read policy and preserves general Steam region names',()=>{
+  const expected=['AE','CN','DE','ES','FR','GB','IT','JP','TR','US'];
+  assert.deepEqual(APP_ESIM_CATALOGUE_DESTINATIONS,expected);assert.ok(Object.isFrozen(APP_ESIM_CATALOGUE_DESTINATIONS));
+  for(const locale of ['en','it','es','ru']){
+    const rows=searchESimCatalogueDestinations({locale});assert.deepEqual(rows.map(row=>row.code),expected);assert.ok(Object.isFrozen(rows));
+    for(const row of rows){assert.equal(row.coverage,'UNCONFIRMED');assert.deepEqual(Object.keys(row).sort(),['code','coverage','name','region']);assert.ok(row.name&&Object.isFrozen(row));}
+    for(const query of ['RU','KZ','BR','Canada'])assert.deepEqual(searchESimCatalogueDestinations({query,locale}),[]);
+    assert.deepEqual(searchESimCatalogueDestinations({query:'TR',region:'europe',locale}),[]);
+    const c=APP_SERVICE_COPY[locale],f=fixture(locale);f.view.open('esim');const host=f.last().host;
+    assert.ok(host.textContent.includes(c.countriesNote));assert.match(c.countriesNote,/(загрузке|Load plans|Carica i piani|Carga los planes)/);
+    const input=inputs(host)[0];input.value='RU';input.fire('input');assert.equal(all(host,node=>node.getAttribute('data-service-action')?.startsWith('country-')).length,0);assert.ok(live(host).includes(c.countryEmpty));
+    input.value='IT';input.fire('input');assert.ok(action(host,'country-IT'));action(host,'country-IT').fire('click');assert.ok(host.textContent.includes(c.coverage));assert.equal(host.textContent.includes('0.00 USD'),false);f.view.dispose();
+  }
+  assert.equal(searchESimCountries({query:'RU'})[0].code,'RU');assert.equal(searchESimCountries({query:'KZ'})[0].code,'KZ');
+  assert.deepEqual(searchESimCatalogueDestinations({query:'Turchia',locale:'it'}).map(row=>row.code),['TR']);assert.deepEqual(searchESimCatalogueDestinations({query:'Alemania',locale:'es'}).map(row=>row.code),['DE']);
+});
+
 test('eSIM flow searches, filters, opens destination details, returns and releases detached handlers',()=>{
   const f=fixture();f.view.open('esim');let host=f.last().host,search=inputs(host)[0];
-  assert.equal(all(host,node=>node.getAttribute('data-service-action')?.startsWith('country-')).length,30);
+  assert.equal(all(host,node=>node.getAttribute('data-service-action')?.startsWith('country-')).length,10);
   const detached=action(host,'country-DE');search.value='Turkey';search.fire('input');assert.equal(handlers(detached),0);
   assert.ok(action(host,'country-TR'));assert.equal(action(host,'country-DE'),undefined);
   action(host,'region-europe').fire('click');assert.match(live(host),/Страна не найдена/);

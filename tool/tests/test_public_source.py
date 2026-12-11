@@ -51,7 +51,11 @@ class PublicSourceTests(unittest.TestCase):
         file.write_bytes(data)
 
     def git(self, *args):
-        return subprocess.check_output(['git', *args], cwd=self.repo, stderr=subprocess.DEVNULL).decode().strip()
+        # Disposable repositories must not spawn background maintenance that
+        # can recreate pack files while TemporaryDirectory removes the fixture.
+        return subprocess.check_output(['git', '-c', 'gc.auto=0', '-c',
+                                        'maintenance.auto=false', *args],
+                                       cwd=self.repo, stderr=subprocess.DEVNULL).decode().strip()
 
     def commit(self):
         self.git('add', '--all')

@@ -23,7 +23,7 @@ test('strict response validation rejects private fields, zero/fake prices, chang
  const sparse=fixture();sparse.plans=Array(1);assert.throws(()=>parseEsimRetailCatalogue(sparse,'IT',T));
 });
 test('fixed anonymous internal transport forwards no caller identity and preserves the exact retail observation',async()=>{
- let calls=0;const proxy=createEsimCataloguePublicProxy({now:()=>T,fetchImpl:async(url,options)=>{calls++;assert.equal(url.href,'http://yldx-wallet-esim-catalogue:8795/v1/catalogue?country=IT');assert.equal(options.method,'GET');assert.deepEqual(options.headers,{Accept:'application/json'});assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');assert.equal(options.referrerPolicy,'no-referrer');assert.equal(options.body,undefined);return response(fixture());}});
+ let calls=0;const proxy=createEsimCataloguePublicProxy({now:()=>T,fetchImpl:async(url,options)=>{calls++;assert.equal(url.href,'http://yldx-wallet-esim-catalogue-live-20261211-r1:8795/v1/catalogue?country=IT');assert.equal(options.method,'GET');assert.deepEqual(options.headers,{Accept:'application/json'});assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');assert.equal(options.referrerPolicy,'no-referrer');assert.equal(options.body,undefined);return response(fixture());}});
  const result=await proxy(cap('IT'));assert.equal(calls,1);assert.equal(result.source,SOURCE);assert.equal(result.observedAt,new Date(T).toISOString());assert.equal(result.plans[0].retail.amount,'1234');assert.equal(result.platform,'web');
 });
 test('country cache keeps backend expiry, enforces one global flight and does not serve expired plans on failure',async()=>{

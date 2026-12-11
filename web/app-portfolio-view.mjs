@@ -4,6 +4,24 @@ import {createAppPortfolio} from './app-portfolio-domain.mjs';
 import {publicAddress} from './watch-domain.mjs';
 import {formatUsdAmount,currentUsdValuation} from './app-valuation-domain.mjs';
 
+const PINNED_ASSETS=Object.freeze([
+ Object.freeze({symbol:'BTC',name:'Bitcoin',glyph:'₿',networks:Object.freeze([]),contracts:Object.freeze({})}),
+ Object.freeze({symbol:'ETH',name:'Ethereum',glyph:'◇',networks:Object.freeze(['ethereum','base']),contracts:Object.freeze({ethereum:null,base:null})}),
+ Object.freeze({symbol:'USDT',name:'Tether',glyph:'₮',networks:Object.freeze(['ethereum']),contracts:Object.freeze({ethereum:'0xdac17f958d2ee523a2206206994597c13d831ec7'})}),
+ Object.freeze({symbol:'USDC',name:'USD Coin',glyph:'$',networks:Object.freeze(['ethereum','base']),contracts:Object.freeze({ethereum:'0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',base:'0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'})})
+]);
+const PIN_COPY={
+ en:{disconnected:'Not connected',unobserved:'Not observed',networks:'Available networks',lookup:'View by address',inspect:'Check token balance',bitcoin:'Bitcoin is not connected in this web version. No Bitcoin address or signing wallet has been created here.',observe:'Add a public address to view balances. This does not create a wallet or connect a signer.'},
+ ru:{disconnected:'Не подключён',unobserved:'Нет наблюдения',networks:'Доступные сети',lookup:'Посмотреть по адресу',inspect:'Проверить баланс токена',bitcoin:'Bitcoin в этой веб-версии не подключён. Bitcoin-адрес и кошелёк для подписи здесь не созданы.',observe:'Добавьте публичный адрес для просмотра баланса. Это не создаёт кошелёк и не подключает подпись.'},
+ it:{disconnected:'Non collegato',unobserved:'Non osservato',networks:'Reti disponibili',lookup:'Consulta per indirizzo',inspect:'Verifica saldo del token',bitcoin:'Bitcoin non è collegato in questa versione web. Qui non sono stati creati un indirizzo Bitcoin o un portafoglio per firmare.',observe:'Aggiungi un indirizzo pubblico per consultare i saldi. Non crea un portafoglio e non collega un firmatario.'},
+ es:{disconnected:'Sin conectar',unobserved:'Sin observación',networks:'Redes disponibles',lookup:'Consultar por dirección',inspect:'Comprobar saldo del token',bitcoin:'Bitcoin no está conectado en esta versión web. Aquí no se han creado una dirección Bitcoin ni una cartera para firmar.',observe:'Añade una dirección pública para consultar saldos. No crea una cartera ni conecta un firmante.'}
+};
+function matchesPinned(asset,preset,network){
+ if(!asset||asset.kind==='lp'||asset.network!==network||!preset.networks.includes(network))return false;
+ const contract=preset.contracts[network];
+ return contract===null?asset.contract===null&&asset.id===network+':native'&&asset.decimals===18:asset.contract===contract&&asset.id===network+':'+contract&&asset.decimals===6;
+}
+
 const KEY='yldx-mainnet-watch-v1';
 const COPY={
  en:{assets:'Your assets',tokens:'Tokens',lp:'DeFi / LP',add:'Add address',change:'Change address',network:'Network',address:'Public wallet address',hint:'Public address only. Read-only; no wallet signature or recovery phrase.',read:'View assets',empty:'Your assets, in one place',emptyNote:'Add an Ethereum or Base address, or explore TON. No registration required.',ton:'Explore TON',idle:'Ready to view',idleNote:'Refresh to request public on-chain data for this address.',busy:'Reading on-chain assets…',error:'Assets unavailable',errorNote:'The request failed. Balances are unknown. Try again.',retry:'Try again',invalid:'Enter a complete 0x address and choose a supported mainnet.',unknown:'USD value unavailable',observed:'Fetched',stale:'Previous observation · refresh required',coverage:'LP coverage: canonical Uniswap v2 only. Other protocols and NFT positions are not covered.',partial:'Partial observation. Some contracts or token pages were not checked.',emptyTokens:'No tokens returned in this observation.',emptyLp:'No verified Uniswap v2 LP in the checked contracts.',noYield:'Yield unavailable',readonly:'Public observation · no ownership verification',details:'Position details',contract:'Contract',amount:'Token quantity',underlying:'Underlying tokens',share:'Pool share',composition:'Amounts rounded down at the observed block. Token value and safety are not verified.',forget:'Remove address',consent:'Reading sends this public address to the configured blockchain data services.'},
@@ -30,11 +48,12 @@ const VALUE_COPY={
 export function mountAppPortfolio({document:doc,window:win,container,getLocale=()=> 'en',getHiddenBalance=()=>false,showSheet,onTon=()=>{},onChange=()=>{},isCurrent=()=>true,portfolioFactory=createAppPortfolio,now=()=>Date.now()}={}){
  if(!doc||!win||!container||typeof showSheet!=='function')throw new Error('PORTFOLIO_VIEW_REQUIRES_DOM');
  const portfolio=portfolioFactory({fetchImpl:(...args)=>win.fetch(...args),now});
- let disposed=false,chosen=null,result=null,busy=false,failed=false,tab='tokens',controller=null,revision=0,expiryTimer=null,detailView=null;
+ let disposed=false,chosen=null,result=null,busy=false,failed=false,tab='tokens',controller=null,revision=0,expiryTimer=null,detailView=null,renderEpoch=0;
  try{const raw=win.localStorage.getItem(KEY);if(raw&&raw.length<=256)chosen=selection(JSON.parse(raw));}catch{}
  const c=()=>COPY[getLocale()]??COPY.en;
  const ic=()=>INSPECT[getLocale()]??INSPECT.en;
  const vc=()=>VALUE_COPY[getLocale()]??VALUE_COPY.en;
+ const pc=()=>PIN_COPY[getLocale()]??PIN_COPY.en;
  const node=(tag,text,className)=>{const item=doc.createElement(tag);if(text!==undefined)item.textContent=text;if(className)item.className=className;return item;};
  const active=()=>!disposed&&isCurrent();
  function snapshot(){return {selection:chosen?{...chosen}:null,result,busy,failed};}
@@ -50,7 +69,7 @@ export function mountAppPortfolio({document:doc,window:win,container,getLocale=(
   expiryTimer=win.setTimeout(()=>{expiryTimer=null;if(active())emit();},Math.min(2147483647,Math.max(1,expiresAt-now()+1)));
  }
  function drawDetails(host,asset){
-  if(!active())return;host.replaceChildren();if(detailView&&(detailView.network!==chosen?.network||detailView.address!==chosen?.address)){host.append(node('p',c().unknown));return;}asset=result?.assets?.find(row=>row.id===asset.id)??asset;const price=usd(asset),hidden=getHiddenBalance(),valuation=liveValuation(),row=valued(asset);
+  if(!active())return;host.replaceChildren();if(detailView&&(detailView.network!==chosen?.network||detailView.address!==chosen?.address)){host.append(node('p',c().unknown));return;}asset=result?.assets?.find(row=>row.id===asset.id)??asset;if(detailView?.preset&&matchesPinned(asset,detailView.preset,chosen?.network))asset={...asset,name:detailView.preset.name,symbol:detailView.preset.symbol};const price=usd(asset),hidden=getHiddenBalance(),valuation=liveValuation(),row=valued(asset);
   host.append(node('p',asset.network==='base'?'Base · mainnet':'Ethereum · mainnet','app-network'),node('p',c().amount),node('strong',hidden?'••••':asset.amount+' '+asset.symbol,'app-position-quantity'),node('p',hidden?'••••':price?'≈ '+price:c().unknown,'app-muted'));
   if(valuation){host.append(node('p',vc().partial,'app-muted'),node('p',vc().coverage(valuation.coverage.valuedAssetCount,valuation.assets.length),'app-muted'));for(const source of row?.priceSources??[])host.append(node('p',vc().source+' · '+source.source,'app-muted'),node('code',source.assetId,'app-public-address'),node('p',vc().at+' · '+new Date(source.timestamp).toLocaleString(getLocale()),'app-muted'),node('p',vc().confidence+' · '+(source.confidence*100).toFixed(1)+'%','app-muted'));if(row?.status==='quantity-below-precision')host.append(node('p',vc().precision,'app-muted'));}
   if(asset.contract)host.append(node('p',c().contract),node('code',asset.contract,'app-public-address'));
@@ -59,8 +78,34 @@ export function mountAppPortfolio({document:doc,window:win,container,getLocale=(
   if(asset.kind==='lp'&&asset.lp?.composition){host.append(node('h3',c().underlying));for(const row of asset.lp.composition.underlying??[])host.append(node('code',row.contract??row.address??'','app-public-address'),node('p',hidden?'••••':row.normalizedAmount??ic().unknown));host.append(node('p',c().share+' · '+(hidden?'••••':asset.lp.composition.poolSharePercent+'%')),node('p',c().composition,'app-muted'),node('p',c().noYield,'app-muted'));}
   if(asset.contract&&asset.classification==='indexed'){const verify=node('button',ic().open,'button ghost');verify.type='button';verify.setAttribute('data-portfolio-action','inspect-asset');verify.addEventListener('click',()=>openInspect(asset.contract));host.append(verify);}host.append(node('p',c().readonly,'app-muted'));
  }
- function details(asset){if(!active())return;let view;showSheet({title:asset.kind==='lp'?c().details:asset.symbol,onClose:()=>{if(detailView===view)detailView=null;},render:host=>{view={host,asset,network:chosen?.network,address:chosen?.address};detailView=view;drawDetails(host,asset);}});}
- function render(){if(!active())return;const text=c(),root=node('section',undefined,'app-portfolio'),heading=node('div',undefined,'app-section-title'),add=node('button',chosen?text.change:text.add,'app-text-button');add.type='button';add.setAttribute('data-portfolio-action','address');add.addEventListener('click',()=>openAddress());heading.append(node('h2',text.assets),add);root.append(heading);
+ function details(asset,preset=null){if(!active())return;let view;showSheet({title:asset.kind==='lp'?c().details:preset?.name??asset.symbol,onClose:()=>{if(detailView===view)detailView=null;},render:host=>{view={host,asset,preset,network:chosen?.network,address:chosen?.address};detailView=view;drawDetails(host,asset);}});}
+ function pinnedDetails(preset){
+  if(!active())return;let close;close=showSheet({title:preset.name,render:host=>{
+   const badge=node('div',preset.glyph,'app-mainnet-token app-pinned-detail-icon');badge.setAttribute('aria-hidden','true');host.append(badge,node('h3',preset.name+' · '+preset.symbol),node('p',preset.networks.includes(chosen?.network)?pc().unobserved:pc().disconnected,'app-muted'));
+   if(preset.symbol==='BTC'){host.append(node('p',pc().bitcoin));return;}
+   host.append(node('p',pc().networks,'app-muted'),node('strong',preset.networks.map(value=>value==='base'?'Base':'Ethereum').join(' · ')),node('p',pc().observe));
+   const contract=preset.contracts[chosen?.network],owner=chosen?{...chosen}:null;
+   if(typeof contract==='string'){const inspect=node('button',pc().inspect,'button');inspect.type='button';inspect.setAttribute('data-pinned-action','inspect');inspect.addEventListener('click',()=>{if(!active()||chosen?.network!==owner.network||chosen?.address!==owner.address)return;close?.();openInspect(contract);});host.append(inspect);}
+   const button=node('button',pc().lookup,'button');button.type='button';button.setAttribute('data-pinned-action','address');button.addEventListener('click',()=>{if(!active())return;close?.();openAddress({network:preset.networks.includes(chosen?.network)?chosen.network:preset.networks[0]});});host.append(button);
+  }});
+ }
+ function assetRow(asset,preset=null){
+  const row=node('button',undefined,'app-mainnet-asset'),epoch=renderEpoch;row.type='button';
+  if(preset)row.setAttribute('data-pinned-asset',preset.symbol);
+  if(asset){row.setAttribute('data-asset-kind',asset.kind);row.setAttribute('data-asset-id',asset.id);}
+  const icon=node('span',preset?.glyph??(asset.kind==='lp'?'◈':asset.symbol.slice(0,1)),'app-mainnet-token');icon.setAttribute('aria-hidden','true');
+  const title=node('span',undefined,'app-mainnet-asset-title'),symbol=preset?.symbol??asset.symbol,network=asset?.network??(preset?.networks.includes(chosen?.network)?chosen.network:preset?.networks[0]);
+  title.append(node('strong',preset?.name??asset.symbol),node('small',preset?symbol+(network?' · '+(network==='base'?'Base':'Ethereum'):''):asset.kind==='lp'?'Uniswap v2 · '+asset.network:asset.name));
+  const amount=node('span',undefined,'app-mainnet-asset-value'),price=asset?usd(asset):null,hidden=getHiddenBalance();
+  amount.append(node('strong',hidden?'••••':asset?(price?'≈ '+price:asset.amount):'—'),node('small',hidden?'••••':asset?(price?asset.amount+' '+symbol:c().unknown):preset.symbol==='BTC'||!chosen?pc().disconnected:pc().unobserved));
+  row.append(icon,title,amount);row.addEventListener('click',()=>{if(!active()||epoch!==renderEpoch)return;asset?details(asset,preset):pinnedDetails(preset);});return row;
+ }
+ function tokenRows(panel){
+  const assets=(result?.assets??[]).filter(asset=>asset.kind!=='lp'),used=new Set();
+  for(const preset of PINNED_ASSETS){const asset=assets.find(row=>!used.has(row)&&matchesPinned(row,preset,chosen?.network));if(asset)used.add(asset);panel.append(assetRow(asset,preset));}
+  for(const asset of assets)if(!used.has(asset))panel.append(assetRow(asset));
+ }
+ function render(){if(!active())return;renderEpoch++;const text=c(),root=node('section',undefined,'app-portfolio'),heading=node('div',undefined,'app-section-title'),add=node('button',chosen?text.change:text.add,'app-text-button');add.type='button';add.setAttribute('data-portfolio-action','address');add.addEventListener('click',()=>openAddress());heading.append(node('h2',text.assets),add);root.append(heading);
   const tabs=node('div',undefined,'app-asset-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',text.assets);
   for(const [id,title]of [['tokens',text.tokens],['lp',text.lp]]){const button=node('button',title,'app-asset-tab');button.id='app-asset-tab-'+id;button.type='button';button.setAttribute('role','tab');button.setAttribute('aria-selected',String(tab===id));button.setAttribute('aria-controls','app-asset-panel');button.tabIndex=tab===id?0:-1;button.addEventListener('click',()=>{if(active()){tab=id;render();}});button.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();tab=event.key==='Home'?'tokens':event.key==='End'?'lp':tab==='tokens'?'lp':'tokens';render();container.querySelector?.('#app-asset-tab-'+tab)?.focus?.();}});tabs.append(button);}root.append(tabs);
   const panel=node('div',undefined,'app-asset-panel');panel.id='app-asset-panel';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','app-asset-tab-'+tab);panel.setAttribute('aria-busy',String(busy));
@@ -68,9 +113,10 @@ export function mountAppPortfolio({document:doc,window:win,container,getLocale=(
   if(busy)panel.append(node('p',text.busy,'app-portfolio-notice'));
   if(failed){const alert=node('div',undefined,'app-portfolio-state');alert.setAttribute('role','status');alert.append(node('strong',text.error),node('p',text.errorNote));const retry=node('button',text.retry,'button ghost');retry.type='button';retry.setAttribute('data-portfolio-action','retry');retry.addEventListener('click',()=>refresh());alert.append(retry);panel.append(alert);}
   if(result){const stale=failed||now()>result.expiresAt;panel.append(node('p',stale?text.stale:text.observed+' · '+new Date(result.observedAt).toLocaleTimeString(getLocale(),{hour:'2-digit',minute:'2-digit'}),'app-observation-time'));const assets=result.assets.filter(asset=>tab==='lp'?asset.kind==='lp'&&asset.held!==false:asset.kind!=='lp');
-   for(const asset of assets){const row=node('button',undefined,'app-mainnet-asset');row.type='button';row.setAttribute('data-asset-kind',asset.kind);row.setAttribute('data-asset-id',asset.id);const icon=node('span',asset.kind==='lp'?'◈':asset.symbol.slice(0,1),'app-mainnet-token');icon.setAttribute('aria-hidden','true');const title=node('span',undefined,'app-mainnet-asset-title');title.append(node('strong',asset.symbol),node('small',asset.kind==='lp'?'Uniswap v2 · '+asset.network:asset.name));const amount=node('span',undefined,'app-mainnet-asset-value'),price=usd(asset);amount.append(node('strong',getHiddenBalance()?'••••':price?'≈ '+price:asset.amount),node('small',getHiddenBalance()?'••••':price?asset.amount+' '+asset.symbol:text.unknown));row.append(icon,title,amount);row.addEventListener('click',()=>details(asset));panel.append(row);}
+   if(tab==='tokens')tokenRows(panel);else for(const asset of assets)panel.append(assetRow(asset));
    if(!assets.length&&!busy)panel.append(node('p',tab==='lp'?text.emptyLp:text.emptyTokens,'app-portfolio-notice'));if(result.partial)panel.append(node('p',text.partial,'app-portfolio-coverage'));const valuation=liveValuation();if(valuation)panel.append(node('p',vc().partial+' · '+vc().coverage(valuation.coverage.valuedAssetCount,valuation.assets.length),'app-portfolio-coverage'));
-  }else if(!busy&&!failed){const empty=node('div',undefined,'app-portfolio-state');empty.append(node('span','◈','app-portfolio-orb'),node('h3',chosen?text.idle:text.empty),node('p',chosen?text.idleNote:text.emptyNote));const button=node('button',chosen?text.read:text.add,'button ghost');button.type='button';button.addEventListener('click',()=>chosen?refresh():openAddress());empty.append(button);panel.append(empty);}
+  }else if(tab==='lp'&&!busy&&!failed){const empty=node('div',undefined,'app-portfolio-state');empty.append(node('span','◈','app-portfolio-orb'),node('h3',chosen?text.idle:text.empty),node('p',chosen?text.idleNote:text.emptyNote));const button=node('button',chosen?text.read:text.add,'button ghost');button.type='button';button.addEventListener('click',()=>chosen?refresh():openAddress());empty.append(button);panel.append(empty);}
+  if(tab==='tokens'&&!result)tokenRows(panel);
   if(tab==='lp'){const inspect=node('button',ic().open,'button ghost');inspect.type='button';inspect.setAttribute('data-portfolio-action','inspect');inspect.addEventListener('click',()=>chosen?openInspect():openAddress());panel.append(inspect,node('p',text.coverage,'app-portfolio-coverage'));}root.append(panel);container.replaceChildren(root);scheduleExpiry();if(detailView)drawDetails(detailView.host,detailView.asset);
  }
  async function refresh(next=chosen){if(!active()||!next)return;let selected;try{selected=selection(next);}catch{return;}controller?.abort();const abort=new AbortController(),epoch=++revision;controller=abort;chosen=selected;result=null;busy=true;failed=false;try{win.localStorage.setItem(KEY,JSON.stringify(chosen));}catch{}emit();

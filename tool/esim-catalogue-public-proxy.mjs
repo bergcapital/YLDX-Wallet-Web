@@ -2,7 +2,7 @@
 // Fixed internal retail-catalogue read. No provider key, customer, quote or order relay.
 export const ESIM_CATALOGUE_SCHEMA='yldx.esim-retail-catalogue.v1';
 export const ESIM_CATALOGUE_SOURCE='https://api.esimaccess.com/api/v1/open/package/list';
-const INTERNAL='http://yldx-wallet-esim-catalogue:8795/v1/catalogue',LIMIT=65536,TTL=30000,ID=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/,COUNTRY=/^[A-Z]{2}$/;
+const INTERNAL='http://yldx-wallet-esim-catalogue-live-20261211-r1:8795/v1/catalogue',LIMIT=65536,TTL=30000,ID=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/,COUNTRY=/^[A-Z]{2}$/;
 export class EsimCataloguePublicReadError extends Error{constructor(status,code){super(status===400?'Unsupported eSIM catalogue request.':status===404?'Not found.':status===405?'Only GET is supported.':status===429?'The eSIM catalogue is busy. Try again later.':status===499?'The eSIM catalogue request was cancelled.':'eSIM plans are unavailable. No price or availability is assumed.');this.status=status;this.code=code;}}
 const fail=(status=502,code='ESIM_CATALOGUE_UNVERIFIED')=>{throw new EsimCataloguePublicReadError(status,code);};
 function object(value,keys){if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))fail();const actual=Reflect.ownKeys(value);if(actual.length!==keys.length||actual.some(key=>typeof key!=='string'||!keys.includes(key)||!Object.getOwnPropertyDescriptor(value,key)?.enumerable||!('value'in Object.getOwnPropertyDescriptor(value,key))))fail();}
