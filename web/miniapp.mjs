@@ -23,18 +23,33 @@ const DATE_LOCALES={en:'en-GB',it:'it-IT',es:'es-ES',ru:'ru-RU'};
 
 const TAB_IDS=['home','services','activity','profile'];
 const TOOLS=[['cards','▰'],['sbp','↗'],['esim','◎'],['stars','✦'],['bank-withdraw','↙'],['play','▦'],['steam','◉'],['referrals','∞'],['onchain','⇄'],['promo','⌁']];
+const SPRITE_IDS=new Set([...TOOLS.map(([id])=>id),'send','receive','exchange','services']);
 
 /** A local UI shell. All financial authority remains in the existing wallet repository. */
 export function mountMiniApp({document:doc,window:win,profileStore,walletFactory=createAppWallet,servicesFactory=mountAppServices,ecosystemFactory=mountAppEcosystem,profileMount=mountAppProfile,welcomeFactory=mountAppWelcome,welcome=false}={}){
   const by=id=>doc.getElementById(id),root=doc.documentElement;
   let disposed=false,tab='home',hiddenBalance=false,prefs={...DEFAULT_APP_PREFERENCES},wallet,services,ecosystem,ecosystemActive=false,ecosystemScroll=0,ecosystemFocus=null,ecosystemReturnTab='home',profileStop=null,sheetClose=null,welcomeView=null;
   const cleanup=[];const listen=(target,type,fn)=>{target?.addEventListener(type,fn);cleanup.push(()=>target?.removeEventListener(type,fn));};
+  const spriteCleanup=new Map();
   const c=()=>COPY[prefs.locale]||COPY.en;
   function status(message){if(disposed)return;const node=by('app-status');node.textContent=message;node.hidden=!message;}
   let store=profileStore,profileError=false;
   try{store??=createAppProfileStore(win.localStorage);}catch{store=null;profileError=true;}
   if(store)try{prefs=store.readPreferences();}catch{profileError=true;}
   function node(tag,text,className){const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
+  function sprite(frame,id,symbol){
+    if(!SPRITE_IDS.has(id))return;
+    spriteCleanup.get(frame)?.();
+    frame.setAttribute('data-icon-sprite',id);frame.setAttribute('data-icon-state','loading');frame.setAttribute('aria-hidden','true');
+    const crop=node('span',undefined,'app-sprite-crop'),fallback=node('span',symbol,'app-sprite-fallback'),image=node('img',undefined,'app-sprite-image');
+    image.setAttribute('alt','');image.setAttribute('width','1619');image.setAttribute('height','971');image.setAttribute('draggable','false');
+    const stop=()=>{image.removeEventListener('load',loaded);image.removeEventListener('error',failed);spriteCleanup.delete(frame);};
+    const failed=()=>{if(!disposed)frame.setAttribute('data-icon-state','fallback');stop();};
+    const loaded=()=>{if(disposed){stop();return;}if(image.naturalWidth===1619&&image.naturalHeight===971){frame.setAttribute('data-icon-state','ready');stop();}else failed();};
+    image.addEventListener('load',loaded);image.addEventListener('error',failed);spriteCleanup.set(frame,stop);
+    crop.append(fallback,image);frame.replaceChildren(crop);image.setAttribute('src','./service-icons-3d.png');
+    if(image.complete){if(image.naturalWidth>0)loaded();else failed();}
+  }
   function notifyBackState(){if(!disposed)try{win.dispatchEvent?.(new Event('yldx-app-navigation'));}catch{}}
   function showSheet({title,description='',render,onClose}={}){
     sheetClose?.();if(disposed)return ()=>{};
@@ -102,7 +117,7 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
     renderTools();updateWallet();
     if(tab==='services')renderServices();notifyBackState();
   }
-  function renderTools(){const host=by('app-tools');host.replaceChildren();for(const [id,icon]of TOOLS){const b=node('button',undefined,'app-tool');b.type='button';b.setAttribute('data-service-id',id);const symbol=node('span',icon,'app-tool-icon');symbol.setAttribute('aria-hidden','true');b.append(symbol,node('strong',c().toolNames[id]));b.addEventListener('click',()=>openService(id));host.append(b);}}
+  function renderTools(){const host=by('app-tools');for(const tile of host.children)spriteCleanup.get(tile.children[0])?.();host.replaceChildren();for(const [id,icon]of TOOLS){const b=node('button',undefined,'app-tool');b.type='button';b.setAttribute('data-service-id',id);const symbol=node('span',undefined,'app-tool-icon');sprite(symbol,id,icon);b.append(symbol,node('strong',c().toolNames[id]));b.addEventListener('click',()=>openService(id));host.append(b);}}
   function renderHomeHistory(state){
     const host=by('app-home-history-content'),history=Array.isArray(state.history)?state.history:Array.isArray(state.history?.records)?state.history.records:[];host.replaceChildren();
     if(!history.length){const empty=node('div',undefined,'app-home-history-empty'),icon=node('span','↔');icon.setAttribute('aria-hidden','true');empty.append(icon,node('p',c().empty));host.append(empty);return;}
@@ -195,7 +210,8 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
   const welcomeDialog=by('app-welcome');
   const closeWelcome=()=>{if(welcomeDialog?.open)welcomeDialog.close();if(!disposed){by('app-account').focus?.({preventScroll:true});win.scrollTo?.({top:0,behavior:'instant'});}};
   if(welcome&&welcomeDialog?.showModal){welcomeView=welcomeFactory({document:doc,window:win,container:welcomeDialog,getLocale:()=>prefs.locale,getReducedMotion:()=>prefs.reducedMotion,shellReady:true,onEnter:closeWelcome});listen(welcomeDialog,'cancel',event=>{event.preventDefault();welcomeView?.enter();});listen(welcomeDialog,'close',()=>welcomeView?.dispose());}
-  const dispose=()=>{if(disposed)return;disposed=true;if(welcomeDialog?.open)welcomeDialog.close();welcomeView?.dispose();sheetClose?.();wallet?.dispose();services?.dispose();ecosystem?.dispose();profileStop?.();for(const off of cleanup.splice(0))off();};
+  for(const frame of doc.querySelectorAll?.('[data-icon-sprite]')??[])sprite(frame,frame.getAttribute('data-icon-sprite'),frame.textContent);
+  const dispose=()=>{if(disposed)return;disposed=true;for(const stop of [...spriteCleanup.values()])stop();if(welcomeDialog?.open)welcomeDialog.close();welcomeView?.dispose();sheetClose?.();wallet?.dispose();services?.dispose();ecosystem?.dispose();profileStop?.();for(const off of cleanup.splice(0))off();};
   listen(win,'pagehide',event=>{if(!event.persisted)dispose();});applyPreferences(prefs);if(profileError)status(c().storedError);
   if(welcome&&welcomeDialog?.showModal)welcomeDialog.showModal();
   return Object.freeze({navigate,showSheet,handleBack,dispose,snapshot});
