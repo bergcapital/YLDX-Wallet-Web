@@ -1,4 +1,8 @@
-# Service integration readiness — 0.5.4 source candidate
+# Service integration readiness — deployed web 0.5.4
+
+[Actual 0.5.4 delivery and remaining gates](TELEGRAM-VISUAL054-DELIVERY-2026-12-10.md).
+The dedicated private bot source/runtime candidate is merged but not activated;
+its missing owner token and Telegram acceptance are separate from web delivery.
 
 This inventory separates public information APIs from customer accounts, paid
 orders and verified delivery. A catalogue response does not enable purchases. The USD headline is separate

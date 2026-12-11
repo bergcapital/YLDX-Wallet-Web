@@ -35,7 +35,7 @@ class Element extends Target{
   close(){if(!this.open)return;this.open=false;this.closeCount=(this.closeCount??0)+1;this.fire('close');}
 }
 function dom(html=HTML){
-  const doc={focusLog:[],ids:new Map(),tabs:new Map(),jumps:new Map(),labels:new Map(),ecosystem:new Map(),activeElement:null};
+  const doc={focusLog:[],ids:new Map(),tabs:new Map(),jumps:new Map(),labels:new Map(),ecosystem:new Map(),spriteFrames:[],activeElement:null};
   doc.documentElement=new Element('html',doc);doc.documentElement.connected=true;doc.createElement=tag=>new Element(tag,doc);
   for(const match of html.matchAll(/<([a-z][a-z0-9-]*)\b[^>]*\bid="([^"]+)"[^>]*>/gi)){
     const el=doc.createElement(match[1]);el.id=match[2];if(/\bhidden(?:\s|>|=)/.test(match[0]))el.hidden=true;doc.ids.set(el.id,el);doc.documentElement.append(el);
@@ -52,15 +52,18 @@ function dom(html=HTML){
   }
   for(const match of html.matchAll(/data-action="([^"]+)"/g)){
     const el=doc.createElement('button');el.setAttribute('data-action',match[1]);doc.ids.get('app-quick-actions').append(el);
+    const icon=new RegExp('data-action="'+match[1]+'"><span data-icon-sprite="([^"]+)"[^>]*>([^<]*)<').exec(html);
+    if(icon){const frame=doc.createElement('span');frame.setAttribute('data-icon-sprite',icon[1]);frame.textContent=icon[2];el.append(frame);doc.spriteFrames.push(frame);}
   }
   for(const match of html.matchAll(/<(button|a)\b[^>]*data-ecosystem="([^"]+)"[^>]*>/g)){const el=doc.createElement(match[1]);el.setAttribute('data-ecosystem',match[2]);doc.ecosystem.set(match[2],el);doc.documentElement.append(el);}
-  doc.querySelectorAll=selector=>selector==='[data-ecosystem]'?[...doc.ecosystem.values()]:[];
+  doc.querySelectorAll=selector=>selector==='[data-ecosystem]'?[...doc.ecosystem.values()]:selector==='[data-icon-sprite]'?doc.spriteFrames:[];
   doc.getElementById=id=>doc.ids.get(id)??null;
   doc.querySelector=selector=>{const match=/^\[data-(tab|nav-label)="([^"]+)"\]$/.exec(selector);if(!match)throw new Error('Unsupported test selector '+selector);return (match[1]==='tab'?doc.tabs:doc.labels).get(match[2])??null;};
   return doc;
 }
 function fixture(options={}){
   const document=dom(options.html??HTML),window=new Target(),map=new Map([['yldx-ton-testnet-transfer-v1','TON_FENCE'],['yldx-transfer-journal','EVM_FENCE']]),reads=[],writes=[];
+  if(options.imageDefaults){const create=document.createElement;document.createElement=tag=>{const el=create(tag);if(tag==='img')Object.assign(el,options.imageDefaults);return el;};}
   const storage={getItem(key){reads.push(key);return map.get(key)??null;},setItem(key,value){writes.push(key);map.set(key,value);},removeItem(key){writes.push(key);map.delete(key);},clear(){assert.fail('The shell must never clear site data.');}};
   window.localStorage=storage;window.scrolls=[];window.scrollTo=target=>window.scrolls.push(target);window.navigator={clipboard:{writeText:async()=>{}}};
   window.fetch=()=>assert.fail('The shell must never automatically fetch.');window.open=()=>assert.fail('The shell must never automatically open a wallet.');
@@ -148,6 +151,43 @@ test('ten compact home services use bilingual fixed identities without availabil
   assert.deepEqual(labels(),['Карты','СБП','eSIM','Stars','На карту','Play','Steam','Друзья','В блокчейн','Промокод']);
   assert.equal(tiles().some(tile=>tile.children.some(child=>child.tagName==='SMALL')),false);assert.equal(f.by('app-tools').textContent.includes('Не подключено'),false);assert.deepEqual(f.calls.services,[]);
   f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.deepEqual(labels(),['Cards','SBP','eSIM','Stars','To card','Play','Steam','Friends','Onchain','Promo']);assert.equal(f.by('app-tools').textContent.includes('Not connected'),false);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
+});
+
+test('service and quick-action art keeps visible fallback until exact local image load and on blocked or invalid images',()=>{
+  const f=fixture(),frames=f.by('app-tools').children.map(tile=>tile.children[0]),image=frame=>frame.children[0].children.find(el=>el.tagName==='IMG');
+  for(const frame of [...frames,...f.document.spriteFrames]){
+    assert.equal(frame.getAttribute('data-icon-state'),'loading');assert.ok(frame.children[0].children[0].textContent.length>0);
+    assert.equal(image(frame).getAttribute('src'),'./service-icons-3d.png');assert.equal(image(frame).getAttribute('alt'),'');assert.equal(frame.getAttribute('aria-hidden'),'true');
+  }
+  Object.assign(image(frames[0]),{naturalWidth:1619,naturalHeight:971});image(frames[0]).fire('load');assert.equal(frames[0].getAttribute('data-icon-state'),'ready');
+  image(frames[1]).fire('error');assert.equal(frames[1].getAttribute('data-icon-state'),'fallback');assert.ok(frames[1].children[0].children[0].textContent);
+  Object.assign(image(frames[2]),{naturalWidth:1,naturalHeight:1});image(frames[2]).fire('load');assert.equal(frames[2].getAttribute('data-icon-state'),'fallback');
+  for(const frame of frames.slice(0,3))for(const event of ['load','error'])assert.equal(image(frame).listeners.get(event).size,0);
+  assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.calls.services,[]);assert.deepEqual(f.writes,[]);
+  f.quick('send').click();assert.equal(f.calls.wallet.at(-1),'send');f.app.dispose();
+});
+
+test('cached image readiness is checked without retry and pending art handlers are removed on locale change and teardown',()=>{
+  const ready=fixture({imageDefaults:{complete:true,naturalWidth:1619,naturalHeight:971}});
+  for(const frame of [...ready.by('app-tools').children.map(tile=>tile.children[0]),...ready.document.spriteFrames])assert.equal(frame.getAttribute('data-icon-state'),'ready');ready.app.dispose();
+  const failed=fixture({imageDefaults:{complete:true,naturalWidth:0,naturalHeight:0}});for(const tile of failed.by('app-tools').children)assert.equal(tile.children[0].getAttribute('data-icon-state'),'fallback');failed.app.dispose();
+  const f=fixture(),oldFrame=f.by('app-tools').children[0].children[0],oldImage=oldFrame.children[0].children[1];
+  f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});
+  for(const event of ['load','error'])assert.equal(oldImage.listeners.get(event).size,0);
+  Object.assign(oldImage,{naturalWidth:1619,naturalHeight:971});oldImage.fire('load');assert.equal(oldFrame.getAttribute('data-icon-state'),'loading');
+  const current=[...f.by('app-tools').children.map(tile=>tile.children[0].children[0].children[1]),...f.document.spriteFrames.map(frame=>frame.children[0].children[1])];
+  f.app.dispose();for(const image of current)for(const event of ['load','error'])assert.equal(image.listeners.get(event).size,0);
+});
+
+test('both entries expose all quick-action sprite slots and compatibility CSS uses real cropped images with fallback',()=>{
+  for(const html of [HTML,INDEX])for(const id of ['send','receive','exchange','services'])assert.ok(html.includes('data-icon-sprite="'+id+'"'));
+  const compatibility=CSS.slice(CSS.indexOf('/* Native WebKit: real image sprites'));
+  assert.match(compatibility,/background-image:none;filter:none/);assert.match(compatibility,/\.app-sprite-crop\{[^}]*overflow:hidden/);
+  assert.match(compatibility,/\.app-sprite-image\{[^}]*width:500%;height:300%;[^}]*opacity:0/);
+  assert.match(compatibility,/\[data-icon-state=ready\] \.app-sprite-image\{opacity:1\}/);
+  assert.match(compatibility,/\[data-icon-state=ready\] \.app-sprite-fallback\{visibility:hidden\}/);
+  for(const id of ['sbp','esim','stars','bank-withdraw','play','steam','referrals','onchain','promo','send','receive','exchange','services'])assert.ok(compatibility.includes('[data-icon-sprite='+id+']'));
+  assert.doesNotMatch(HTML+INDEX,/on(?:load|error)=/i);
 });
 
 test('tab clicks select one actual screen, update navigation and lazily mount each feature',()=>{

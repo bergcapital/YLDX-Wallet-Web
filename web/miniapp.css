@@ -294,3 +294,22 @@ html[data-theme=light] .app-promo{color:#f3eefb}html[data-theme=light] .app-home
 .app-school:is([data-school-stage=question],[data-school-stage=correct],[data-school-stage=lesson]) .app-school-eyebrow{margin-bottom:10px;font-size:7px;max-width:175px}
 .app-school-progress-wrap{margin:12px 0}.app-school-score{font-size:17px;margin:9px 0}.app-school-ladder{margin-bottom:14px}.app-school-step{height:24px}
 .app-school-question{font-size:20px;margin-bottom:14px}.app-school-choice{min-height:88px}
+
+/* Native WebKit: real image sprites with a visible fallback until decoded.
+   No background paint or filter support is required for these controls. */
+.app-tools-grid .app-tool .app-tool-icon[data-icon-sprite],.app-quick-actions>button>span[data-icon-sprite]:first-child{position:relative;display:block;flex-shrink:0;overflow:hidden;isolation:isolate;background-image:none;filter:none;color:var(--accent);font-size:27px}
+.app-quick-actions>button>span[data-icon-sprite]:first-child:before,.app-quick-actions>button>span[data-icon-sprite]:first-child:after{content:none}
+[data-icon-sprite]>.app-sprite-crop{position:absolute;display:block;left:0;top:0;width:100%;height:100%;overflow:hidden}
+.app-quick-actions>button>span[data-icon-sprite]>.app-sprite-crop{width:56px;height:56px;left:50%;top:50%;transform:translate(-50%,-50%)}
+[data-icon-sprite] .app-sprite-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:27px;line-height:1;color:var(--accent);border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+[data-icon-sprite] .app-sprite-image{position:absolute;display:block;left:0;top:0;width:500%;height:300%;max-width:none;min-width:0;object-fit:fill;opacity:0;pointer-events:none;user-select:none;-webkit-user-drag:none}
+[data-icon-sprite][data-icon-state=ready] .app-sprite-image{opacity:1}
+[data-icon-sprite][data-icon-state=ready] .app-sprite-fallback{visibility:hidden}
+[data-icon-sprite=sbp] .app-sprite-image,[data-icon-sprite=steam] .app-sprite-image,[data-icon-sprite=receive] .app-sprite-image{left:-100%}
+[data-icon-sprite=esim] .app-sprite-image,[data-icon-sprite=referrals] .app-sprite-image,[data-icon-sprite=exchange] .app-sprite-image{left:-200%}
+[data-icon-sprite=stars] .app-sprite-image,[data-icon-sprite=onchain] .app-sprite-image,[data-icon-sprite=services] .app-sprite-image{left:-300%}
+[data-icon-sprite=bank-withdraw] .app-sprite-image,[data-icon-sprite=promo] .app-sprite-image{left:-400%}
+[data-icon-sprite=play] .app-sprite-image,[data-icon-sprite=steam] .app-sprite-image,[data-icon-sprite=referrals] .app-sprite-image,[data-icon-sprite=onchain] .app-sprite-image,[data-icon-sprite=promo] .app-sprite-image{top:-100%}
+[data-icon-sprite=send] .app-sprite-image,[data-icon-sprite=receive] .app-sprite-image,[data-icon-sprite=exchange] .app-sprite-image,[data-icon-sprite=services] .app-sprite-image{top:-200%}
+@media(min-width:1120px){.app-quick-actions>button>span[data-icon-sprite]>.app-sprite-crop{width:64px;height:64px}}
+@media(max-width:350px){.app-quick-actions>button>span[data-icon-sprite]>.app-sprite-crop{width:49px;height:49px}}
