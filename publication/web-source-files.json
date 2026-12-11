@@ -557,6 +557,11 @@
       "license": "Apache-2.0"
     },
     {
+      "source": "web/app-esim-catalogue-view.mjs",
+      "path": "web/app-esim-catalogue-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
       "source": "web/app-wallet-view.mjs",
       "path": "web/app-wallet-view.mjs",
       "license": "Apache-2.0"
@@ -579,6 +584,11 @@
     {
       "source": "test/app-icon-view.test.mjs",
       "path": "test/app-icon-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-esim-catalogue-view.test.mjs",
+      "path": "test/app-esim-catalogue-view.test.mjs",
       "license": "Apache-2.0"
     },
     {
@@ -682,8 +692,18 @@
       "license": "Apache-2.0"
     },
     {
+      "source": "tool/esim-catalogue-public-proxy.mjs",
+      "path": "tool/esim-catalogue-public-proxy.mjs",
+      "license": "Apache-2.0"
+    },
+    {
       "source": "test/vpn-public-proxy.test.mjs",
       "path": "test/vpn-public-proxy.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/esim-catalogue-public-proxy.test.mjs",
+      "path": "test/esim-catalogue-public-proxy.test.mjs",
       "license": "Apache-2.0"
     },
     {
@@ -704,6 +724,11 @@
     {
       "source": "test/vpn-server.test.mjs",
       "path": "test/vpn-server.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/esim-catalogue-server.test.mjs",
+      "path": "test/esim-catalogue-server.test.mjs",
       "license": "Apache-2.0"
     },
     {
