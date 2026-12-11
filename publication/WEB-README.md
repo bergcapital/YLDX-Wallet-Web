@@ -54,7 +54,7 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.6.1
+## Integrated Telegram Mini App 0.6.2
 
 `/` is the responsive terminal and `/miniapp.html` opens the wallet home directly, without mandatory registration or a welcome dialog. Graphite/violet surfaces, original 3D service artwork, one ecosystem shelf, six internal product pages and English/Italian/Spanish/Russian remain consistent across screens.
 
@@ -65,6 +65,8 @@ Tokens and DeFi/LP have separate mainnet views. Explicit public Ethereum/Base re
 The existing card preorder stays at its canonical DeFiGuru module; no duplicate checkout/ledger is created. Public card terms, preorder aggregates and VPN plans are informational reads. The eSIM screen offers ten launch destinations and loads real retail plans from a separately configured private eSIM Access service through one fixed same-origin endpoint. Plan prices in USD, data allowance, validity and fair-use details are dated catalogue observations; checkout and delivery remain unavailable. Missing configuration and supplier errors remain explicit. [Catalogue scope and reproduction](docs/WEB-0.6.0-RELEASE-2026-12-11.md). The 30-question DeFi School is local/nonfinancial; points are not redeemable funds.
 
 Telegram identity does not prove control of a blockchain address. Seeds/spending keys are not collected on this web page. Real Telegram iOS/Android, wallet signatures, payment/fulfilment and physical-device acceptance remain separate gates; no store approval or completed independent audit is claimed.
+
+The primary address action is labelled Add address in all four languages and opens a blank public-address form. It does not claim that a receiving wallet has been created. Explicit developer-only testnet Receive stays separate. [Address-action scope](docs/WEB-0.6.2-RELEASE-2026-12-11.md).
 
 The Tokens section now starts with BTC, ETH, USDT and USDC navigation presets. Canonical observed identities retain their balances; missing observations stay unknown, and Bitcoin signing/creation is unavailable. These presets do not create wallets or turn the Telegram profile into a wallet. [Asset-list scope](docs/WEB-0.6.1-RELEASE-2026-12-11.md).
 
