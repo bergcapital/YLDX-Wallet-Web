@@ -146,6 +146,15 @@ rewards. [Actual scope and integration gates](docs/SERVICE-WORKSPACE.md),
 
 This revision expands DeFi School to 30 four-choice lessons and adds an interactive, non-blocking original-brand welcome. The post-task workspace prepares a selection and validates a public post URL locally; its campaign/claim adapter is unbound by default. Local drafts and learning points never establish payable rewards or a financial balance. Commercial providers and authenticated VPN subscriptions require separate configured credentials, contracts and acceptance.
 
-## 0.5.2 source candidate
+## 0.5.3 source candidate
 
 The Cards screen adds an explicit anonymous public Laso terms lookup through a fixed-path server proxy. Public fees and country restrictions retain source/time and expire after 30 seconds; they are not a live quote, personal eligibility or card issuance. No account credentials or private card data are exposed. DeFi School adds real educational progress, volumetric choice badges and optional short visual feedback, with reduced-motion support.
+
+## Service reads in 0.5.3
+
+Explicit mainnet TON jetton observations show exact atomic balances and owner/master
+identity, with nullable unverified metadata, 30-second freshness and an incomplete-list
+state. Canonical DeFiGuru preorder counts are read separately from card issuance.
+Laso public terms and DeFiGuru VPN public plans remain available. Paid provider
+accounts, purchases, delivery and reward payouts are not configured. See
+[the complete module readiness inventory](docs/SERVICE-PROVIDER-READINESS-2026-12-10.md).

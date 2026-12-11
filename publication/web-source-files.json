@@ -760,6 +760,56 @@
       "source": "docs/PUBLIC-CARD-API-2026-12-10.md",
       "path": "docs/PUBLIC-CARD-API-2026-12-10.md",
       "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-jettons-proxy.mjs",
+      "path": "tool/ton-jettons-proxy.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/card-preorder-public-proxy.mjs",
+      "path": "tool/card-preorder-public-proxy.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-ton-jettons-view.mjs",
+      "path": "web/app-ton-jettons-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-card-preorder-view.mjs",
+      "path": "web/app-card-preorder-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/ton-jettons-proxy.test.mjs",
+      "path": "test/ton-jettons-proxy.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/card-preorder-public-proxy.test.mjs",
+      "path": "test/card-preorder-public-proxy.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-ton-jettons-view.test.mjs",
+      "path": "test/app-ton-jettons-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-card-preorder-view.test.mjs",
+      "path": "test/app-card-preorder-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/service-read-server.test.mjs",
+      "path": "test/service-read-server.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/SERVICE-PROVIDER-READINESS-2026-12-10.md",
+      "path": "docs/SERVICE-PROVIDER-READINESS-2026-12-10.md",
+      "license": "Apache-2.0"
     }
   ]
 }
