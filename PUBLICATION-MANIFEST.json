@@ -42,12 +42,12 @@
       "source": "NOTICE"
     },
     {
-      "bytes": 11418,
-      "gitBlob": "eb8efd5964c9cbd4460809ae014f6efafcb98af1",
+      "bytes": 11755,
+      "gitBlob": "d306d71ce5eb2cea5b935a3c3a6bd2c1245b244e",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "README.md",
-      "sha256": "03d8651e61f1b1a7a3aa3fccc454f631ba05e9dbf9430023351d582051f55120",
+      "sha256": "6607c3e17b0c520a1ae86d4fe15328ac243d4e16d8990ab087738930678252d7",
       "source": "publication/WEB-README.md"
     },
     {
@@ -304,20 +304,20 @@
     },
     {
       "bytes": 262,
-      "gitBlob": "0dd232ef3e2030b075ade0ff57cd35976461577a",
+      "gitBlob": "aaeefa474f7f86b89ee962552adfb0009a3fb9b9",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "package.json",
-      "sha256": "0632caa827f2564643b5571dae4e35134ea916d8916928d38b9f1407740ab927",
+      "sha256": "46fedfb204a702ca4bf64c732a8fd63a728403b124724639127954e5f5fe48ca",
       "source": "package.json"
     },
     {
-      "bytes": 11418,
-      "gitBlob": "eb8efd5964c9cbd4460809ae014f6efafcb98af1",
+      "bytes": 11755,
+      "gitBlob": "d306d71ce5eb2cea5b935a3c3a6bd2c1245b244e",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "publication/WEB-README.md",
-      "sha256": "03d8651e61f1b1a7a3aa3fccc454f631ba05e9dbf9430023351d582051f55120",
+      "sha256": "6607c3e17b0c520a1ae86d4fe15328ac243d4e16d8990ab087738930678252d7",
       "source": "publication/WEB-README.md"
     },
     {
@@ -330,12 +330,12 @@
       "source": "publication/web-ci.yml"
     },
     {
-      "bytes": 22496,
-      "gitBlob": "a35e7e7d661669feaeb1bdca2ae0137c77af9039",
+      "bytes": 22754,
+      "gitBlob": "3cf86dc8df0f023c02145851efc14c73b1d83961",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "publication/web-source-files.json",
-      "sha256": "d0a839e94095082f3ad9988492a4a409a355f9056fb05399ea63ca4b963b8615",
+      "sha256": "95b6a0312c5f873e959588eff753c8d624cf237928a892ba0e7878f21fbdcd44",
       "source": "publication/web-source-files.json"
     },
     {
@@ -375,6 +375,15 @@
       "source": "test/app-ecosystem-view.test.mjs"
     },
     {
+      "bytes": 4321,
+      "gitBlob": "e92ef3b56de1546f815b249b7767a0e9d1b447e1",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/app-icon-view.test.mjs",
+      "sha256": "1e1138067a4e10ee445ba8a12898355a2679531ac6a95f7408d53ad1a894493e",
+      "source": "test/app-icon-view.test.mjs"
+    },
+    {
       "bytes": 11416,
       "gitBlob": "45fd31f1dc3046306b7294ee106b7d6a7c73ba24",
       "license": "Apache-2.0",
@@ -402,12 +411,12 @@
       "source": "test/app-profile-domain.test.mjs"
     },
     {
-      "bytes": 12096,
-      "gitBlob": "5ba41a2e54e5092850be1862d5f1bf0f7e388e06",
+      "bytes": 12266,
+      "gitBlob": "bf8c90f3fc4828d32c38f5eb728b0d9f6dff3e25",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/app-profile-view.test.mjs",
-      "sha256": "bddd8db72eac85f288dad612966b30fd58d3a5f08ca4f6946ed08b6286c4df97",
+      "sha256": "b9a80ec6269fc3343539bb926f7e602d138e017b864ffd95c8a2bf0875b3ca22",
       "source": "test/app-profile-view.test.mjs"
     },
     {
@@ -429,12 +438,12 @@
       "source": "test/app-service-workflow-view.test.mjs"
     },
     {
-      "bytes": 27436,
-      "gitBlob": "3f4862698e4071dc4b89ea34f08fe6f68676c5f3",
+      "bytes": 29475,
+      "gitBlob": "9a27113a29f629ba9005aff4271eaa866dd5b92d",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/app-services-view.test.mjs",
-      "sha256": "eb0bee7eb580211d2debba25585d6348b4ed795e907864ad5901be8f108509c2",
+      "sha256": "b12d5e89acbaa4089218f437f8acd0595af95f0d1511b3a1310bd7e7f266fc4d",
       "source": "test/app-services-view.test.mjs"
     },
     {
@@ -744,21 +753,21 @@
       "source": "test/watch-repository.test.mjs"
     },
     {
-      "bytes": 19767,
-      "gitBlob": "a899fd642792c432fc9134743959de3c730fac34",
+      "bytes": 20040,
+      "gitBlob": "3c0a6d5947babcdd76176bd1d243cb085e60731e",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/watch-server.test.mjs",
-      "sha256": "48c3ac81ab52e9c63687bd6f89725b16560f8e7b3d8b3ee99f1963bfdf5414e2",
+      "sha256": "dbeeeb56e3b29d46108cbc03d8590d4c7a8918ce4b19c6578afdb3dce520cd5c",
       "source": "test/watch-server.test.mjs"
     },
     {
-      "bytes": 3004,
-      "gitBlob": "ea095fb30b7537658176f8d68367682cef937e41",
+      "bytes": 3024,
+      "gitBlob": "62ea149f2f2e42306fb398ad32aa5db7d6cb57f6",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "tool/build.mjs",
-      "sha256": "d8dd91752cbf5fe91098da58dbdd276462c688c23a677c2e0095b1c22df7baaf",
+      "sha256": "b1e5aa8144e74801bb5db6566f3cef0fa8483212b1421df84fa71412e6b11c8a",
       "source": "tool/build.mjs"
     },
     {
@@ -1005,12 +1014,12 @@
       "source": "tool/vpn-public-proxy.mjs"
     },
     {
-      "bytes": 22108,
-      "gitBlob": "40855033ccf15bf78aa90dee5e1a3a8dbba984db",
+      "bytes": 22128,
+      "gitBlob": "48db1807fdc28e6b4b02291869c7255d74470d55",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "tool/wallet-web-server.mjs",
-      "sha256": "d9887802ac2f54161460ce1fc070a0054aaa8b5df92d5e6017be38afde5aa3a5",
+      "sha256": "ac13190a12f7adbe6de3aa7acc0909c42683d74b2d32509aa1448bcd1629f65f",
       "source": "tool/wallet-web-server.mjs"
     },
     {
@@ -1050,6 +1059,15 @@
       "source": "web/app-ecosystem-view.mjs"
     },
     {
+      "bytes": 2384,
+      "gitBlob": "fa8f46501e1ee56b3fbb840b0c42fbe11e45dba2",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/app-icon-view.mjs",
+      "sha256": "e8035ef5e26f41dab1afd549ba3e530a69fb26140da4d5f3766d3d45e8b839cd",
+      "source": "web/app-icon-view.mjs"
+    },
+    {
       "bytes": 11970,
       "gitBlob": "df4afcf9fe12acab40306007bab8e52429f46bac",
       "license": "Apache-2.0",
@@ -1077,12 +1095,12 @@
       "source": "web/app-profile-domain.mjs"
     },
     {
-      "bytes": 31386,
-      "gitBlob": "d8791a08a0311398572015bb9144fffb11cb7119",
+      "bytes": 31616,
+      "gitBlob": "38f0a0e381f9feeb3621cb9a0e1c799b6eb99267",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/app-profile-view.mjs",
-      "sha256": "b575ed4072d2661bb64ec8f67a3a0880c4d540c94456af25e4a22e9c5e25f27b",
+      "sha256": "f40198cdf9c04cd4e20df1bd16ffa7791c15ab61c98e68f7316f8073f1c2ac1c",
       "source": "web/app-profile-view.mjs"
     },
     {
@@ -1095,12 +1113,12 @@
       "source": "web/app-service-intents.mjs"
     },
     {
-      "bytes": 76020,
-      "gitBlob": "785b30376691f62d0a329a5ccc50821de7cebab6",
+      "bytes": 77429,
+      "gitBlob": "0cf0678641d20c0e1cdcf5128a0d8b7129e05345",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/app-services-view.mjs",
-      "sha256": "aa235e912dba39c5d7c67d6c229cacdf706a42548277f7191ba6387b7096d1ff",
+      "sha256": "ad892dfb8a7482f3332fda8ad31c098fd9fa813cb6998587380c9c465bc39c7f",
       "source": "web/app-services-view.mjs"
     },
     {
@@ -1131,12 +1149,12 @@
       "source": "web/app-vpn-view.mjs"
     },
     {
-      "bytes": 49488,
-      "gitBlob": "ff87cc76dd6cccebf2981057bf6652801fc589d0",
+      "bytes": 49569,
+      "gitBlob": "7b05683d48f1f2ee57df8070158b2c747369a69b",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/app-wallet-view.mjs",
-      "sha256": "0444bedd696baedf36c3c98a35a920885df25c4a2e9dbb6f0ae750c2c193a18b",
+      "sha256": "7d747bc7200b1316163c73bba2eee967bb2b0e6b441c96b11c52939df7d1f525",
       "source": "web/app-wallet-view.mjs"
     },
     {
@@ -1213,11 +1231,11 @@
     },
     {
       "bytes": 17263,
-      "gitBlob": "938e7e1ecf5a826d90eaa6261402f9e8774f10b7",
+      "gitBlob": "fb78394598af2de9aba91025f8a3030ec91a11fc",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/index.html",
-      "sha256": "8a2f4931fbc1fa6e22eb92dba212c59ce0b0e91109558d2f14062a8895bb8293",
+      "sha256": "9aff46d56e8d5170203efc4b3995285af6e6b524b6e18427a7d2eb356b19ae82",
       "source": "web/index.html"
     },
     {
@@ -1239,30 +1257,30 @@
       "source": "web/mark.svg"
     },
     {
-      "bytes": 86476,
-      "gitBlob": "99d0b65e2478bc69d4874454a8eb52066416ac89",
+      "bytes": 100755,
+      "gitBlob": "e8dd4ec5214916de7b528e6276c20cffebb354bb",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.css",
-      "sha256": "9dad4a0711470d3fe883269ffcd30ad60138fad7ccca0d3178e0ac16b5e6ee32",
+      "sha256": "9b369a994ef22fae976f449032eecfa1bca7df2a61c687b7db4292f4702f49c8",
       "source": "web/miniapp.css"
     },
     {
       "bytes": 17190,
-      "gitBlob": "e5ab2553d472c4887575c107a6f8f2d7db920955",
+      "gitBlob": "00348cdb95034b2f900011ba6f09f29e4314ee60",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.html",
-      "sha256": "a7fa297abdae2c25df38271666efb86a5fd1256e44004c72f556dcad7a6771d6",
+      "sha256": "8b2de163381125da177e7e5264afa3ce29dffdbce35e3e17dfacc33b92c213c6",
       "source": "web/miniapp.html"
     },
     {
-      "bytes": 50054,
-      "gitBlob": "bc59728493fb486133db008eeeb2e0936a6fe9ac",
+      "bytes": 49116,
+      "gitBlob": "c857b1723a098516e3f8eea10947374f846867df",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.mjs",
-      "sha256": "2b576a42251cc6191f736f81d2d53c1a779de2ea7c0f48abdeeb46b47e0770e5",
+      "sha256": "57d52afc55c1c28449e4d012d9fa19895ac6fccdefcfc9eca7e3afe056808d83",
       "source": "web/miniapp.mjs"
     },
     {
@@ -1510,9 +1528,9 @@
     }
   ],
   "integrityOnly": true,
-  "policySha256": "d0a839e94095082f3ad9988492a4a409a355f9056fb05399ea63ca4b963b8615",
+  "policySha256": "95b6a0312c5f873e959588eff753c8d624cf237928a892ba0e7878f21fbdcd44",
   "schema": "yldx.web-publication.v1",
   "scope": "web source only; native mobile excluded",
-  "sourceCommit": "917c36327139c8a9778d4d44809f4993a80e1eeb",
-  "sourceTree": "9ca50c14608f43c94097bb2bf152151ef2c80948"
+  "sourceCommit": "755eaaaa5d52b8a66a01f2cd219e28ea57c12f5e",
+  "sourceTree": "48aa54f940a78d3fd1813fc900a913d965db09e7"
 }

@@ -77,7 +77,7 @@ test('eSIM flow searches, filters, opens destination details, returns and releas
   const detached=action(host,'country-DE');search.value='Turkey';search.fire('input');assert.equal(handlers(detached),0);
   assert.ok(action(host,'country-TR'));assert.equal(action(host,'country-DE'),undefined);
   action(host,'region-europe').fire('click');assert.match(live(host),/Страна не найдена/);
-  action(host,'region-asia').fire('click');action(host,'country-TR').fire('click');assert.match(host.textContent,/Турция/);assert.match(host.textContent,/Покрытие не подтверждено/);assert.match(host.textContent,/Тарифы не подключены/);assert.equal(inputs(host).length,0);
+  action(host,'region-asia').fire('click');action(host,'country-TR').fire('click');assert.match(host.textContent,/Турция/);assert.match(host.textContent,/Покрытие не подтверждено/);assert.match(host.textContent,/Тарифы пока недоступны/);assert.equal(inputs(host).length,0);
   action(host,'countries-back').fire('click');assert.equal(inputs(host).length,1);assert.equal(inputs(host)[0].value,'Turkey');assert.ok(action(host,'country-TR'));assert.equal(action(host,'country-DE'),undefined);f.last().close();assert.equal(handlers(host),0);f.view.dispose();
 });
 
@@ -216,13 +216,35 @@ test('four locales translate all reachable screens, digital durations, card term
   const expected={en:['Services','Choose your card','Terms & limitations','12 months','Kazakhstan'],it:['Servizi','Scegli la tua carta','Condizioni e limitazioni','12 mesi','Kazakistan'],es:['Servicios','Elige tu tarjeta','Condiciones y limitaciones','12 meses','Kazajistán'],ru:['Сервисы','Выбрать свою карту','Условия и ограничения','12 мес.','Казахстан']};
   for(const [locale,labels]of Object.entries(expected)){
     const f=fixture(locale);assert.equal(all(f.container,node=>node.tagName==='H2')[0].textContent,labels[0]);
-    for(const entry of APP_SERVICE_SCREENS){f.view.open(entry.id);assert.equal(f.last().options.title,entry.title[locale]);assert.equal(f.last().host.textContent.includes('undefined'),false);if(locale!=='ru')assert.equal(/[А-Яа-яЁё]/.test(f.last().host.textContent),false,entry.id+' '+locale);}
+    for(const entry of APP_SERVICE_SCREENS){f.view.open(entry.id);const fiat=['sbp','bank-topup','qr','bank-withdraw'].includes(entry.id);assert.equal(f.last().options.title,fiat?APP_SERVICE_COPY[locale].payments:entry.title[locale]);assert.equal(f.last().host.textContent.includes('undefined'),false);if(locale!=='ru')assert.equal(/[А-Яа-яЁё]/.test(f.last().host.textContent),false,entry.id+' '+locale);}
     f.view.open('cards');assert.equal(action(f.last().host,'open-cards-module').textContent,labels[1]);assert.equal(all(f.last().host,node=>node.tagName==='SUMMARY')[0].textContent,labels[2]);
     f.view.open('premium');action(f.last().host,'choice-12').fire('click');assert.ok(live(f.last().host).includes(labels[3]));
     f.view.open('steam');assert.equal(action(f.last().host,'choice-KZ').textContent,labels[4]);f.view.dispose();
   }
   const f=fixture('unsupported');assert.equal(all(f.container,node=>node.tagName==='H2')[0].textContent,'Services');f.view.open('cards');assert.equal(f.last().options.title,'Cards');
   const fresh=new Element(),view=mountAppServices({document:f.document,window:f.window,container:fresh,showSheet(){}});assert.equal(all(fresh,node=>node.tagName==='H2')[0].textContent,'Services');view.dispose();f.view.dispose();
+});
+
+test('payment route changes show the exact selected scenario without changing provider authority',()=>{
+  for(const locale of ['en','it','es','ru']){
+    const f=fixture(locale);f.view.open('sbp');const sheet=f.last();assert.equal(sheet.options.title,APP_SERVICE_COPY[locale].payments);
+    for(const id of ['bank-withdraw','bank-topup','qr','sbp']){
+      action(sheet.host,'choice-'+id).fire('click');
+      const headings=all(sheet.host,node=>node.className==='app-services-detail-title');assert.equal(headings.length,1);assert.equal(headings[0].textContent,APP_SERVICE_SCREENS.find(entry=>entry.id===id).title[locale]);
+      assert.equal(all(sheet.host,node=>node.getAttribute('data-service-action')==='prepare-draft').length,1);assert.equal(all(sheet.host,node=>node.tagName==='INPUT').length,0);assert.deepEqual(f.walletActions,[]);
+      assert.ok(sheet.host.textContent.includes(APP_SERVICE_COPY[locale].fiatRequired));assert.equal(action(sheet.host,'checkout-unavailable'),undefined);
+    }
+    f.view.dispose();
+  }
+});
+
+test('destination overview leads with a short localized question and keeps plan and coverage limits visible',()=>{
+  for(const locale of ['en','it','es','ru']){
+    const f=fixture(locale);f.view.open('esim');const host=f.last().host,c=APP_SERVICE_COPY[locale],hero=all(host,node=>node.className==='app-services-detail-hero')[0];
+    assert.ok(hero.textContent.includes(c.esimIntro));assert.equal(hero.textContent.includes(c.countriesNote),false);assert.ok(host.textContent.includes(c.esimAction));assert.ok(host.textContent.includes(c.countriesNote));
+    action(host,'country-IT').fire('click');assert.ok(host.textContent.includes(c.coverage));assert.ok(host.textContent.includes(c.esimAction));for(const requirement of c.esimRequired)assert.ok(host.textContent.includes(requirement));
+    assert.equal(inputs(host).length,0);assert.deepEqual(f.walletActions,[]);f.view.dispose();
+  }
 });
 
 test('VPN remains an internal service and delegates to the single native product cabinet without external navigation',()=>{

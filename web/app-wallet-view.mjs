@@ -239,10 +239,10 @@ export function createAppWallet({document:doc,window:win,showSheet,onChange=()=>
   }
   function renderHistory(context,container,state){
     container.append(paragraph('historyNote'));
-    if(!state.history.length)container.append(paragraph('empty'));
+    if(!state.history.length)container.append(paragraph('empty','app-wallet-history-empty'));
     if(state.history.length&&!state.account)container.append(paragraph('historyConnection'),button('connect','history-connect',()=>openConnect()));
     for(const record of state.history.slice().reverse()){
-      const card=node('article','','app-wallet-history-record');
+      const card=node('article','','app-wallet-history-record');card.setAttribute('data-record-status',record.status);
       card.append(node('h3',formatNanoTon(BigInt(record.amount))+' test TON'),node('p',record.recipient,'app-wallet-address'));
       card.append(node('p',t('historyOwner')+': '+record.owner,'app-wallet-address'),node('p',t('historyId')+': '+record.id,'app-wallet-hash'));
       for(const [key,value]of [['historyCreated',record.createdAt],['historyUpdated',record.updatedAt]])if(Number.isSafeInteger(value)&&value>=0&&value<=8640000000000)card.append(node('p',t(key)+': '+new Date(value*1000).toISOString(),'app-wallet-note'));

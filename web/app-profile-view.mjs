@@ -31,7 +31,7 @@ export function mountAppProfile({document:doc,window:win,container,store,onPrefe
     try{prefs=store.readPreferences();addresses=store.listAddresses();locale=prefs.locale;}catch(err){prefs={...DEFAULT_APP_PREFERENCES,locale};addresses=[];error=err;}
     const c=COPY[locale]??COPY.en,root=node('section','app-profile');root.setAttribute('aria-label',c.title);root.setAttribute('lang',locale);
     const heading=node('header','app-profile-heading');append(heading,node('p','app-profile-eyebrow',c.subtitle),node('h1','app-profile-title',c.title));
-    const identity=node('div','app-profile-identity');append(identity,node('span','app-profile-avatar',(prefs.alias||'YLDX').slice(0,2).toLocaleUpperCase(locale)),node('h2','app-profile-alias',prefs.alias||'YLDX Wallet'),node('span','app-profile-badge',c.localOnly),node('p','app-profile-note',c.localInfo));
+    const identity=node('div','app-profile-identity'),art=node('img','app-profile-identity-art');art.src='./defiguru-brain.webp';art.width=160;art.height=160;art.alt='';art.setAttribute('aria-hidden','true');append(identity,art,node('span','app-profile-avatar',(prefs.alias||'YLDX').slice(0,2).toLocaleUpperCase(locale)),node('h2','app-profile-alias',prefs.alias||'YLDX Wallet'),node('span','app-profile-badge',c.localOnly),node('p','app-profile-note',c.localInfo));
     append(root,heading,identity);
     const status=node('p','app-profile-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     const shown=error?{key:errorCopy[error.code]??'generic',error:true}:notice;
@@ -40,7 +40,7 @@ export function mountAppProfile({document:doc,window:win,container,store,onPrefe
       const form=node('form','app-profile-preferences');form.setAttribute('data-profile-form','preferences');
       append(form,node('h2','app-profile-subtitle',c.preferences));
       const alias=input('alias',prefs.alias,32),language=select('locale',prefs.locale,[['en','English'],['it','Italiano'],['es','Español'],['ru','Русский']]),theme=select('theme',prefs.theme,[['dark',c.dark],['light',c.light],['system',c.system]]),currency=select('displayCurrency',prefs.displayCurrency,['USD','EUR','RUB','TON'].map(item=>[item,item])),motion=select('reducedMotion',prefs.reducedMotion,[['system',c.system],['reduce',c.reduce]]);
-      append(form,label(c.alias,alias,c.aliasHint),label(c.language,language),label(c.theme,theme),label(c.currency,currency,c.currencyHint),label(c.motion,motion));
+      const fields=node('div','app-profile-field-grid');append(fields,label(c.alias,alias,c.aliasHint),label(c.language,language),label(c.theme,theme),label(c.currency,currency,c.currencyHint),label(c.motion,motion));append(form,fields);
       const save=action(c.save,'save-preferences',()=>{});save.type='submit';append(form,save);
       form.addEventListener('submit',event=>{event.preventDefault();run(()=>{const updated=store.patchPreferences({alias:alias.value,locale:language.value,theme:theme.value,displayCurrency:currency.value,reducedMotion:motion.value});locale=updated.locale;onPreferences(updated);},'saved');});append(root,form);
       const book=node('section','app-profile-addressbook');append(book,node('h2','app-profile-subtitle',c.addressBook),node('p','app-profile-note',c.watchHint));

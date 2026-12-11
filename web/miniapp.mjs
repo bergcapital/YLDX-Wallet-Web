@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {createAppProfileStore,DEFAULT_APP_PREFERENCES} from './app-profile-domain.mjs';
 import {mountAppProfile} from './app-profile-view.mjs';
+import {mountAppIcon} from './app-icon-view.mjs';
 import {createAppWallet} from './app-wallet-view.mjs';
 import {mountAppServices} from './app-services-view.mjs';
 import {mountAppEcosystem} from './app-ecosystem-view.mjs';
@@ -23,12 +24,11 @@ const DATE_LOCALES={en:'en-GB',it:'it-IT',es:'es-ES',ru:'ru-RU'};
 
 const TAB_IDS=['home','services','activity','profile'];
 const TOOLS=[['cards','▰'],['sbp','↗'],['esim','◎'],['stars','✦'],['bank-withdraw','↙'],['play','▦'],['steam','◉'],['referrals','∞'],['onchain','⇄'],['promo','⌁']];
-const SPRITE_IDS=new Set([...TOOLS.map(([id])=>id),'send','receive','exchange','services']);
 
 /** A local UI shell. All financial authority remains in the existing wallet repository. */
 export function mountMiniApp({document:doc,window:win,profileStore,walletFactory=createAppWallet,servicesFactory=mountAppServices,ecosystemFactory=mountAppEcosystem,profileMount=mountAppProfile,welcomeFactory=mountAppWelcome,welcome=false}={}){
   const by=id=>doc.getElementById(id),root=doc.documentElement;
-  let disposed=false,tab='home',hiddenBalance=false,prefs={...DEFAULT_APP_PREFERENCES},wallet,services,ecosystem,ecosystemActive=false,ecosystemScroll=0,ecosystemFocus=null,ecosystemReturnTab='home',profileStop=null,sheetClose=null,welcomeView=null;
+  let disposed=false,tab='home',hiddenBalance=false,prefs={...DEFAULT_APP_PREFERENCES},wallet,services,ecosystem,ecosystemActive=false,ecosystemScroll=0,ecosystemFocus=null,ecosystemReturnTab='home',profileStop=null,sheetClose=null,welcomeView=null,activityArtStop=null;
   const cleanup=[];const listen=(target,type,fn)=>{target?.addEventListener(type,fn);cleanup.push(()=>target?.removeEventListener(type,fn));};
   const spriteCleanup=new Map();
   const c=()=>COPY[prefs.locale]||COPY.en;
@@ -37,19 +37,7 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
   try{store??=createAppProfileStore(win.localStorage);}catch{store=null;profileError=true;}
   if(store)try{prefs=store.readPreferences();}catch{profileError=true;}
   function node(tag,text,className){const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
-  function sprite(frame,id,symbol){
-    if(!SPRITE_IDS.has(id))return;
-    spriteCleanup.get(frame)?.();
-    frame.setAttribute('data-icon-sprite',id);frame.setAttribute('data-icon-state','loading');frame.setAttribute('aria-hidden','true');
-    const crop=node('span',undefined,'app-sprite-crop'),fallback=node('span',symbol,'app-sprite-fallback'),image=node('img',undefined,'app-sprite-image');
-    image.setAttribute('alt','');image.setAttribute('width','1619');image.setAttribute('height','971');image.setAttribute('draggable','false');
-    const stop=()=>{image.removeEventListener('load',loaded);image.removeEventListener('error',failed);spriteCleanup.delete(frame);};
-    const failed=()=>{if(!disposed)frame.setAttribute('data-icon-state','fallback');stop();};
-    const loaded=()=>{if(disposed){stop();return;}if(image.naturalWidth===1619&&image.naturalHeight===971){frame.setAttribute('data-icon-state','ready');stop();}else failed();};
-    image.addEventListener('load',loaded);image.addEventListener('error',failed);spriteCleanup.set(frame,stop);
-    crop.append(fallback,image);frame.replaceChildren(crop);image.setAttribute('src','./service-icons-3d.png');
-    if(image.complete){if(image.naturalWidth>0)loaded();else failed();}
-  }
+  function sprite(frame,id,symbol){spriteCleanup.get(frame)?.();spriteCleanup.set(frame,mountAppIcon({document:doc,container:frame,id,fallback:symbol}));}
   function notifyBackState(){if(!disposed)try{win.dispatchEvent?.(new Event('yldx-app-navigation'));}catch{}}
   function showSheet({title,description='',render,onClose}={}){
     sheetClose?.();if(disposed)return ()=>{};
@@ -146,8 +134,8 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
   function renderServices(){services?.dispose();services=servicesFactory({document:doc,window:win,container:by('app-services-content'),getLocale:()=>prefs.locale,showSheet,onWalletAction:action=>walletAction(action),onOpenProduct:openEcosystem});}
   function openService(id){if(!services)renderServices();services.open(({bank:'sbp',referral:'referrals'})[id]||id);}
   function renderActivity(){
-    const host=by('app-activity-content'),state=snapshot(),history=Array.isArray(state.history)?state.history:state.history?.records??[];host.replaceChildren();
-    const panel=node('article',undefined,'app-empty');panel.append(node('span','↔','app-empty-icon'),node('h2',history.length?String(history.length)+' · '+c().activity:c().empty),node('p',history.length?c().historyCopy:c().emptyCopy));
+    const host=by('app-activity-content'),state=snapshot(),history=Array.isArray(state.history)?state.history:state.history?.records??[];activityArtStop?.();host.replaceChildren();
+    const panel=node('article',undefined,'app-empty app-activity-panel'),art=node('span',undefined,'app-empty-icon app-activity-art');activityArtStop=mountAppIcon({document:doc,container:art,id:'onchain',fallback:'↔'});panel.append(art,node('h2',history.length?String(history.length)+' · '+c().activity:c().empty),node('p',history.length?c().historyCopy:c().emptyCopy));
     const b=node('button',c().openHistory,'button primary');b.type='button';b.addEventListener('click',()=>wallet.openHistory());panel.append(b);host.append(panel);
     // The full journal uses the repository view, including its exact statuses and reconciliation guards.
   }
@@ -211,7 +199,7 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
   const closeWelcome=()=>{if(welcomeDialog?.open)welcomeDialog.close();if(!disposed){by('app-account').focus?.({preventScroll:true});win.scrollTo?.({top:0,behavior:'instant'});}};
   if(welcome&&welcomeDialog?.showModal){welcomeView=welcomeFactory({document:doc,window:win,container:welcomeDialog,getLocale:()=>prefs.locale,getReducedMotion:()=>prefs.reducedMotion,shellReady:true,onEnter:closeWelcome});listen(welcomeDialog,'cancel',event=>{event.preventDefault();welcomeView?.enter();});listen(welcomeDialog,'close',()=>welcomeView?.dispose());}
   for(const frame of doc.querySelectorAll?.('[data-icon-sprite]')??[])sprite(frame,frame.getAttribute('data-icon-sprite'),frame.textContent);
-  const dispose=()=>{if(disposed)return;disposed=true;for(const stop of [...spriteCleanup.values()])stop();if(welcomeDialog?.open)welcomeDialog.close();welcomeView?.dispose();sheetClose?.();wallet?.dispose();services?.dispose();ecosystem?.dispose();profileStop?.();for(const off of cleanup.splice(0))off();};
+  const dispose=()=>{if(disposed)return;disposed=true;activityArtStop?.();for(const stop of [...spriteCleanup.values()])stop();if(welcomeDialog?.open)welcomeDialog.close();welcomeView?.dispose();sheetClose?.();wallet?.dispose();services?.dispose();ecosystem?.dispose();profileStop?.();for(const off of cleanup.splice(0))off();};
   listen(win,'pagehide',event=>{if(!event.persisted)dispose();});applyPreferences(prefs);if(profileError)status(c().storedError);
   if(welcome&&welcomeDialog?.showModal)welcomeDialog.showModal();
   return Object.freeze({navigate,showSheet,handleBack,dispose,snapshot});
