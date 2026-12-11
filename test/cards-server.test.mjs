@@ -2,14 +2,15 @@
 // Real local HTTP boundaries with synthetic public provider responses only.
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,writeFile,readdir,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {WEB_STATIC_ASSETS} from '../tool/static-assets.mjs';
 import {createHash} from 'node:crypto';
 import {createWalletWebServer} from '../tool/wallet-web-server.mjs';
 import {CARDS_PUBLIC_SOURCES} from '../tool/cards-public-proxy.mjs';
 let dist;
-before(async()=>{dist=await mkdtemp(path.join(tmpdir(),'yldx-cards-http-'));const files=[];for(const name of await readdir(new URL('../web/',import.meta.url))){const data=await readFile(new URL('../web/'+name,import.meta.url));await writeFile(path.join(dist,name),data);files.push({path:name,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')});}await writeFile(path.join(dist,'release.json'),JSON.stringify({product:'YLDX Wallet',version:'0.5.2',files}));});
+before(async()=>{dist=await mkdtemp(path.join(tmpdir(),'yldx-cards-http-'));const files=[];for(const name of WEB_STATIC_ASSETS){const data=await readFile(new URL('../web/'+name,import.meta.url));await mkdir(path.dirname(path.join(dist,name)),{recursive:true});await writeFile(path.join(dist,name),data);files.push({path:name,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')});}await writeFile(path.join(dist,'release.json'),JSON.stringify({product:'YLDX Wallet',version:'0.5.2',files}));});
 after(async()=>{await rm(dist,{recursive:true,force:true});});
 async function local(t,options={}){const server=await createWalletWebServer({distRoot:dist,...options});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));return 'http://127.0.0.1:'+server.address().port;}
 function upstream(target){

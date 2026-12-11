@@ -6,7 +6,7 @@ from the visibility of the private mobile audit repository.
 
 The address explorer observes public Ethereum, Base and Sepolia addresses
 without connecting a wallet. The separate transfer workspace delegates signing
-to an explicitly selected external wallet and supports Sepolia only. The separate TON Connect signing workspace is fixed to TON testnet −3. A separate mainnet native-balance viewer reads a validated public address through a fixed Toncenter endpoint only after explicit consent, without connection or signing authority. These pages never accept, generate or import a recovery phrase or private key.
+to an explicitly selected external wallet and supports Sepolia only. The separate TON Connect signing workspace is fixed to TON testnet −3. A separate mainnet native-balance viewer reads a validated public address through a fixed Toncenter endpoint only after explicit consent, without connection or signing authority. These explorer/external-wallet pages never accept recovery material. The separate network-free local vault document adds BIP39 creation/import and a password-encrypted local Ethereum wallet; see the scope below.
 
 Verified canonical Uniswap v2 LP observations include exact pool-share ratios and
 proportional stored-reserve quantities at one rechecked block. Optional token
@@ -54,7 +54,7 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.6.2
+## Integrated Telegram Mini App 0.7.0
 
 `/` is the responsive terminal and `/miniapp.html` opens the wallet home directly, without mandatory registration or a welcome dialog. Graphite/violet surfaces, original 3D service artwork, one ecosystem shelf, six internal product pages and English/Italian/Spanish/Russian remain consistent across screens.
 
@@ -151,3 +151,9 @@ accounts, purchases, delivery and reward payouts are not configured. See
 [the complete module readiness inventory](docs/SERVICE-PROVIDER-READINESS-2026-12-10.md).
 
 The eSIM country screen can explicitly request a dated retail catalogue through the fixed same-origin `/api/esim/catalogue?country=IT` proxy. Provider credentials and pricing policy stay on a separate private service. Missing configuration remains unavailable; no order, payment or installation route is exposed. Displayed prices are catalogue entries, not personal quotes. Our own frontend/backend is used; no purchased White Label is required for this source.
+
+## Local Ethereum vault candidate
+
+A separate local document (`wallet-vault.html`) now provides24-word creation, English BIP39 import/restore, offline-backup challenge, fixed Ethereum address/receive QR and encrypted IndexedDB storage. It loads no Telegram SDK/remote scripts and makes no network connections. PBKDF2-SHA256/600000 and AES256GCM bind local profile/network/address metadata. Unlock rederives the public address; an opaque Telegram profile is not server proof of ownership or key recovery. Same words restore the same Ethereum address. Explicit replacement retains old encrypted revisions; there is no history-selector UI. Web mainnet sends, BTC/TON custody and commercial paid fulfilment remain unavailable.
+
+The exact scure/noble/QR dependencies, licences, source pins and reproduction tool are included. Fake IndexedDB and QR decoder bundles are test-only and are not shipped in the static runtime. Upstream audit history is not independent audit of this new composition. Browser/extension/keyboard/hosted-update compromise and WebView data loss remain risks; JS string erasure is not guaranteed. Physical-device and independent security acceptance remain open before valuable funds. [Threat model](docs/THREAT-MODEL.md).

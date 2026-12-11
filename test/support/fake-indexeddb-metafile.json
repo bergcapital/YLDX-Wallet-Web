@@ -1,0 +1,990 @@
+{
+  "inputs": {
+    "node_modules/fake-indexeddb/build/esm/lib/errors.js": {
+      "bytes": 3591,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/isSharedArrayBuffer.js": {
+      "bytes": 143,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/valueToKeyWithoutThrowing.js": {
+      "bytes": 3876,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/isSharedArrayBuffer.js",
+          "kind": "import-statement",
+          "original": "./isSharedArrayBuffer.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/valueToKey.js": {
+      "bytes": 639,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKeyWithoutThrowing.js",
+          "kind": "import-statement",
+          "original": "./valueToKeyWithoutThrowing.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/cmp.js": {
+      "bytes": 2739,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKey.js",
+          "kind": "import-statement",
+          "original": "./valueToKey.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBKeyRange.js": {
+      "bytes": 2065,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/cmp.js",
+          "kind": "import-statement",
+          "original": "./lib/cmp.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKey.js",
+          "kind": "import-statement",
+          "original": "./lib/valueToKey.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/extractKey.js": {
+      "bytes": 1897,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKey.js",
+          "kind": "import-statement",
+          "original": "./valueToKey.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/cloneValueForInsertion.js": {
+      "bytes": 1062,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBCursor.js": {
+      "bytes": 15946,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBKeyRange.js",
+          "kind": "import-statement",
+          "original": "./FDBKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBObjectStore.js",
+          "kind": "import-statement",
+          "original": "./FDBObjectStore.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/cmp.js",
+          "kind": "import-statement",
+          "original": "./lib/cmp.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/extractKey.js",
+          "kind": "import-statement",
+          "original": "./lib/extractKey.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKey.js",
+          "kind": "import-statement",
+          "original": "./lib/valueToKey.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/cloneValueForInsertion.js",
+          "kind": "import-statement",
+          "original": "./lib/cloneValueForInsertion.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBCursorWithValue.js": {
+      "bytes": 311,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBCursor.js",
+          "kind": "import-statement",
+          "original": "./FDBCursor.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js": {
+      "bytes": 3798,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBRequest.js": {
+      "bytes": 738,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js",
+          "kind": "import-statement",
+          "original": "./lib/FakeEventTarget.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/FakeDOMStringList.js": {
+      "bytes": 1000,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/valueToKeyRange.js": {
+      "bytes": 599,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBKeyRange.js",
+          "kind": "import-statement",
+          "original": "../FDBKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKey.js",
+          "kind": "import-statement",
+          "original": "./valueToKey.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/getKeyPath.js": {
+      "bytes": 550,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/isPotentiallyValidKeyRange.js": {
+      "bytes": 616,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBKeyRange.js",
+          "kind": "import-statement",
+          "original": "../FDBKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKeyWithoutThrowing.js",
+          "kind": "import-statement",
+          "original": "./valueToKeyWithoutThrowing.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/enforceRange.js": {
+      "bytes": 335,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/extractGetAllOptions.js": {
+      "bytes": 1101,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/isPotentiallyValidKeyRange.js",
+          "kind": "import-statement",
+          "original": "./isPotentiallyValidKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/enforceRange.js",
+          "kind": "import-statement",
+          "original": "./enforceRange.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBIndex.js": {
+      "bytes": 7709,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBCursor.js",
+          "kind": "import-statement",
+          "original": "./FDBCursor.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBCursorWithValue.js",
+          "kind": "import-statement",
+          "original": "./FDBCursorWithValue.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBKeyRange.js",
+          "kind": "import-statement",
+          "original": "./FDBKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBRequest.js",
+          "kind": "import-statement",
+          "original": "./FDBRequest.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeDOMStringList.js",
+          "kind": "import-statement",
+          "original": "./lib/FakeDOMStringList.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKey.js",
+          "kind": "import-statement",
+          "original": "./lib/valueToKey.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKeyRange.js",
+          "kind": "import-statement",
+          "original": "./lib/valueToKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/getKeyPath.js",
+          "kind": "import-statement",
+          "original": "./lib/getKeyPath.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/extractGetAllOptions.js",
+          "kind": "import-statement",
+          "original": "./lib/extractGetAllOptions.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/enforceRange.js",
+          "kind": "import-statement",
+          "original": "./lib/enforceRange.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/canInjectKey.js": {
+      "bytes": 886,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBRecord.js": {
+      "bytes": 493,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/binarySearchTree.js": {
+      "bytes": 10041,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBKeyRange.js",
+          "kind": "import-statement",
+          "original": "../FDBKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/cmp.js",
+          "kind": "import-statement",
+          "original": "./cmp.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/RecordStore.js": {
+      "bytes": 3952,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBKeyRange.js",
+          "kind": "import-statement",
+          "original": "../FDBKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/cmp.js",
+          "kind": "import-statement",
+          "original": "./cmp.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/binarySearchTree.js",
+          "kind": "import-statement",
+          "original": "./binarySearchTree.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/Index.js": {
+      "bytes": 6335,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBRecord.js",
+          "kind": "import-statement",
+          "original": "../FDBRecord.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/extractKey.js",
+          "kind": "import-statement",
+          "original": "./extractKey.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/RecordStore.js",
+          "kind": "import-statement",
+          "original": "./RecordStore.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKey.js",
+          "kind": "import-statement",
+          "original": "./valueToKey.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/validateKeyPath.js": {
+      "bytes": 11082,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBObjectStore.js": {
+      "bytes": 14977,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBCursor.js",
+          "kind": "import-statement",
+          "original": "./FDBCursor.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBCursorWithValue.js",
+          "kind": "import-statement",
+          "original": "./FDBCursorWithValue.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBIndex.js",
+          "kind": "import-statement",
+          "original": "./FDBIndex.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBKeyRange.js",
+          "kind": "import-statement",
+          "original": "./FDBKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBRequest.js",
+          "kind": "import-statement",
+          "original": "./FDBRequest.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/canInjectKey.js",
+          "kind": "import-statement",
+          "original": "./lib/canInjectKey.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/extractKey.js",
+          "kind": "import-statement",
+          "original": "./lib/extractKey.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeDOMStringList.js",
+          "kind": "import-statement",
+          "original": "./lib/FakeDOMStringList.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/Index.js",
+          "kind": "import-statement",
+          "original": "./lib/Index.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/validateKeyPath.js",
+          "kind": "import-statement",
+          "original": "./lib/validateKeyPath.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKey.js",
+          "kind": "import-statement",
+          "original": "./lib/valueToKey.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/valueToKeyRange.js",
+          "kind": "import-statement",
+          "original": "./lib/valueToKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/getKeyPath.js",
+          "kind": "import-statement",
+          "original": "./lib/getKeyPath.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/extractGetAllOptions.js",
+          "kind": "import-statement",
+          "original": "./lib/extractGetAllOptions.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/enforceRange.js",
+          "kind": "import-statement",
+          "original": "./lib/enforceRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/cloneValueForInsertion.js",
+          "kind": "import-statement",
+          "original": "./lib/cloneValueForInsertion.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/FakeEvent.js": {
+      "bytes": 925,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/scheduling.js": {
+      "bytes": 2101,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBTransaction.js": {
+      "bytes": 9455,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBObjectStore.js",
+          "kind": "import-statement",
+          "original": "./FDBObjectStore.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBRequest.js",
+          "kind": "import-statement",
+          "original": "./FDBRequest.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeDOMStringList.js",
+          "kind": "import-statement",
+          "original": "./lib/FakeDOMStringList.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeEvent.js",
+          "kind": "import-statement",
+          "original": "./lib/FakeEvent.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js",
+          "kind": "import-statement",
+          "original": "./lib/FakeEventTarget.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/scheduling.js",
+          "kind": "import-statement",
+          "original": "./lib/scheduling.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/KeyGenerator.js": {
+      "bytes": 576,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/ObjectStore.js": {
+      "bytes": 8192,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBRecord.js",
+          "kind": "import-statement",
+          "original": "../FDBRecord.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/extractKey.js",
+          "kind": "import-statement",
+          "original": "./extractKey.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/KeyGenerator.js",
+          "kind": "import-statement",
+          "original": "./KeyGenerator.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/RecordStore.js",
+          "kind": "import-statement",
+          "original": "./RecordStore.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/closeConnection.js": {
+      "bytes": 935,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeEvent.js",
+          "kind": "import-statement",
+          "original": "./FakeEvent.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/scheduling.js",
+          "kind": "import-statement",
+          "original": "./scheduling.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBDatabase.js": {
+      "bytes": 7297,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBTransaction.js",
+          "kind": "import-statement",
+          "original": "./FDBTransaction.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeDOMStringList.js",
+          "kind": "import-statement",
+          "original": "./lib/FakeDOMStringList.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js",
+          "kind": "import-statement",
+          "original": "./lib/FakeEventTarget.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/ObjectStore.js",
+          "kind": "import-statement",
+          "original": "./lib/ObjectStore.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/validateKeyPath.js",
+          "kind": "import-statement",
+          "original": "./lib/validateKeyPath.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/closeConnection.js",
+          "kind": "import-statement",
+          "original": "./lib/closeConnection.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBOpenDBRequest.js": {
+      "bytes": 232,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBRequest.js",
+          "kind": "import-statement",
+          "original": "./FDBRequest.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBVersionChangeEvent.js": {
+      "bytes": 439,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeEvent.js",
+          "kind": "import-statement",
+          "original": "./lib/FakeEvent.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/intersection.js": {
+      "bytes": 396,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/Database.js": {
+      "bytes": 2238,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/scheduling.js",
+          "kind": "import-statement",
+          "original": "./scheduling.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/intersection.js",
+          "kind": "import-statement",
+          "original": "./intersection.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/lib/validateRequiredArguments.js": {
+      "bytes": 484,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/FDBFactory.js": {
+      "bytes": 15634,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBDatabase.js",
+          "kind": "import-statement",
+          "original": "./FDBDatabase.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBOpenDBRequest.js",
+          "kind": "import-statement",
+          "original": "./FDBOpenDBRequest.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBVersionChangeEvent.js",
+          "kind": "import-statement",
+          "original": "./FDBVersionChangeEvent.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/cmp.js",
+          "kind": "import-statement",
+          "original": "./lib/cmp.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/Database.js",
+          "kind": "import-statement",
+          "original": "./lib/Database.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/enforceRange.js",
+          "kind": "import-statement",
+          "original": "./lib/enforceRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/FakeEvent.js",
+          "kind": "import-statement",
+          "original": "./lib/FakeEvent.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/scheduling.js",
+          "kind": "import-statement",
+          "original": "./lib/scheduling.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/validateRequiredArguments.js",
+          "kind": "import-statement",
+          "original": "./lib/validateRequiredArguments.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/fakeIndexedDB.js": {
+      "bytes": 111,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBFactory.js",
+          "kind": "import-statement",
+          "original": "./FDBFactory.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/forceCloseDatabase.js": {
+      "bytes": 774,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/lib/closeConnection.js",
+          "kind": "import-statement",
+          "original": "./lib/closeConnection.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/fake-indexeddb/build/esm/index.js": {
+      "bytes": 935,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/fakeIndexedDB.js",
+          "kind": "import-statement",
+          "original": "./fakeIndexedDB.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBCursor.js",
+          "kind": "import-statement",
+          "original": "./FDBCursor.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBCursorWithValue.js",
+          "kind": "import-statement",
+          "original": "./FDBCursorWithValue.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBDatabase.js",
+          "kind": "import-statement",
+          "original": "./FDBDatabase.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBFactory.js",
+          "kind": "import-statement",
+          "original": "./FDBFactory.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBIndex.js",
+          "kind": "import-statement",
+          "original": "./FDBIndex.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBKeyRange.js",
+          "kind": "import-statement",
+          "original": "./FDBKeyRange.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBObjectStore.js",
+          "kind": "import-statement",
+          "original": "./FDBObjectStore.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBOpenDBRequest.js",
+          "kind": "import-statement",
+          "original": "./FDBOpenDBRequest.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBRecord.js",
+          "kind": "import-statement",
+          "original": "./FDBRecord.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBRequest.js",
+          "kind": "import-statement",
+          "original": "./FDBRequest.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBTransaction.js",
+          "kind": "import-statement",
+          "original": "./FDBTransaction.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/FDBVersionChangeEvent.js",
+          "kind": "import-statement",
+          "original": "./FDBVersionChangeEvent.js"
+        },
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/forceCloseDatabase.js",
+          "kind": "import-statement",
+          "original": "./forceCloseDatabase.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "fake-indexeddb-test-entry.mjs": {
+      "bytes": 65,
+      "imports": [
+        {
+          "path": "node_modules/fake-indexeddb/build/esm/index.js",
+          "kind": "import-statement",
+          "original": "fake-indexeddb"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "output/fake-indexeddb-test.mjs": {
+      "imports": [],
+      "exports": [
+        "IDBFactory",
+        "IDBKeyRange",
+        "indexedDB"
+      ],
+      "entryPoint": "fake-indexeddb-test-entry.mjs",
+      "inputs": {
+        "node_modules/fake-indexeddb/build/esm/lib/errors.js": {
+          "bytesInOutput": 2541
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/isSharedArrayBuffer.js": {
+          "bytesInOutput": 82
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/valueToKeyWithoutThrowing.js": {
+          "bytesInOutput": 812
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/valueToKey.js": {
+          "bytesInOutput": 71
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/cmp.js": {
+          "bytesInOutput": 938
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBKeyRange.js": {
+          "bytesInOutput": 851
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/extractKey.js": {
+          "bytesInOutput": 623
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/cloneValueForInsertion.js": {
+          "bytesInOutput": 171
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBCursor.js": {
+          "bytesInOutput": 6268
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBCursorWithValue.js": {
+          "bytesInOutput": 132
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js": {
+          "bytesInOutput": 1548
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBRequest.js": {
+          "bytesInOutput": 384
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/FakeDOMStringList.js": {
+          "bytesInOutput": 506
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/valueToKeyRange.js": {
+          "bytesInOutput": 142
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/getKeyPath.js": {
+          "bytesInOutput": 94
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/isPotentiallyValidKeyRange.js": {
+          "bytesInOutput": 43
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/enforceRange.js": {
+          "bytesInOutput": 146
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/extractGetAllOptions.js": {
+          "bytesInOutput": 261
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBIndex.js": {
+          "bytesInOutput": 3445
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/canInjectKey.js": {
+          "bytesInOutput": 500
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBRecord.js": {
+          "bytesInOutput": 272
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/binarySearchTree.js": {
+          "bytesInOutput": 2908
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/RecordStore.js": {
+          "bytesInOutput": 1056
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/Index.js": {
+          "bytesInOutput": 2007
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/validateKeyPath.js": {
+          "bytesInOutput": 9962
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBObjectStore.js": {
+          "bytesInOutput": 6679
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/FakeEvent.js": {
+          "bytesInOutput": 598
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/scheduling.js": {
+          "bytesInOutput": 275
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBTransaction.js": {
+          "bytesInOutput": 3064
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/KeyGenerator.js": {
+          "bytesInOutput": 188
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/ObjectStore.js": {
+          "bytesInOutput": 2586
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/closeConnection.js": {
+          "bytesInOutput": 303
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBDatabase.js": {
+          "bytesInOutput": 2805
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBOpenDBRequest.js": {
+          "bytesInOutput": 118
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBVersionChangeEvent.js": {
+          "bytesInOutput": 224
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/intersection.js": {
+          "bytesInOutput": 96
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/Database.js": {
+          "bytesInOutput": 629
+        },
+        "node_modules/fake-indexeddb/build/esm/lib/validateRequiredArguments.js": {
+          "bytesInOutput": 147
+        },
+        "node_modules/fake-indexeddb/build/esm/FDBFactory.js": {
+          "bytesInOutput": 3646
+        },
+        "node_modules/fake-indexeddb/build/esm/fakeIndexedDB.js": {
+          "bytesInOutput": 20
+        },
+        "node_modules/fake-indexeddb/build/esm/index.js": {
+          "bytesInOutput": 0
+        },
+        "fake-indexeddb-test-entry.mjs": {
+          "bytesInOutput": 0
+        }
+      },
+      "bytes": 57200
+    }
+  }
+}

@@ -38,6 +38,14 @@ THIRD_PARTY = {
     'web/ton-codec-0.63.1.mjs': 'Apache-2.0 AND MIT AND BSD-3-Clause',
     'web/ton-codec-0.63.1.LICENSES.txt': 'Apache-2.0 AND MIT AND BSD-3-Clause',
     'tool/ton-codec/esbuild-LICENSE.md': 'MIT',
+    'web/vendor-wallet/crypto-bundle.mjs': 'MIT',
+    'web/vendor-wallet/crypto-bundle.LICENSES.txt': 'MIT',
+    'web/vendor-wallet/esbuild-LICENSE.md': 'MIT',
+    'web/vendor-wallet/receive-qr.mjs': 'MIT OR Apache-2.0',
+    'web/vendor-wallet/receive-qr.LICENSES.txt': 'MIT OR Apache-2.0',
+    'test/support/qr-decoder-test.mjs': 'MIT OR Apache-2.0',
+    'test/support/qr-decoder-test.LICENSES.txt': 'MIT OR Apache-2.0',
+    'test/support/fake-indexeddb.LICENSES.txt': 'Apache-2.0',
 }
 SECRET_PATTERNS = (
     rb'-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----',

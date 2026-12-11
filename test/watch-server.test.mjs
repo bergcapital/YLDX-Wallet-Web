@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,writeFile,readdir,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {WEB_STATIC_ASSETS} from '../tool/static-assets.mjs';
 import {createHash} from 'node:crypto';
 import {request as httpRequest} from 'node:http';
-import {createWalletWebServer,validateRpc,indexerUrl,normalizeYieldFeed,projectYieldRows,MINIAPP_CSP,TON_CSP,APP_CSP} from '../tool/wallet-web-server.mjs';
+import {createWalletWebServer,validateRpc,indexerUrl,normalizeYieldFeed,projectYieldRows,MINIAPP_CSP,TON_CSP,APP_CSP,SERVICES_CSP} from '../tool/wallet-web-server.mjs';
 import {NETWORKS,abiAddress} from '../web/watch-domain.mjs';
 const A='0x1111111111111111111111111111111111111111',B='0x2222222222222222222222222222222222222222';
 const YIELD_QUERY='/api/watch/yields?network=ethereum&token0='+A+'&token1='+B;
 let dist;
-before(async()=>{dist=await mkdtemp(path.join(tmpdir(),'yldx-watch-server-'));const entries=[];for(const name of await readdir(new URL('../web/',import.meta.url))){const bytes=await readFile(new URL('../web/'+name,import.meta.url));await writeFile(path.join(dist,name),bytes);entries.push({path:name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}await writeFile(path.join(dist,'release.json'),JSON.stringify({product:'YLDX Wallet',version:'0.3.0',files:entries}));});
+before(async()=>{dist=await mkdtemp(path.join(tmpdir(),'yldx-watch-server-'));const entries=[];for(const name of WEB_STATIC_ASSETS){const bytes=await readFile(new URL('../web/'+name,import.meta.url));await mkdir(path.dirname(path.join(dist,name)),{recursive:true});await writeFile(path.join(dist,name),bytes);entries.push({path:name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}await writeFile(path.join(dist,'release.json'),JSON.stringify({product:'YLDX Wallet',version:'0.3.0',files:entries}));});
 after(async()=>{await rm(dist,{recursive:true,force:true});});
 async function local(t,options={}){const server=await createWalletWebServer({distRoot:dist,...options});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));return 'http://127.0.0.1:'+server.address().port;}
 const rpc=(method,params=[])=>({jsonrpc:'2.0',id:1,method,params});
@@ -156,4 +157,14 @@ test('mainnet TON HTTP capability exposes only a consent-driven anonymous native
  const calls=[];const url=await local(t,{fetchImpl:async(u,options)=>{calls.push({url:new URL(u),options});return new Response(JSON.stringify({ok:true,result:'1200000001'}),{headers:{'Content-Type':'application/json'}});}});const owner='0:'+'1'.repeat(64);
  const response=await fetch(url+'/api/ton/mainnet/balance?address='+encodeURIComponent(owner),{headers:{Cookie:'ignored',Authorization:'ignored'}});assert.equal(response.status,200);assert.deepEqual(await response.json(),{network:'-239',address:owner,nanoTon:'1200000001'});assert.equal(response.headers.get('access-control-allow-origin'),null);assert.equal(calls.length,1);assert.equal(calls[0].url.origin,'https://toncenter.com');assert.equal(calls[0].url.pathname,'/api/v2/getAddressBalance');assert.deepEqual(calls[0].options.headers,{Accept:'application/json'});assert.equal(calls[0].options.credentials,'omit');assert.equal(calls[0].options.body,undefined);
  assert.equal((await fetch(url+'/api/ton/mainnet/balance?address='+owner,{method:'POST',body:'{}'})).status,405);assert.equal((await fetch(url+'/api/ton/mainnet/balance?address='+owner,{headers:{Origin:'https://example.com'}})).status,403);assert.equal((await fetch(url+'/api/ton/mainnet/balance?address='+owner+'&network=-3')).status,400);assert.equal(calls.length,1);
+});
+
+test('local vault HTTP document has no remote or network authority and only exact shipped vendor assets',async t=>{
+ const url=await local(t,{fetchImpl:()=>assert.fail('Vault static asset contacted an upstream')});
+ const r=await fetch(url+'/wallet-vault.html');assert.equal(r.status,200);assert.equal(r.headers.get('content-security-policy'),SERVICES_CSP);
+ assert.match(r.headers.get('content-security-policy'),/connect-src 'none'/);assert.match(r.headers.get('content-security-policy'),/script-src 'self';/);assert.match(r.headers.get('content-security-policy'),/frame-ancestors https:\/\/web\.telegram\.org/);
+ assert.equal(r.headers.get('cross-origin-opener-policy'),'same-origin');assert.equal(r.headers.get('referrer-policy'),'no-referrer');assert.equal(r.headers.get('cache-control'),'no-store');
+ assert.doesNotMatch(await r.text(),/https?:|telegram|miniapp\.mjs|iframe/i);
+ for(const name of ['crypto-bundle.mjs','receive-qr.mjs','crypto-bundle.LICENSES.txt','receive-qr.LICENSES.txt'])assert.equal((await fetch(url+'/vendor-wallet/'+name)).status,200);
+ for(const name of ['/test/support/fake-indexeddb.mjs','/vendor-wallet/source-lock.json','/vendor-wallet/unknown.mjs','/wallet-vault.html?profile=other'])assert.equal((await fetch(url+name)).status,404);
 });

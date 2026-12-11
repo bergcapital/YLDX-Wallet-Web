@@ -1,0 +1,15 @@
+{
+  "schema": "yldx.web-wallet-extra-sources.v1",
+  "inputs": [
+    {
+      "path": "node_modules/qr/index.js",
+      "bytes": 43717,
+      "sha256": "3e3d38c37ecc5691b1edcc5b0dd6882b78280dc7f2130168bd7df074d1b21e47"
+    },
+    {
+      "path": "receive-qr-entry.mjs",
+      "bytes": 29,
+      "sha256": "1e6497c08613639b8e0a9a4f7291b531e62467b5c7b7cdca5fc8147b45c8654a"
+    }
+  ]
+}

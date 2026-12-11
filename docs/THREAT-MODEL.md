@@ -25,8 +25,7 @@ an external source do not prove realized wallet returns or future income.
 The web companion handles public addresses, network/contract identities,
 balances, transaction drafts and public transaction identifiers. These can
 still reveal financial activity and must be treated as privacy-sensitive.
-Recovery phrases, entropy and private keys are outside the web application's
-data model. No support or telemetry flow may request them.
+Recovery phrases, entropy and private keys remain outside the main Mini App/explorer and every backend/telemetry model. The new separate local Ethereum vault document handles mnemonic material only in transient client memory and a password-encrypted IndexedDB capsule. See the dedicated vault threat model below; no support or telemetry flow may request recovery material.
 
 The connected external wallet is a separate signing authority. The browser,
 extensions, RPC provider, token contracts, hosting pipeline and dependency
@@ -45,7 +44,7 @@ promise of deterministic memory erasure or immunity to a compromised OS.
 
 | Threat | Required control and acceptance evidence |
 |---|---|
-| A page asks for recovery material | No seed/private-key field, secret import handler, background clipboard reader or secret-bearing API. Inspect source, dependencies, DOM and request payloads. External-wallet connect never requests a seed. |
+| Recovery material handling | No seed field in the main Mini App, explorer, backend, support or external connect. Only the dedicated local vault has an explicit local BIP39 import; its CSP denies connections/forms/remote scripts and words are excluded from state/events/storage plaintext. Inspect the complete separate surface and its supply chain. |
 | Provider account/chain changes during review | Bind the draft to the selected account and Sepolia chain; invalidate it on account/chain/disconnect changes. Recheck immediately before the one explicit submission. Late callbacks cannot revive a cancelled review. |
 | Recipient/amount/token substitution | Review full recipient, chain, exact base-unit amount, contract, symbol/decimals provenance and fee. Decode and bind the requested operation, not just display a friendly label. Reject zero/invalid recipients and unsupported contracts according to explicit policy. |
 | Token transfer becomes arbitrary execution | Admit only explicitly implemented methods and exact ABI shape. ERC20 transfer is distinct from approval, permit, swap, deposit and NFT transfer. An unsupported standard must not fall back to generic calldata. |
@@ -68,9 +67,7 @@ record; no such action is authorized or claimed by this document.
 
 A website cannot promise Android-style protected native screens. Mobile screen
 capture controls also do not prevent an external camera, compromised device,
-malicious keyboard or deliberate user disclosure. “YLDX does not request a seed
-in the web companion” is narrower and more verifiable than “the seed can never
-leave your device.”
+malicious keyboard or deliberate user disclosure. The inspectable claim is that our dedicated vault code sends no mnemonic/password to the network. Hosted updates, extensions, keyboards and device compromise can still defeat the composition; this is not an absolute device-secrecy guarantee.
 
 Unreviewed mainnet activation, operator-managed keys, session-key delegation,
 cloud backup, recovery services, approvals, arbitrary smart-contract calls and
@@ -87,3 +84,13 @@ Raw launch credentials remain memory-only and use one same-origin no-store POST.
 The anonymous same-origin price route accepts only bounded Ethereum/Base contract identifiers and the fixed ETH feed ID. It uses one fixed public DefiLlama GET, strips incoming credentials and never accepts a wallet address or upstream selector. A hard deadline, response-size and strict-JSON limits, one live upstream slot, a one-second request budget and 64-entry cache limit public resource use. A timeout does not release a still-running injected fetch slot. Cached observation time is never renewed.
 
 Provider confidence is a supplier signal, not independent proof. Quotes older than 15 minutes, confidence below0.9, decimal mismatches and unsupported precision do not become zero. Quantity freshness has its own60-second limit and is not extended by a new price. Only verified Uniswap v2 underlying quantities are valued as LP; rounded amounts below precision stay unknown. The UI labels covered-asset value and discloses missing coverage. Exact decimal arithmetic prevents binary floating-point token accounting, but cannot make dishonest provider observations true. Local masking hides all quantity/value details; it is not cryptographic privacy.
+
+## Dedicated local vault candidate (0.7.0)
+
+`wallet-vault.html` loads local vault modules and original local assets only, without Telegram SDK, remote scripts, analytics or a service worker. CSP denies network connections, forms, objects and base URL changes; only official Telegram Web may frame the document. Main-app navigation passes a short-lived nonsecret local profile/locale ticket, never Telegram initData or wallet material. That ticket is local namespace selection, not server ownership verification or account recovery.
+
+English BIP39 words and Ethereum derivation use exact pinned scure/noble modules; an upstream audit is not an audit of this version/composition. CSPRNG creates256bits/24words. The fixed path is m/44'/60'/0'/0/0, no extra BIP39 passphrase; BTC/TON custody and web mainnet signing remain absent. Password encryption uses standard WebCrypto PBKDF2-SHA256/600000/AES256GCM with fresh16-byte salt/12-byte IV and complete profile/network/address/KDF metadata in AAD. Unlock rederives the address; persisted metadata alone never produces a receiving address after reload.
+
+Before a first atomic IndexedDB create, the user must verify three backup words, confirm offline backup and review the address. Replacements require explicit recovery consent and compare-and-swap against the original revision; older encrypted revisions are retained without a historical-selection UI. Concurrent/lost/failed/ambiguous storage operations never imply a successful save or overwrite an unseen head. Cross-context head notifications, fresh-head checks, visibility/pagehide/blur suspension and operation/render epochs reject stale operations. No plaintext phrase/password appears in normal snapshots, URLs, logs, network or clipboard. DOM inputs/word nodes are scrubbed; JS string/process-memory erasure cannot be guaranteed.
+
+A browser origin compromise, malicious hosted update, browser extension, keyboard, screenshot/camera, weak password, source/build dependency compromise or lost/evicted WebView storage can cause loss. Offline words remain the recovery mechanism; Telegram login and support cannot recover/reset keys. Independent security review and physical iPhone/Android WebView backup/recovery/lifecycle acceptance are still required before use with valuable funds. No server custody, absolute security, licensing exemption or Trust/Rabby equivalence follows.

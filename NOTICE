@@ -12,6 +12,12 @@ The recovered mobile code, native SDKs, fonts and other third-party materials
 are not relicensed by this notice. See THIRD_PARTY.md and docs/OPEN-SOURCE.md.
 A web-only public snapshot excludes the mobile subtree and private history.
 
+The local Ethereum vault bundles separately licensed noble/scure MIT packages
+and qr0.7.2 (MIT OR Apache-2.0), retaining complete upstream notices under
+web/vendor-wallet. Test-only fake-indexeddb6.2.7 is Apache-2.0 and the QR
+decoder retains the QR notices under test/support. These files are not
+relicensed by this notice. See web/vendor-wallet/README.md and THIRD_PARTY.md.
+
 The existing DeFiGuru brain artwork in web/defiguru-brain.webp is reused
 unchanged at the owner's request. It remains separate brand artwork under
 LicenseRef-YLDX-Brand, with its source and exact identity recorded in

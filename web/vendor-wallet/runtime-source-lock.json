@@ -1,0 +1,120 @@
+{
+  "schema": "yldx.web-wallet-crypto-sources.v1",
+  "inputs": [
+    {
+      "path": "node_modules/@noble/curves/abstract/curve.js",
+      "bytes": 36093,
+      "sha256": "5061fc109b9f6a6404640f8b4b4cc825cc8141cdd9c4f8b342e09ecaf2fdfb81"
+    },
+    {
+      "path": "node_modules/@noble/curves/abstract/der.js",
+      "bytes": 7406,
+      "sha256": "473cc43b469e47e8007edfa9be7b8cb5c60d6c9fd75f18cc9d4bdb762abd9ca1"
+    },
+    {
+      "path": "node_modules/@noble/curves/abstract/fft.js",
+      "bytes": 26942,
+      "sha256": "12f08491f0cab34d255f134d75e7ab1c8afae7383900407567ce532f214cfd90"
+    },
+    {
+      "path": "node_modules/@noble/curves/abstract/frost.js",
+      "bytes": 50970,
+      "sha256": "1186458b407ac32dce6e7a8008fe64da2486654cee13909770cac323092ca335"
+    },
+    {
+      "path": "node_modules/@noble/curves/abstract/hash-to-curve.js",
+      "bytes": 28786,
+      "sha256": "c11b4ce92c5d3c21dbe8687d56d856dc06552c59260d98a7cbd53c9463ddf0bf"
+    },
+    {
+      "path": "node_modules/@noble/curves/abstract/modular.js",
+      "bytes": 40628,
+      "sha256": "fb4731245c94b028f349043dbb01eeae1dc6f86a4848c9acbbccda1daab500c5"
+    },
+    {
+      "path": "node_modules/@noble/curves/abstract/weierstrass.js",
+      "bytes": 59914,
+      "sha256": "db2aebcb9137f3154f541107b334da11e456bd03eda7a65e4c9c285392484256"
+    },
+    {
+      "path": "node_modules/@noble/curves/secp256k1.js",
+      "bytes": 21018,
+      "sha256": "6f2925e01420d1dc245c07a3257c1e133af9568f91f4f4caa41b41030d068e21"
+    },
+    {
+      "path": "node_modules/@noble/curves/utils.js",
+      "bytes": 25199,
+      "sha256": "9c980d570f3cd969137bc24432f6e112423178a8c8f36a961f6f9764aacfc0f4"
+    },
+    {
+      "path": "node_modules/@noble/hashes/_md.js",
+      "bytes": 11374,
+      "sha256": "42e514786ef8c7f68c07c9c421a3163541106fd1bec17b97ca3237335cce1807"
+    },
+    {
+      "path": "node_modules/@noble/hashes/_u64.js",
+      "bytes": 5012,
+      "sha256": "7d77cd3ac53dff972d8b1287c179a704c073f1699c9b9ecb701bec6d37d29c04"
+    },
+    {
+      "path": "node_modules/@noble/hashes/hmac.js",
+      "bytes": 3943,
+      "sha256": "45426a78e9df007643354b42d3b5be317751816e08123c096f90d91f703013b4"
+    },
+    {
+      "path": "node_modules/@noble/hashes/legacy.js",
+      "bytes": 52965,
+      "sha256": "45fc615470bc0f4d3ddf8fa9b76ca86ad28e4700ee6aa58aa82e2af9005c6f2f"
+    },
+    {
+      "path": "node_modules/@noble/hashes/pbkdf2.js",
+      "bytes": 7729,
+      "sha256": "75009c89c6f89455293de3dcf6ba057a25e2ab406156f8d64193fe8896771502"
+    },
+    {
+      "path": "node_modules/@noble/hashes/sha2.js",
+      "bytes": 24165,
+      "sha256": "795faf0867cf58ba80587d2b0e717228c75522b45fed04859745e0e5dec69ee6"
+    },
+    {
+      "path": "node_modules/@noble/hashes/sha3.js",
+      "bytes": 37945,
+      "sha256": "4fee58dd8212a539ab9693c99b59fe2fe776664d9cfcbfe850742b07937d6877"
+    },
+    {
+      "path": "node_modules/@noble/hashes/utils.js",
+      "bytes": 35236,
+      "sha256": "5b3845842f4fb7c85cf33eb1071ed1d8db73a7405a72e17223c1d74b6e78f212"
+    },
+    {
+      "path": "node_modules/@noble/hashes/webcrypto.js",
+      "bytes": 9740,
+      "sha256": "e07d63b15d4a4c85813c930a49488a2f366d0db948362d543862253587bd8c7a"
+    },
+    {
+      "path": "node_modules/@scure/base/index.js",
+      "bytes": 50516,
+      "sha256": "3a131ec72a66fa7b1598df0344d33e64d1ffcbb43370b4559c82ab814a02c369"
+    },
+    {
+      "path": "node_modules/@scure/bip32/index.js",
+      "bytes": 13193,
+      "sha256": "2d8d9edde69fd62ea5d7aaefa80b0dbf2e93042afd38b9dcae2b029cf58fac44"
+    },
+    {
+      "path": "node_modules/@scure/bip39/index.js",
+      "bytes": 12139,
+      "sha256": "c4c8b3e2a23cb8cc30babf2518518b6d7f6f1622b69e2ee6434b327896bdd4f8"
+    },
+    {
+      "path": "node_modules/@scure/bip39/wordlists/english.js",
+      "bytes": 13217,
+      "sha256": "d87a52ebb094d166717691e624aea3a1bcd45dd04e6c7748e8edb7ae10f3c458"
+    },
+    {
+      "path": "wallet-entry.mjs",
+      "bytes": 422,
+      "sha256": "b6f1d807516dec39a0a94f1ab48471711c2ae276f80d0198155dad14a8e631f2"
+    }
+  ]
+}

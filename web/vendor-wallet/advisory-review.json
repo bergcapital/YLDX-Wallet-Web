@@ -1,0 +1,19 @@
+{
+  "schema": "yldx.web-wallet-crypto-advisory-read.v1",
+  "observedAt": "2026-12-11T16:26:12.449241+00:00",
+  "source": "https://registry.npmjs.org/-/npm/v1/security/advisories/bulk",
+  "queried": {
+    "@scure/bip39": "2.5.0",
+    "@scure/bip32": "2.5.0",
+    "@scure/base": "2.5.1",
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "esbuild": "0.28.2",
+    "@esbuild/darwin-arm64": "0.28.2",
+    "@esbuild/linux-x64": "0.28.2",
+    "qr": "0.7.2",
+    "fake-indexeddb": "6.2.7"
+  },
+  "response": {},
+  "limitation": "Public exact package-version query only; no user repository, npm config or credentials sent. No reported advisory is not an independent audit or guarantee."
+}
