@@ -54,7 +54,15 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.5.0
+## Integrated Telegram Mini App 0.5.4
+
+The headline is denominated in USD, separately from native token quantities.
+An empty disconnected portfolio starts at $0.00; connected testnet assets are
+not converted into dollars or treated as an authoritative portfolio valuation.
+Public TON mainnet native balances, indexed jettons and the latest bounded
+account history require separate explicit consent and loads. Canonical card
+preorder counts, Laso public terms and VPN public plans are informational reads;
+they do not activate paid services.
 
 `/` is the responsive desktop terminal and `/miniapp.html` is the integrated mobile-first home, services, activity and local
 profile. TON testnet external-wallet selection, balances, receive addresses,
@@ -81,7 +89,7 @@ use Telegram identity or send launch/profile data to an account backend. Real
 Telegram iOS/Android, wallet approval, provider and operator acceptance remain
 separate gates. No mainnet authority or store approval is claimed.
 
-## TON testnet and services candidate 0.3.5
+## Historical TON testnet and services candidate 0.3.5
 
 `/ton-wallet.html` offers explicit official TON Connect external-wallet selection,
 manual balance/receive address, exact native-transfer review, confirmation in the

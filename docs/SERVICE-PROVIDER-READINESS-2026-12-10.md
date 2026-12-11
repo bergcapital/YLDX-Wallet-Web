@@ -1,14 +1,16 @@
-# Service integration readiness — 0.5.3
+# Service integration readiness — 0.5.4 source candidate
 
 This inventory separates public information APIs from customer accounts, paid
-orders and verified delivery. A catalogue response does not enable purchases.
+orders and verified delivery. A catalogue response does not enable purchases. The USD headline is separate
+from native quantities; no unconfigured fiat-price or cross-chain valuation is
+implied.
 No registrations, contracts, payments, issuer accounts or reward funds were
 created by this work. English is the default; English, Italian, Spanish and
 Russian use the same service screens and selection workflow.
 
 | Module | Working integration / existing capability | Remaining connection gate |
 | --- | --- | --- |
-| TON | Explicit mainnet native-balance read and indexed jetton-wallet read, exact requested owner, atomic balances, bounded list, observation/expiry and incomplete-list state. External TON Connect native transfers remain testnet only. | Mainnet signing, jetton transfers and independent physical-device/security acceptance are separate work. Indexer data is not ownership proof or a complete fiat valuation. |
+| TON | Explicit mainnet native-balance read and indexed jetton-wallet/account-history reads, exact requested owner, atomic balances, bounded list, observation/expiry and incomplete-list state. External TON Connect native transfers remain testnet only. | Mainnet signing, jetton transfers and independent physical-device/security acceptance are separate work. Indexer data is not ownership proof or a complete fiat valuation. |
 | EVM / LP portfolio | Existing read-only Ethereum/Base/Sepolia address explorer, token observations and supported Uniswap v2 LP reserve/share calculations; optional protocol APY is separate from wallet return. | Unsupported protocols and unknown/unavailable data remain explicit. No automated investment, rebalance or wallet-profit claim. |
 | Cards | Laso's three anonymous public terms endpoints; canonical DeFiGuru paid-preorder aggregate API. The existing card-design/preorder module is linked separately. | Actual issuing, card-account authentication, eligibility, customer verification, funding, refunds and approved resale/programme agreement. A paid preorder is not an issued card. |
 | VPN | Existing DeFiGuru public plan API displayed internally. | Customer authentication, actual subscription order, entitlements, delivery and tunnel acceptance. Public prices do not grant a VPN subscription. |
