@@ -810,6 +810,31 @@
       "source": "docs/SERVICE-PROVIDER-READINESS-2026-12-10.md",
       "path": "docs/SERVICE-PROVIDER-READINESS-2026-12-10.md",
       "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/ton-transactions-proxy.mjs",
+      "path": "tool/ton-transactions-proxy.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-ton-transactions-view.mjs",
+      "path": "web/app-ton-transactions-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/ton-transactions-proxy.test.mjs",
+      "path": "test/ton-transactions-proxy.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-ton-transactions-view.test.mjs",
+      "path": "test/app-ton-transactions-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/TON-MAINNET-HISTORY-2026-12-10.md",
+      "path": "docs/TON-MAINNET-HISTORY-2026-12-10.md",
+      "license": "Apache-2.0"
     }
   ]
 }

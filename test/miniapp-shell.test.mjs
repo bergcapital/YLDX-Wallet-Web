@@ -39,6 +39,7 @@ function dom(html=HTML){
   doc.documentElement=new Element('html',doc);doc.documentElement.connected=true;doc.createElement=tag=>new Element(tag,doc);
   for(const match of html.matchAll(/<([a-z][a-z0-9-]*)\b[^>]*\bid="([^"]+)"[^>]*>/gi)){
     const el=doc.createElement(match[1]);el.id=match[2];if(/\bhidden(?:\s|>|=)/.test(match[0]))el.hidden=true;doc.ids.set(el.id,el);doc.documentElement.append(el);
+    for(const attribute of match[0].matchAll(/\b(data-balance-(?:state|currency))="([^"]*)"/g))el.setAttribute(attribute[1],attribute[2]);
   }
   for(const match of html.matchAll(/data-tab="([^"]+)"/g)){
     const el=doc.createElement('button');el.setAttribute('data-tab',match[1]);if(match[1]==='home')el.setAttribute('aria-current','page');doc.tabs.set(match[1],el);doc.documentElement.append(el);
@@ -82,29 +83,31 @@ function fixture(options={}){
 const ACCOUNT={chain:'-3',address:'0:'+'1'.repeat(64),friendly:'0Q'+'A'.repeat(46)};
 
 test('mount does not request wallet authority, identity, balances or provider services before a user action',()=>{
-  const f=fixture();assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.calls.services,[]);assert.deepEqual(f.calls.profile,[]);assert.equal(f.by('app-balance-value').textContent,'0');assert.equal(f.by('app-refresh').disabled,true);
+  const f=fixture();assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.calls.services,[]);assert.deepEqual(f.calls.profile,[]);assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-refresh').disabled,true);
   assert.match(f.by('app-account').textContent,/Подключить/);assert.equal(f.writes.length,0);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'TON_FENCE');assert.equal(f.map.get('yldx-transfer-journal'),'EVM_FENCE');f.app.dispose();
 });
 
-test('disconnected zero is an empty UI state, not an observed wallet balance, on both entry pages',()=>{
+test('disconnected USD zero is an empty portfolio display, separate from native TON, on both entry pages',()=>{
   for(const html of [HTML,INDEX]){
     const f=fixture({html});
     for(const id of ['app-balance-value','app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-state'),'disconnected');
-    assert.equal(f.by('app-balance-value').textContent,'0');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-context-balance').textContent,'0 TON');
+    assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-balance-value').getAttribute('data-balance-currency'),'USD');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-context-balance').textContent,'0 TON');
+    for(const id of ['app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-currency'),'TON');
     assert.equal(f.by('app-balance-context').textContent,'Кошелёк не подключён. Подключите его, чтобы увидеть баланс.');assert.equal(f.app.snapshot().account,null);assert.equal(f.app.snapshot().balance,null);assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);
     f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.equal(f.by('app-balance-context').textContent,'No wallet connected. Connect it to see the balance.');
     // A stale amount without a connected account cannot become an observation.
-    f.setState({balance:{units:7000000000n,observedAt:1800000000000}});assert.equal(f.by('app-balance-value').textContent,'0');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'disconnected');f.app.dispose();
+    f.setState({balance:{units:7000000000n,observedAt:1800000000000}});assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'disconnected');f.app.dispose();
   }
 });
 
-test('connected missing balance remains unavailable while a genuine observed zero has a timestamp',()=>{
+test('connected USD valuation stays unavailable while a genuine native zero has its own timestamp',()=>{
   const f=fixture();f.setState({account:ACCOUNT,balance:null});
   for(const id of ['app-balance-value','app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-state'),'unavailable');
-  assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-asset-amount').textContent,'— TON');assert.equal(f.by('app-context-balance').textContent,'— TON');assert.match(f.by('app-balance-context').textContent,/Баланс пока неизвестен/);
+  assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-asset-amount').textContent,'— TON');assert.equal(f.by('app-context-balance').textContent,'— TON');assert.match(f.by('app-balance-context').textContent,/Оценка в USD недоступна/);assert.match(f.by('app-asset-context').textContent,/Баланс пока неизвестен/);
   f.setState({balance:{units:0n,observedAt:1800000000000}});
-  assert.equal(f.by('app-balance-value').textContent,'0');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-context-balance').textContent,'0 TON');assert.match(f.by('app-balance-context').textContent,/Наблюдение баланса · \d{2}:\d{2}/);
-  for(const id of ['app-balance-value','app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-state'),'observed');
+  assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-context-balance').textContent,'0 TON');
+  for(const id of ['app-asset-context','app-context-balance-observation'])assert.match(f.by(id).textContent,/Наблюдение баланса · \d{2}:\d{2}/);
+  for(const id of ['app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-state'),'observed');
   for(const balance of [null,{units:0n},{units:0n,observedAt:null},{units:-1n,observedAt:1800000000000},{units:0,observedAt:1800000000000}]){f.setState({balance});assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');}
   assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);f.app.dispose();
 });
@@ -114,6 +117,29 @@ test('hidden balance conceals disconnected zero and connected unknown without ch
   for(const id of ['app-balance-value','app-asset-amount','app-context-balance']){assert.equal(f.by(id).textContent,'••••');assert.equal(f.by(id).getAttribute('data-balance-state'),'disconnected');}
   f.setState({account:ACCOUNT,balance:null});for(const id of ['app-balance-value','app-asset-amount','app-context-balance']){assert.equal(f.by(id).textContent,'••••');assert.equal(f.by(id).getAttribute('data-balance-state'),'unavailable');}
   f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-context-balance').textContent,'— TON');assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
+});
+
+test('all four locales keep a USD total independent of native testnet quantity, observation and failure',()=>{
+  const expected={en:['Total balance','USD valuation unavailable','TON balance','Balance observed','previous observation'],it:['Saldo totale','Valutazione in USD non disponibile','Saldo TON','Saldo osservato','osservazione precedente'],es:['Saldo total','Valoración en USD no disponible','Saldo TON','Saldo observado','observación anterior'],ru:['Общий баланс','Оценка в USD недоступна','Баланс TON','Наблюдение баланса','прежнее наблюдение']};
+  for(const [locale,labels]of Object.entries(expected)){
+    const f=fixture({locale,state:{account:ACCOUNT,balance:{units:1234567890n,observedAt:1800000000000},usdBalance:'1234567890'}});
+    assert.equal(f.by('app-balance-label').textContent,labels[0]);assert.equal(f.by('app-context-balance-label').textContent,labels[2]);
+    assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');assert.ok(f.by('app-balance-context').textContent.includes(labels[1]));
+    for(const id of ['app-asset-amount','app-context-balance']){assert.equal(f.by(id).textContent,'1.23456789 TON');assert.equal(f.by(id).getAttribute('data-balance-state'),'observed');}
+    for(const id of ['app-asset-context','app-context-balance-observation'])assert.ok(f.by(id).textContent.includes(labels[3]));
+    f.setState({balanceReadFailed:true});assert.equal(f.by('app-asset-amount').getAttribute('data-balance-state'),'stale');assert.ok(f.by('app-asset-context').textContent.includes(labels[4]));assert.equal(f.by('app-balance-value').textContent,'—');assert.ok(f.by('app-balance-context').textContent.includes(labels[1]));
+    f.by('app-hide-balance').click();for(const id of ['app-balance-value','app-asset-amount','app-context-balance'])assert.equal(f.by(id).textContent,'••••');
+    f.setState({account:null,balance:null,balanceReadFailed:false});f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'disconnected');assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);f.app.dispose();
+  }
+});
+
+test('both static entry pages identify the headline as USD and keep native TON in the asset and network panel',()=>{
+  for(const html of [HTML,INDEX]){
+    assert.match(html,/<span id="app-balance-label">Total balance<\/span>/);
+    assert.match(html,/<span id="app-balance-value"[^>]*data-balance-currency="USD"[^>]*>\$0\.00<\/span><small>USD<\/small>/);
+    for(const id of ['app-asset-amount','app-context-balance'])assert.match(html,new RegExp('id="'+id+'"[^>]*data-balance-currency="TON"[^>]*>0 TON<'));
+    assert.ok(html.includes('id="app-asset-context"'));assert.ok(html.includes('id="app-context-balance-observation"'));
+  }
 });
 
 test('ten compact home services use bilingual fixed identities without availability or reward badges',()=>{
@@ -203,7 +229,7 @@ test('only explicit account, receive, send and refresh actions cross the injecte
   const f=fixture();f.by('app-account').click();assert.deepEqual(f.calls.wallet,['mount','connect']);assert.equal(f.by('app-sheet').open,true);f.by('app-sheet-close').click();
   f.quick('receive').click();f.quick('send').click();assert.deepEqual(f.calls.wallet,['mount','connect','receive','send']);
   f.setState({account:ACCOUNT,balance:{units:1234567890n,observedAt:1800000000000}});assert.equal(f.by('app-refresh').disabled,false);f.by('app-account').click();f.by('app-refresh').click();await Promise.resolve();
-  assert.deepEqual(f.calls.wallet,['mount','connect','receive','send','connect','refresh']);assert.equal(f.by('app-balance-value').textContent,'1.23456789');assert.equal(f.by('app-asset-amount').textContent,'1.23456789 TON');f.app.dispose();
+  assert.deepEqual(f.calls.wallet,['mount','connect','receive','send','connect','refresh']);assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');assert.equal(f.by('app-asset-amount').textContent,'1.23456789 TON');f.app.dispose();
 });
 
 test('connected account management stays reachable after closing its sheet while receive remains a separate action',()=>{
@@ -219,7 +245,7 @@ test('a rejected balance refresh shows unknown and never invents a zero or reque
 test('hide balance conceals mobile and desktop balance representations across updates and changes its accessible state',()=>{
   const f=fixture({state:{account:ACCOUNT,balance:{units:2000000001n,observedAt:1800000000000}}});f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'••••');assert.equal(f.by('app-asset-amount').textContent,'••••');assert.equal(f.by('app-context-balance').textContent,'••••');assert.equal(f.by('app-hide-balance').getAttribute('aria-pressed'),'true');assert.match(f.by('app-hide-balance').getAttribute('aria-label'),/Показать/);
   f.setState({balance:{units:9999999999n,observedAt:1800000000001}});assert.equal(f.by('app-balance-value').textContent,'••••');assert.equal(f.by('app-asset-amount').textContent,'••••');assert.equal(f.by('app-context-balance').textContent,'••••');
-  f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'9.999999999');assert.equal(f.by('app-context-balance').textContent,'9.999999999 TON');assert.equal(f.by('app-hide-balance').getAttribute('aria-pressed'),'false');assert.equal(f.writes.length,0);f.app.dispose();
+  f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-context-balance').textContent,'9.999999999 TON');assert.equal(f.by('app-hide-balance').getAttribute('aria-pressed'),'false');assert.equal(f.writes.length,0);f.app.dispose();
 });
 
 test('settings callback applies locale, real theme/motion attributes, alias and feature locale without automatic approval',()=>{
@@ -301,9 +327,9 @@ test('home mainnet balance entry opens a separate explicit public observer witho
 
 test('last observed balance is explicitly stale after a failed actual-view refresh and only a new observation clears it',()=>{
   const f=fixture({state:{account:ACCOUNT,balance:{units:2000000000n,observedAt:1800000000000},balanceReadFailed:true}});
-  assert.equal(f.by('app-balance-value').textContent,'2');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'stale');assert.match(f.by('app-balance-context').textContent,/запрос недоступен/);
-  f.setState({balance:null,balanceReadFailed:true});assert.equal(f.by('app-balance-value').textContent,'—');assert.match(f.by('app-balance-context').textContent,/это не ноль/);
-  f.setState({balance:{units:0n,observedAt:1800000000001},balanceReadFailed:false});assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'observed');assert.equal(f.by('app-balance-value').textContent,'0');f.app.dispose();
+  assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');assert.equal(f.by('app-asset-amount').textContent,'2 TON');assert.equal(f.by('app-asset-amount').getAttribute('data-balance-state'),'stale');assert.match(f.by('app-asset-context').textContent,/запрос недоступен/);
+  f.setState({balance:null,balanceReadFailed:true});assert.equal(f.by('app-balance-value').textContent,'—');assert.match(f.by('app-asset-context').textContent,/это не ноль/);
+  f.setState({balance:{units:0n,observedAt:1800000000001},balanceReadFailed:false});assert.equal(f.by('app-asset-amount').getAttribute('data-balance-state'),'observed');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');f.app.dispose();
 });
 
 test('saved address actions keep network and address bound, using a local nonconsenting EVM prefill or a fixed testnet explorer',()=>{
