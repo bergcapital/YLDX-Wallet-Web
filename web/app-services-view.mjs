@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Local service exploration. Missing providers cannot create quotes, payments,
 // orders, card accounts, referral entitlements or product-delivery observations.
+import {mountAppCardPreorder} from './app-card-preorder-view.mjs';
 import {serviceAvailability} from './service-domain.mjs';
 import {mountDefiSchool} from './app-defi-school-view.mjs';
 import {mountAppPostRewards} from './app-post-rewards-view.mjs';
@@ -509,6 +510,7 @@ export function mountAppServices({document:doc,window:scope,container,getLocale=
       chooseFinish(selected);host.append(options);
       const moduleLink=node('a','app-services-primary',c.cardModule);moduleLink.href=YLDX_CARDS_MODULE_URL;moduleLink.target='_blank';moduleLink.setAttribute('rel','noopener noreferrer');moduleLink.setAttribute('data-service-action','open-cards-module');host.append(moduleLink);
       note(host,c.cardModuleBrief);
+      const preorderHost=node('div','app-cards-public-host');host.append(preorderHost);const preorders=mountAppCardPreorder({document:doc,window:scope,container:preorderHost,getLocale:lang});sheet.events.push(()=>preorders.dispose());
       prepare(host,()=>({serviceId:'cards',preferences:{finish:face.getAttribute('data-finish')}}),()=>renderCards(face.getAttribute('data-finish')));
       const conditions=node('details','app-services-card-conditions'),summary=node('summary','',c.cardTerms);conditions.append(summary);
       note(conditions,c.cardsIntro);note(conditions,c.cardModuleNote);status(conditions,c.cardLocalStatus);heading(conditions,c.requirements);list(conditions,c.cardRequired);note(conditions,c.cardNote);note(conditions,c.cardAction);host.append(conditions);
