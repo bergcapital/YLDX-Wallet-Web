@@ -5,14 +5,14 @@ import {createAppPortfolio} from '../web/app-portfolio-domain.mjs';
 import {NETWORKS} from '../web/watch-domain.mjs';
 const address='0x'+'1'.repeat(40),contract='0x'+'2'.repeat(40),token0='0x'+'3'.repeat(40),token1='0x'+'4'.repeat(40);
 const indexed=(i=2,overrides={})=>({network:'ethereum',contract:'0x'+String(i).repeat(40),symbol:'TOKEN',name:'Token',amount:'1000000',decimals:6,...overrides});
-function fixture({rows=[indexed()],pageError=false,balanceError=false,inspect}={}){
+function fixture({rows=[indexed()],pageError=false,balanceError=false,inspect,priceRepository=null}={}){
   const calls=[];let time=100000;
   const repository={
     balance:async(...args)=>{calls.push(['balance',...args]);if(balanceError)throw new Error('upstream failure');return {amount:'1000000000000000000'};},
     page:async(...args)=>{calls.push(['page',...args]);if(pageError)throw new Error('upstream failure');return {rows,omitted:0,next:null};},
     inspect:async(...args)=>{calls.push(['inspect',...args]);if(inspect)return inspect(...args);return {...rows.find(row=>row.contract===args[2]),verified:true,lp:null};},
   };
-  const api=createAppPortfolio({repository,now:()=>time});return {api,calls,setTime:value=>time=value};
+  const api=createAppPortfolio({repository,priceRepository,now:()=>time});return {api,calls,setTime:value=>time=value};
 }
 const request={network:'ethereum',address};
 test('construction is inert and mainnet native/token values stay exact with unknown USD',async()=>{
@@ -78,4 +78,23 @@ test('indexed and canonical block provenance survives fetch time without a fresh
 test('a verified LP with a current zero balance is not a held position',async()=>{
   const f=fixture({inspect:async()=>({...indexed(2,{decimals:18,amount:'0'}),verified:true,lp:{verified:true,protocol:'Uniswap v2',factory:NETWORKS.ethereum.factory,token0,token1,totalSupply:'10',reserve0:'100',reserve1:'200'}})});
   const result=await f.api.read(request),row=result.assets[1];assert.equal(row.kind,'lp');assert.equal(row.held,false);assert.equal(row.amount,'0');
+});
+
+const quoteFor=(ids,at=100000)=>({schema:'yldx.asset-prices.v1',source:'DefiLlama',currency:'USD',observedAt:at,expiresAt:at+30000,prices:ids.map(assetId=>({assetId,priceUsd:assetId==='coingecko:ethereum'?'2000':'0.97',timestamp:at-1000,confidence:0.99,decimals:assetId==='coingecko:ethereum'?null:6})),missing:[]});
+test('explicit portfolio read enriches public quantities with separate approximate valuation and no owner sent to price port',async()=>{
+ const requests=[],f=fixture({priceRepository:{current:async(ids,options)=>{requests.push({ids,options});return quoteFor(ids);}}}),r=await f.api.read(request);
+ assert.equal(r.totalUsd,null);assert.equal(r.assets.every(row=>row.usdValue===null),true);assert.equal(r.valuation.coveredTotalUsd,'2000.97');assert.equal(r.valuation.fullTotalUsd,null);assert.deepEqual(requests[0].ids,['coingecko:ethereum','ethereum:'+contract]);assert.equal(JSON.stringify(requests).includes(address),false);
+});
+test('missing, malformed and failed prices never discard genuine blockchain quantities',async()=>{
+ for(const current of [async()=>{throw new Error('PRIVATE_PRICING_ERROR');},async()=>({wrong:true}),async ids=>({...quoteFor(ids),prices:[],missing:ids})]){const r=await fixture({priceRepository:{current}}).api.read(request);assert.equal(r.assets[0].amount,'1');assert.equal(r.assets[1].amount,'1');assert.equal(r.valuation.coveredTotalUsd,null);assert.equal(r.failures.length,0);}
+});
+test('zero-only observations need no price request and unknown native failure stays a separate read failure',async()=>{
+ let prices=0;const f=fixture({balanceError:true,rows:[indexed(2,{amount:'0'})],priceRepository:{current:async()=>{prices++;throw new Error('Not expected');}}}),r=await f.api.read(request);assert.equal(prices,0);assert.equal(r.valuation.coveredTotalUsd,'0');assert.ok(r.failures.includes('native-balance'));assert.equal(r.valuation.fullTotalUsd,null);
+});
+test('abort during optional price read rejects the old portfolio instead of publishing a late valuation',async()=>{
+ let release,started;const began=new Promise(resolve=>started=resolve),f=fixture({priceRepository:{current:ids=>new Promise(resolve=>{release=()=>resolve(quoteFor(ids));started();})}}),c=new AbortController(),pending=f.api.read(request,{signal:c.signal});await began;c.abort();release();await assert.rejects(pending,{name:'AbortError'});
+});
+test('manual revaluation preserves old aggregate expiry and prices only the newly fresh observed row',async()=>{
+ const f=fixture({priceRepository:{current:async ids=>quoteFor(ids,200000)}}),r=await f.api.read(request);f.setTime(200000);const merged={...r,assets:r.assets.map(row=>({...row,fetchedAt:row.contract?200000:r.fetchedAt}))},v=await f.api.value(merged);
+ assert.equal(merged.expiresAt,160000);assert.equal(v.assets[0].status,'stale-observation');assert.equal(v.assets[1].valueUsd,'0.97');assert.equal(v.coveredTotalUsd,'0.97');
 });

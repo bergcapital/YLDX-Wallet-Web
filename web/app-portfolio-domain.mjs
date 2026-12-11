@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Public mainnet observations only. No signing, custody, account or price feed.
+// Public mainnet observations and approximate prices. No signing or custody.
 import {WatchRepository} from './watch-repository.mjs';
+import {AssetPriceRepository} from './app-valuation-repository.mjs';
+import {collectPortfolioPriceAssets,valuePortfolioUsd} from './app-valuation-domain.mjs';
 import {NETWORKS,publicAddress,decimal,precision,units,label,lpComposition} from './watch-domain.mjs';
 
 const CHECK_LIMIT=3;
@@ -32,9 +34,19 @@ function verified(row,network,contract,source){
  * matching only orders checks; a token name never establishes an LP identity.
  * Coverage stays partial when contracts/pages/protocols remain unexamined.
  */
-export function createAppPortfolio({fetchImpl=globalThis.fetch,now=()=>Date.now(),repository}={}){
-  const repo=repository??new WatchRepository({fetchImpl});
-  if(typeof now!=='function'||!['balance','page','inspect'].every(name=>typeof repo?.[name]==='function'))throw new Error('PORTFOLIO_CONFIGURATION_REQUIRED');
+export function createAppPortfolio({fetchImpl=globalThis.fetch,now=()=>Date.now(),repository,priceRepository}={}){
+  const repo=repository??new WatchRepository({fetchImpl}),prices=priceRepository===null?null:priceRepository??new AssetPriceRepository({fetchImpl});
+  if(typeof now!=='function'||!['balance','page','inspect'].every(name=>typeof repo?.[name]==='function')||(prices!==null&&typeof prices.current!=='function'))throw new Error('PORTFOLIO_CONFIGURATION_REQUIRED');
+  async function value(observation,{signal}={}){
+    aborted(signal);
+    try{
+      const references=collectPortfolioPriceAssets(observation);
+      const envelope=references.assetIds.length&&prices?await prices.current(references.assetIds,{signal}):null;
+      aborted(signal);return valuePortfolioUsd(observation,envelope,{now:clock(now)});
+    }catch{
+      aborted(signal);try{return valuePortfolioUsd(observation,null,{now:clock(now)});}catch{return null;}
+    }
+  }
   async function read({network,address}={}, {signal}={}){
     network=key(network);address=publicAddress(address);aborted(signal);const startedAt=clock(now);
     const [native,page]=await Promise.allSettled([repo.balance(network,address,signal),repo.page(network,address,'tokens',null,signal)]);
@@ -66,13 +78,14 @@ export function createAppPortfolio({fetchImpl=globalThis.fetch,now=()=>Date.now(
     const uncheckedContracts=indexed.filter(row=>BigInt(row.units)>0n&&!checks.has(row.id)).length;
     // This is fetch/cache time, not an indexer's block timestamp. The supported
     // subset never establishes complete DeFi discovery or a USD valuation.
-    return Object.freeze({network,address,observedAt,fetchedAt:observedAt,expiresAt:observedAt+60000,assets:Object.freeze(assets),totalUsd:null,partial:true,completeWithinSupportedScope:failures.length===0&&omitted===0&&next===null&&uncheckedContracts===0,
+    const observation=Object.freeze({network,address,observedAt,fetchedAt:observedAt,expiresAt:observedAt+60000,assets:Object.freeze(assets),totalUsd:null,partial:true,completeWithinSupportedScope:failures.length===0&&omitted===0&&next===null&&uncheckedContracts===0,
       coverage:Object.freeze({protocol:'Uniswap v2',automaticContractCheckLimit:CHECK_LIMIT,checkedContracts:checks.size,uncheckedContracts,omittedTokens:omitted,moreTokenPages:next!==null,otherProtocolsCovered:false}),failures:Object.freeze([...new Set(failures)])});
+    const valuation=await value(observation,{signal});aborted(signal);return Object.freeze({...observation,valuation});
   }
   async function inspect({network,address,contract}={}, {signal}={}){
     network=key(network);address=publicAddress(address);contract=publicAddress(contract);aborted(signal);const startedAt=clock(now);
     const row=verified(await repo.inspect(network,address,contract,signal),network,contract);aborted(signal);
     const observedAt=clock(now);if(observedAt<startedAt||!Number.isSafeInteger(observedAt+60000))throw new Error('OBSERVATION_CLOCK_UNAVAILABLE');return Object.freeze({network,address,observedAt,fetchedAt:observedAt,expiresAt:observedAt+60000,asset:row});
   }
-  return Object.freeze({read,inspect});
+  return Object.freeze({read,inspect,value});
 }

@@ -56,6 +56,32 @@ test('same-origin proxy never forwards cookies, authorization, client IP, arbitr
   assert.equal((await fetch(url+'/api/watch/base/rpc',post(rpc('eth_chainId'),{Origin:'https://evil.example'}))).status,403);
   assert.equal((await fetch(url+'/api/watch/base/tokens?address='+A+'&url=https://evil.example')).status,400);assert.equal(calls.length,1);
 });
+test('indicative USD HTTP route forwards only canonical asset IDs and retains cached observation time',async t=>{
+  const at=1800000000000,calls=[];let clock=at;
+  const url=await local(t,{now:()=>clock,fetchImpl:async(u,options)=>{
+    calls.push({url:String(u),options});
+    return new Response(JSON.stringify({coins:{'coingecko:ethereum':{price:1450.25,timestamp:at/1000,confidence:0.99}}}),{headers:{'Content-Type':'application/json'}});
+  }});
+  const query='/api/prices/current?assets=coingecko%3Aethereum';
+  const response=await fetch(url+query,{headers:{Cookie:'private',Authorization:'Bearer private','X-Forwarded-For':'1.2.3.4'}});
+  assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');assert.equal(response.headers.get('referrer-policy'),'no-referrer');
+  assert.equal(response.headers.get('access-control-allow-origin'),null);
+  const first=await response.json();assert.equal(first.schema,'yldx.asset-prices.v1');assert.equal(first.observedAt,at);assert.equal(first.prices[0].priceUsd,'1450.25');
+  assert.equal(calls.length,1);assert.equal(calls[0].url,'https://coins.llama.fi/prices/current/coingecko:ethereum');
+  assert.deepEqual(calls[0].options.headers,{Accept:'application/json'});assert.equal(calls[0].options.credentials,'omit');assert.equal(calls[0].options.redirect,'error');
+  clock+=10000;assert.deepEqual(await(await fetch(url+query)).json(),first);assert.equal(calls.length,1);
+  for(const path of [query+'&address='+A,query+'&assets=coingecko%3Aethereum','/api/prices/current?assets=https%3A%2F%2Fevil.example'])assert.equal((await fetch(url+path)).status,400);
+  assert.equal((await fetch(url+query,{method:'POST'})).status,405);
+  assert.equal((await fetch(url+query,{headers:{Origin:'https://evil.example'}})).status,403);
+  assert.equal(calls.length,1);
+  clock=at+30000;const missing=await fetch(url+query);assert.equal(missing.status,200);assert.equal((await missing.json()).observedAt,clock);assert.equal(calls.length,2);
+});
+test('a failed price HTTP read is sanitized and cannot expose or substitute a customer balance',async t=>{
+  const url=await local(t,{fetchImpl:async()=>{throw new Error('PRIVATE_CUSTOMER_PROVIDER_DETAIL');}});
+  const response=await fetch(url+'/api/prices/current?assets=coingecko%3Aethereum');
+  assert.equal(response.status,502);assert.deepEqual(await response.json(),{error:'Asset prices are unavailable. Values remain unknown.'});
+  assert.equal(response.headers.get('cache-control'),'no-store');
+});
 test('indexer pagination cannot change network, host, address or override fixed token type',()=>{
   const eth=indexerUrl('ethereum','tokens',A,'safe_next-token==');assert.equal(eth.origin,'https://api.routescan.io');assert.equal(eth.searchParams.get('limit'),'50');assert.equal(eth.searchParams.get('next'),'safe_next-token==');assert.match(eth.pathname,new RegExp('/evm/1/address/'+A+'/erc20-holdings$'));
   const base=indexerUrl('base','tokens',A,JSON.stringify({block_number:42,index:0,items_count:50}));assert.equal(base.searchParams.get('type'),'ERC-20');

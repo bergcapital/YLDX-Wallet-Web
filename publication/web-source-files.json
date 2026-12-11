@@ -905,6 +905,41 @@
       "source": "docs/WEB-0.5.8-RELEASE-2026-12-11.md",
       "path": "docs/WEB-0.5.8-RELEASE-2026-12-11.md",
       "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-valuation-domain.mjs",
+      "path": "web/app-valuation-domain.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-valuation-repository.mjs",
+      "path": "web/app-valuation-repository.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-valuation-domain.test.mjs",
+      "path": "test/app-valuation-domain.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-valuation-repository.test.mjs",
+      "path": "test/app-valuation-repository.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/asset-prices-proxy.mjs",
+      "path": "tool/asset-prices-proxy.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/asset-prices-proxy.test.mjs",
+      "path": "test/asset-prices-proxy.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/WEB-0.5.9-RELEASE-2026-12-11.md",
+      "path": "docs/WEB-0.5.9-RELEASE-2026-12-11.md",
+      "license": "Apache-2.0"
     }
   ]
 }
