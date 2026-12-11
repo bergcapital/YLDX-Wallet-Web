@@ -870,6 +870,41 @@
       "source": "docs/TON-MAINNET-HISTORY-2026-12-10.md",
       "path": "docs/TON-MAINNET-HISTORY-2026-12-10.md",
       "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-account-session.mjs",
+      "path": "web/app-account-session.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-portfolio-domain.mjs",
+      "path": "web/app-portfolio-domain.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-account-session.test.mjs",
+      "path": "test/app-account-session.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-portfolio-domain.test.mjs",
+      "path": "test/app-portfolio-domain.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-portfolio-view.mjs",
+      "path": "web/app-portfolio-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-portfolio-view.test.mjs",
+      "path": "test/app-portfolio-view.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/WEB-0.5.8-RELEASE-2026-12-11.md",
+      "path": "docs/WEB-0.5.8-RELEASE-2026-12-11.md",
+      "license": "Apache-2.0"
     }
   ]
 }
