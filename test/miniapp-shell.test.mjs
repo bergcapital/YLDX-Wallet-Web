@@ -80,7 +80,7 @@ function fixture(options={}){
   if(!options.emptyProfile&&!options.noProfileStore)map.set(APP_PROFILE_STORAGE_KEY,JSON.stringify({schema:APP_PROFILE_SCHEMA,preferences:{...DEFAULT_APP_PREFERENCES,locale:options.locale??'ru'},addresses:[]}));
   for(const [key,value]of options.stored??[])map.set(key,value);
   const suppliedStore=options.noProfileStore?undefined:options.profileStore??createAppProfileStore(storage);
-  const app=mountMiniApp({document,window,profileStore:suppliedStore,walletFactory,servicesFactory,ecosystemFactory,profileMount,welcome:options.welcome===true});
+  const app=mountMiniApp({document,window,profileStore:suppliedStore,walletFactory,servicesFactory,ecosystemFactory,profileMount,welcome:options.welcome===true,portfolioMount:options.portfolioMount,now:options.now??(()=>1800000000000)});
   const walk=node=>[node,...node.children.flatMap(walk)];
   return {document,window,map,reads,writes,calls,app,store:suppliedStore,tool:id=>walk(document.getElementById('app-profile-content')).find(el=>el.getAttribute('data-profile-tool')===id),ecosystem:id=>document.ecosystem.get(id),ecosystemOptions:()=>ecosystemOptions,by:id=>document.getElementById(id),tab:id=>document.tabs.get(id),jump:id=>document.jumps.get(id),quick:id=>document.getElementById('app-quick-actions').children.find(el=>el.dataset.action===id),walletOptions:()=>walletOptions,profileOptions:()=>profileOptions,serviceOptions:()=>serviceOptions,setState(next){state={...state,...next};walletOptions.onChange();}};
 }
@@ -389,3 +389,17 @@ test('only explicit developer opt-in exposes testnet connection and transfer act
   f.quick('send').click();assert.equal(f.calls.wallet.filter(value=>value==='send').length,1);f.app.dispose();
 });
 test('normal website with the actual Telegram SDK outside Telegram opens the direct browser wallet without an unavailable badge',()=>{const f=fixture({noProfileStore:true,topLevel:true,telegram:{WebApp:{platform:'unknown',initData:''}}});assert.equal(f.app.accountSnapshot().status,'browser');assert.equal(f.by('app-account-state').textContent,'Browser mode · local preferences');assert.equal(f.by('app-account-retry').hidden,true);assert.equal(f.by('app-welcome').open,false);assert.equal(f.by('app-home').hidden,false);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();});
+
+
+test('headline shows only approximate priced subset with exact USD formatting in four locales and respects expiry and hide',()=>{
+ for(const [locale,label]of [['en','Priced assets'],['ru','Оценка активов'],['it','Asset valutati'],['es','Activos valorados']]){
+  let now=1800000000000,configuration;const state={selection:{network:'ethereum',address:'0x'+'1'.repeat(40)},result:{network:'ethereum',address:'0x'+'1'.repeat(40),valuation:{currency:'USD',approximate:true,fullTotalUsd:null,coveredTotalUsd:'9007199254740993.125',observedAt:1800000000000,calculatedAt:1800000000000,assets:[{valueUsd:'9007199254740993.125',observation:{fetchedAt:1800000000000}}],expiresAt:1800000030000}},busy:false,failed:false};
+  const f=fixture({locale,now:()=>now,portfolioMount:config=>{configuration=config;return {snapshot:()=>state,render(){},dispose(){},openAddress(){},refresh(){}};}});
+  assert.equal(f.by('app-balance-label').textContent,label);assert.match(f.by('app-balance-value').textContent,/^≈ /);assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'approximate');assert.match(f.by('app-balance-value').textContent,/993[.,]13/);
+  f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'••••');f.by('app-hide-balance').click();now+=30001;configuration.onChange();assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');f.app.dispose();
+ }
+});
+test('unknown positive valuations and foreign owner bindings never display an invented USD zero or a prior owner value',()=>{
+ let configuration;const state={selection:{network:'ethereum',address:'0x'+'1'.repeat(40)},result:{network:'ethereum',address:'0x'+'1'.repeat(40),valuation:{fullTotalUsd:null,coveredTotalUsd:null,observedAt:1800000000000,calculatedAt:1800000000000,assets:[],expiresAt:1800000030000}},busy:false,failed:false};
+ const f=fixture({portfolioMount:config=>{configuration=config;return {snapshot:()=>state,render(){},dispose(){},openAddress(){}};}});assert.equal(f.by('app-balance-value').textContent,'—');state.result.valuation.coveredTotalUsd='98765';state.result.address='0x'+'2'.repeat(40);configuration.onChange();assert.equal(f.by('app-balance-value').textContent,'—');f.app.dispose();
+});
