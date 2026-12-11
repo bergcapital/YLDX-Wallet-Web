@@ -196,7 +196,29 @@ test('website exposes its prototype link before the balance and shares the respo
   const f=fixture({html:INDEX});assert.equal(f.by('app-prototype-label').textContent,'Посмотреть прототип');f.jump('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.equal(f.by('app-prototype-label').textContent,'Explore the prototype');assert.equal(f.by('app-rail-services').textContent,'Services');assert.equal(f.by('app-context-custody').textContent,'External wallet');f.app.dispose();
 });
 
-test('four primary home actions route to existing receive/send, honest exchange preview and all services',()=>{const f=fixture();assert.deepEqual(f.by('app-quick-actions').children.map(button=>button.dataset.action),['send','receive','exchange','services']);f.quick('send').click();assert.match(f.by('app-sheet-description').textContent,/mainnet|\u043e\u0441\u043d\u043e\u0432\u043d\u043e\u0439/);assert.deepEqual(f.calls.wallet,['mount']);f.quick('receive').click();assert.ok(f.by('app-sheet-content').children.some(row=>row.tagName==='FORM'));assert.deepEqual(f.calls.wallet,['mount']);f.quick('exchange').click();assert.ok(f.by('app-sheet-content').textContent.length>20);assert.deepEqual(f.calls.wallet,['mount']);f.quick('services').click();assert.equal(f.by('app-services').hidden,false);assert.deepEqual(f.calls.services,['mount']);f.app.dispose();});
+test('four primary home actions route to public address input, honest send/exchange previews and all services',()=>{const f=fixture();assert.deepEqual(f.by('app-quick-actions').children.map(button=>button.dataset.action),['send','receive','exchange','services']);f.quick('send').click();assert.match(f.by('app-sheet-description').textContent,/mainnet|\u043e\u0441\u043d\u043e\u0432\u043d\u043e\u0439/);assert.deepEqual(f.calls.wallet,['mount']);f.quick('receive').click();assert.ok(f.by('app-sheet-content').children.some(row=>row.tagName==='FORM'));assert.deepEqual(f.calls.wallet,['mount']);f.quick('exchange').click();assert.ok(f.by('app-sheet-content').textContent.length>20);assert.deepEqual(f.calls.wallet,['mount']);f.quick('services').click();assert.equal(f.by('app-services').hidden,false);assert.deepEqual(f.calls.services,['mount']);f.app.dispose();});
+
+test('primary Add address accurately opens an empty public observer in four languages on both entries, preserving explicit testnet receive',()=>{
+  const locales=[
+    ['en','Add address','Public address only. Read-only; no wallet signature or recovery phrase.','Receive test TON'],
+    ['ru','Добавить адрес','Только публичный адрес. Без подписи и seed-фразы.','Получить тестовый TON'],
+    ['it','Aggiungi indirizzo','Solo indirizzo pubblico. Nessuna firma o frase di recupero.','Ricevi TON di test'],
+    ['es','Añadir dirección','Solo dirección pública. Sin firma ni frase de recuperación.','Recibir TON de prueba']
+  ];
+  for(const html of [HTML,INDEX]){
+    assert.match(html,/<span id="app-receive-label">Add address<\/span>/);
+    for(const [locale,label,description,testReceive]of locales){
+      const f=fixture({html,locale});assert.equal(f.by('app-receive-label').textContent,label);
+      f.quick('receive').click();assert.equal(f.by('app-sheet-title').textContent,label);assert.equal(f.by('app-sheet-description').textContent,description);
+      const form=f.by('app-sheet-content').children.find(row=>row.tagName==='FORM');assert.ok(form);
+      const address=form.children.find(row=>row.tagName==='INPUT');assert.equal(address.name,'address');assert.equal(address.value,'');assert.equal(address.type,'text');
+      assert.equal(f.app.portfolioSnapshot().selection,null);assert.equal(f.app.snapshot().account,null);assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.writes,[]);
+      form.fire('submit');assert.equal(f.app.portfolioSnapshot().selection,null);assert.equal(form.children.find(row=>row.getAttribute('role')==='alert').hidden,false);assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.writes,[]);
+      f.by('app-sheet-close').click();enableDeveloper(f);f.tab('profile').click();f.tool('developer').click();
+      const receive=walk(f.by('app-sheet-content')).find(row=>row.getAttribute('data-developer-action')==='receive');assert.equal(receive.textContent,testReceive);receive.click();assert.deepEqual(f.calls.wallet,['mount','receive']);assert.equal(f.by('app-receive-label').textContent,label);f.app.dispose();
+    }
+  }
+});
 
 test('Play and Steam remain reachable through services while shortcut instructions live in Profile',()=>{
   const f=fixture();f.by('app-tools').children[5].click();assert.equal(f.calls.services.at(-1),'play');f.by('app-sheet-close').click();f.by('app-tools').children[6].click();assert.equal(f.calls.services.at(-1),'steam');f.by('app-sheet-close').click();
@@ -232,7 +254,7 @@ test('home history stays local and truthful, renders only bounded status/time su
 
 test('new home labels and local install/exchange disclosures follow the saved language',()=>{
   const f=fixture();f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});
-  assert.equal(f.by('app-receive-label').textContent,'Top up');assert.equal(f.by('app-exchange-label').textContent,'Exchange');assert.equal(f.by('app-services-label').textContent,'Services');assert.equal(f.by('app-home-history-title').textContent,'Activity');assert.match(f.by('app-secondary-summary').textContent,/Assets/);
+  assert.equal(f.by('app-receive-label').textContent,'Add address');assert.equal(f.by('app-exchange-label').textContent,'Exchange');assert.equal(f.by('app-services-label').textContent,'Services');assert.equal(f.by('app-home-history-title').textContent,'Activity');assert.match(f.by('app-secondary-summary').textContent,/Assets/);
   f.tab('home').click();f.tab('profile').click();f.tool('install').click();assert.match(f.by('app-sheet-content').textContent,/Native apps have not been published/);f.by('app-sheet-close').click();f.quick('exchange').click();assert.equal(f.by('app-sheet-title').textContent,'Exchange');assert.match(f.by('app-sheet-content').textContent,/no live quotes or exchange provider/);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
 });
 

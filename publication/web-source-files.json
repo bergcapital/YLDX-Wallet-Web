@@ -950,6 +950,11 @@
       "source": "docs/WEB-0.6.1-RELEASE-2026-12-11.md",
       "path": "docs/WEB-0.6.1-RELEASE-2026-12-11.md",
       "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/WEB-0.6.2-RELEASE-2026-12-11.md",
+      "path": "docs/WEB-0.6.2-RELEASE-2026-12-11.md",
+      "license": "Apache-2.0"
     }
   ]
 }
