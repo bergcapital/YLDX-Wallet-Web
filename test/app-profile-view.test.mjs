@@ -23,12 +23,12 @@ function all(root){return [root,...root.children.flatMap(all)];}
 const named=(root,name)=>all(root).find(item=>item.name===name);
 const action=(root,id)=>all(root).find(item=>item.getAttribute('data-profile-action')===id);
 const form=(root,id)=>all(root).find(item=>item.getAttribute('data-profile-form')===id);
-function fixture(){
+function fixture(options={}){
   const map=new Map([['yldx-ton-testnet-transfer-v1','FENCE']]),storage={getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)},store=createAppProfileStore(storage);
   const doc={createElement:tag=>new Element(tag)},win=new Target(),container=new Element('main'),preferences=[],watched=[],blobs=[],revoked=[];
   win.localStorage=storage;win.Blob=class{constructor(parts,options){blobs.push({parts,options});}};win.URL={createObjectURL:()=> 'blob:public-profile',revokeObjectURL:url=>revoked.push(url)};win.setTimeout=fn=>fn();
   win.fetch=()=>assert.fail('Profile must not fetch.');win.open=()=>assert.fail('Profile must not open another app.');
-  const dispose=mountAppProfile({document:doc,window:win,container,store,onPreferences:value=>preferences.push(value),onWatchAddress:value=>watched.push(value)});
+  const dispose=mountAppProfile({document:doc,window:win,container,store,getAccountState:options.getAccountState,onPreferences:value=>preferences.push(value),onWatchAddress:value=>watched.push(value)});
   return {map,storage,store,doc,win,container,preferences,watched,blobs,revoked,dispose};
 }
 
@@ -41,6 +41,8 @@ test('local profile shows accurate unavailable accounts, devices, notifications 
   assert.ok(hrefs.includes('./privacy.html'));assert.ok(hrefs.includes('https://github.com/bergcapital/YLDX-Wallet-Web/blob/main/docs/THREAT-MODEL.md'));
   assert.equal(f.map.has(APP_PROFILE_STORAGE_KEY),false);f.dispose();
 });
+test('verified Telegram profile describes local account separation without claiming a financial ledger or wallet ownership',()=>{const f=fixture({getAccountState:()=>({status:'verified',accountId:'wa_'+'A'.repeat(32)})});assert.match(f.container.textContent,/Telegram verified/);assert.match(f.container.textContent,/not a private vault, financial ledger or proof of wallet ownership/);assert.equal(f.container.textContent.includes('Telegram, Apple and Google sign-in are not connected'),false);assert.equal(f.container.textContent.includes('wa_'),false);f.dispose();});
+test('scoped storage matcher refreshes current-account preferences and ignores foreign-account events',()=>{const f=fixture(),own='yldx:account:v1:own:',foreign='yldx:account:v1:foreign:';f.win.matchesScopedStorageEvent=(key,bare)=>key===null||key===own+bare;f.store.patchPreferences({alias:'Updated'});f.win.fire('storage',{key:foreign+APP_PROFILE_STORAGE_KEY});assert.equal(f.preferences.length,0);assert.equal(f.container.textContent.includes('Updated'),false);f.win.fire('storage',{key:own+APP_PROFILE_STORAGE_KEY});assert.equal(f.preferences.length,1);assert.match(f.container.textContent,/Updated/);f.dispose();});
 
 test('preference save persists real choices and rerenders the entire profile in selected language',()=>{
   const f=fixture();

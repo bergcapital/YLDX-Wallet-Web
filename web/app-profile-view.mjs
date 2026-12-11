@@ -10,9 +10,15 @@ es:{"title":"Perfil","subtitle":"Tu espacio en YLDX","localOnly":"Perfil local",
 };
 const errorCopy={PROFILE_STORAGE_UNAVAILABLE:'storage',INVALID_PUBLIC_PROFILE:'corrupt',INVALID_PREFERENCE:'invalidPref',INVALID_ALIAS:'invalidAlias',INVALID_WATCH_ADDRESS:'invalidAddress',UNSUPPORTED_ADDRESS_NETWORK:'invalidAddress',INVALID_ADDRESS_LABEL:'invalidLabel',DUPLICATE_WATCH_ADDRESS:'duplicate',ADDRESS_BOOK_FULL:'full',PROFILE_CHANGED_RETRY:'changed',UNKNOWN_WATCH_ADDRESS:'unknown',PROFILE_STORAGE_NOT_SAVED:'notSaved'};
 const NETWORK_COPY={'ton-testnet':'ton',ethereum:'ethereum',base:'base',sepolia:'sepolia'};
+const VERIFIED_COPY={
+ en:{badge:'Telegram verified',info:'Signed Telegram launch verified by the server. Preferences and public addresses are separated for this account on this browser. This is not a private vault, financial ledger or proof of wallet ownership.',unavailable:'Telegram verification unavailable. Reopen this Mini App from the bot. Previous account preferences are not loaded.'},
+ ru:{badge:'Telegram подтверждён',info:'Сервер проверил подписанный запуск Telegram. Настройки и публичные адреса разделены для этого аккаунта в этом браузере. Это не защищённое хранилище, финансовый реестр или доказательство владения кошельком.',unavailable:'Проверка Telegram недоступна. Откройте Mini App заново из бота. Настройки предыдущего аккаунта не загружены.'},
+ it:{badge:'Telegram verificato',info:'Avvio Telegram firmato verificato dal server. Preferenze e indirizzi pubblici sono separati per questo account nel browser. Non è un archivio privato, un registro finanziario o una prova di proprietà.',unavailable:'Verifica Telegram non disponibile. Riapri la Mini App dal bot. Le preferenze dell’account precedente non vengono caricate.'},
+ es:{badge:'Telegram verificado',info:'El servidor verificó el inicio firmado de Telegram. Los ajustes y direcciones públicas se separan por cuenta en este navegador. No es una bóveda privada, un registro financiero ni una prueba de propiedad.',unavailable:'Verificación Telegram no disponible. Abre de nuevo la Mini App desde el bot. No se cargan los ajustes de la cuenta anterior.'}
+};
 
 /** Returns an idempotent disposer, with refresh() for shell-driven locale changes. */
-export function mountAppProfile({document:doc,window:win,container,store,onPreferences=()=>{},onWatchAddress}={}){
+export function mountAppProfile({document:doc,window:win,container,store,onPreferences=()=>{},onWatchAddress,getAccountState=()=>null}={}){
   if(!doc||!win||!container)throw new Error('PROFILE_VIEW_REQUIRES_DOM');
   if(!store){let storage;try{storage=win.localStorage;}catch{}store=createAppProfileStore(storage);}
   let disposed=false,locale='en',notice=null,confirmClear=false;
@@ -29,9 +35,11 @@ export function mountAppProfile({document:doc,window:win,container,store,onPrefe
     if(disposed)return;
     let prefs,addresses,error;
     try{prefs=store.readPreferences();addresses=store.listAddresses();locale=prefs.locale;}catch(err){prefs={...DEFAULT_APP_PREFERENCES,locale};addresses=[];error=err;}
-    const c=COPY[locale]??COPY.en,root=node('section','app-profile');root.setAttribute('aria-label',c.title);root.setAttribute('lang',locale);
+    const c=COPY[locale]??COPY.en,accountCopy=VERIFIED_COPY[locale]??VERIFIED_COPY.en;let account;try{account=getAccountState();}catch{}const verified=account?.status==='verified',accountInfo=verified?accountCopy.info:['checking','unavailable'].includes(account?.status)?accountCopy.unavailable:c.accountsInfo;
+    const root=node('section','app-profile');root.setAttribute('aria-label',c.title);root.setAttribute('lang',locale);
     const heading=node('header','app-profile-heading');append(heading,node('p','app-profile-eyebrow',c.subtitle),node('h1','app-profile-title',c.title));
     const identity=node('div','app-profile-identity'),art=node('img','app-profile-identity-art');art.src='./defiguru-brain.webp';art.width=160;art.height=160;art.alt='';art.setAttribute('aria-hidden','true');append(identity,art,node('span','app-profile-avatar',(prefs.alias||'YLDX').slice(0,2).toLocaleUpperCase(locale)),node('h2','app-profile-alias',prefs.alias||'YLDX Wallet'),node('span','app-profile-badge',c.localOnly),node('p','app-profile-note',c.localInfo));
+    if(verified){identity.children[3].textContent=accountCopy.badge;identity.children[4].textContent=accountCopy.info;}
     append(root,heading,identity);
     const status=node('p','app-profile-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     const shown=error?{key:errorCopy[error.code]??'generic',error:true}:notice;
@@ -61,7 +69,7 @@ export function mountAppProfile({document:doc,window:win,container,store,onPrefe
         const file=new win.Blob([store.exportData()],{type:'application/json'}),url=win.URL.createObjectURL(file),anchor=node('a');anchor.href=url;anchor.download='yldx-public-profile.json';append(root,anchor);try{anchor.click();}finally{anchor.remove();win.setTimeout(()=>win.URL.revokeObjectURL(url),0);}
       },'exported'),'app-profile-button app-profile-button-quiet'));append(root,book);
     }
-    append(root,section(c.accounts,c.accountsInfo,c.unavailable),section(c.devices,c.devicesInfo,c.unavailable),section(c.notifications,c.notificationsInfo,c.unavailable));
+    append(root,section(c.accounts,accountInfo,verified?accountCopy.badge:c.unavailable),section(c.devices,c.devicesInfo,c.unavailable),section(c.notifications,c.notificationsInfo,c.unavailable));
     const security=section(c.security,c.securityInfo);append(security,link(c.threat,'https://github.com/bergcapital/YLDX-Wallet-Web/blob/main/docs/THREAT-MODEL.md'));append(root,security);
     const help=section(c.help,c.helpInfo);append(help,link(c.privacy,'./privacy.html'),link(c.source,'https://github.com/bergcapital/YLDX-Wallet-Web'));append(root,help,section(c.legal,c.legalInfo));
     const reset=node('div','app-profile-reset');
@@ -69,7 +77,7 @@ export function mountAppProfile({document:doc,window:win,container,store,onPrefe
     else append(reset,action(c.reset,'clear-profile',()=>{confirmClear=true;render();},'app-profile-button app-profile-button-quiet'));
     append(root,reset);container.replaceChildren(root);
   }
-  const onStorage=event=>{if(event.key===APP_PROFILE_STORAGE_KEY||event.key===null){notice=null;try{onPreferences(store.readPreferences());}catch{}render();}};
+  const onStorage=event=>{const matches=typeof win.matchesScopedStorageEvent==='function'?win.matchesScopedStorageEvent(event.key,APP_PROFILE_STORAGE_KEY):event.key===APP_PROFILE_STORAGE_KEY||event.key===null;if(matches){notice=null;try{onPreferences(store.readPreferences());}catch{}render();}};
   const onLanguage=()=>render();win.addEventListener('storage',onStorage);win.addEventListener('languagechange',onLanguage);render();
   const dispose=()=>{if(disposed)return;disposed=true;win.removeEventListener('storage',onStorage);win.removeEventListener('languagechange',onLanguage);container.replaceChildren();};dispose.refresh=render;return dispose;
 }

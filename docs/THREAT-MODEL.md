@@ -75,3 +75,9 @@ leave your device.”
 Unreviewed mainnet activation, operator-managed keys, session-key delegation,
 cloud backup, recovery services, approvals, arbitrary smart-contract calls and
 automated strategies require a new threat-model decision before implementation.
+
+## Telegram profile bootstrap (web 0.5.8)
+
+The account endpoint validates the dedicated bot HMAC, strict launch parsing and bounded freshness before a server-only SQLite resolver provisions a random local profile ID. Browser-supplied tenant/customer IDs are rejected; automatic provisioning grants only `wallet.account.read`, never commercial or signing scopes. The profile ID partitions browser presentation; it is not a bearer token. Source tests cover restart, concurrent-process uniqueness, revoked records, cross-user isolation, bad origin/body and expiry.
+
+Raw launch credentials remain memory-only and use one same-origin no-store POST. Private bot/user/profile binding is retained on the server and needs a separate operator retention/deletion process. Local profile reset cannot delete it. No names/photos/messages/keys/balances are stored in that mapping. Web XSS, host compromise, Telegram compromise, log configuration drift and physical-client compatibility remain separate review risks. Unknown valuation and incomplete LP discovery cannot become an asserted zero or complete portfolio.

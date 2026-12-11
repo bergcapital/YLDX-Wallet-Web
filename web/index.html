@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="YLDX Wallet: TON testnet transfers through your external wallet, public portfolio exploration and local settings. Commercial services require configured providers.">
+  <meta name="description" content="YLDX Wallet: your Telegram wallet workspace, public mainnet tokens and verified LP observations. Keys stay in your wallet.">
   <title>YLDX Wallet · Terminal</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./miniapp.css">
@@ -18,23 +18,24 @@
   <span class="app-eyebrow" id="app-rail-label">ПРОСТРАНСТВО</span>
   <nav id="app-desktop-nav"><button type="button" data-jump="home" aria-current="page"><span aria-hidden="true">◫</span><span id="app-rail-home">Кошелёк</span></button><button type="button" data-jump="services"><span aria-hidden="true">◇</span><span id="app-rail-services">Services</span></button><button type="button" data-jump="activity"><span aria-hidden="true">↔</span><span id="app-rail-activity">Activity</span></button><button type="button" data-jump="profile"><span aria-hidden="true">◉</span><span id="app-rail-profile">Profile</span></button></nav>
   <a class="app-rail-explorer" href="./portfolio.html"><span aria-hidden="true">⌕</span><span id="app-rail-explore">Обзор адреса ↗</span></a>
-  <div class="app-rail-bottom"><span class="app-network">TON TESTNET</span><p id="app-rail-note">Ваши ключи.<br>Ваш внешний кошелёк.</p><a href="./sepolia.html">Sepolia workspace ↗</a></div>
+  <div class="app-rail-bottom"><span class="app-network">MULTICHAIN</span><p id="app-rail-note">Ваши ключи.<br>Ваш внешний кошелёк.</p><a href="./privacy.html">Privacy ↗</a></div>
 </aside>
 <div class="app-shell" id="app-shell">
   <header class="app-header">
     <a class="app-brand" href="./miniapp.html" aria-label="YLDX Wallet"><img src="./wordmark.svg" alt="YLDX" width="88" height="42"><span>WALLET</span></a>
-    <div class="app-header-actions"><span class="app-version">0.5.7</span><button type="button" class="app-avatar" id="app-profile-shortcut" aria-label="Профиль">Y</button></div>
+    <div class="app-header-actions"><span class="app-version">0.5.8</span><button type="button" class="app-avatar" id="app-profile-shortcut" aria-label="Профиль">Y</button></div>
   </header>
   <main id="app-content" tabindex="-1">
     <noscript><p class="app-alert">Для интерактивного кошелька нужен JavaScript. <a href="./privacy.html">Privacy</a> · <a href="https://github.com/bergcapital/YLDX-Wallet-Web">Исходный код</a></p></noscript>
     <section id="app-home" aria-labelledby="app-home-title">
-      <div class="app-title-row"><div><p class="app-eyebrow" id="app-greeting">YOUR SPACE</p><h1 id="app-home-title">Wallet.</h1></div><span class="app-network">TON TESTNET</span></div>
+      <div class="app-title-row"><div><p class="app-eyebrow" id="app-greeting">YOUR SPACE</p><h1 id="app-home-title">Wallet.</h1></div><span class="app-network">MULTICHAIN</span></div>
       <a class="app-prototype-cta" id="app-open-prototype" href="./miniapp.html"><span class="app-prototype-icon" aria-hidden="true">▷</span><span><strong id="app-prototype-label">Посмотреть прототип</strong><small id="app-prototype-hint">Открыть YLDX Mini App</small></span><span aria-hidden="true">↗</span></a>
+      <div class="app-account-status"><span id="app-account-state" role="status" aria-live="polite">Verifying Telegram...</span><button type="button" class="app-text-button" id="app-account-retry" hidden>Retry verification</button></div>
       <article class="app-balance-card">
         <div class="app-balance-top"><span id="app-balance-label">Total balance</span><button id="app-hide-balance" class="app-icon-button" type="button" aria-label="Скрыть баланс" aria-pressed="false">◉</button></div>
         <div class="app-balance"><span id="app-balance-value" data-balance-state="disconnected" data-balance-currency="USD">$0.00</span><small>USD</small></div>
-        <p id="app-balance-context" class="app-muted">Wallet not connected. Connect it to see the balance.</p>
-        <div class="app-balance-bottom"><button class="app-address" type="button" id="app-account">Connect wallet ↗</button><button class="app-icon-button" type="button" id="app-refresh" aria-label="Refresh balance" disabled>↻</button></div>
+        <p id="app-balance-context" class="app-muted">Add an address to view your assets.</p>
+        <div class="app-balance-bottom"><button class="app-address" type="button" id="app-account">Add wallet address ↗</button><button class="app-icon-button" type="button" id="app-refresh" aria-label="Refresh balance" disabled>↻</button></div>
         <span class="app-orb" aria-hidden="true"><img src="./defiguru-brain.webp" alt="" width="1000" height="1000"></span>
       </article>
       <button type="button" class="app-ton-watch-link" id="app-watch-ton">TON balance по адресу ↗</button>
@@ -67,8 +68,9 @@
           </button>
         </div>
       </section>
+      <div id="app-mainnet-assets" aria-live="polite"></div>
       <section class="app-home-tools" aria-labelledby="app-tools-title"><div class="app-section-title"><h2 id="app-tools-title">Сервисы</h2><button type="button" class="app-text-button" id="app-all-services">All services ↗</button></div><div class="app-tools-grid" id="app-tools"></div></section>
-      <section class="app-home-history" id="app-home-history" aria-labelledby="app-home-history-title"><div class="app-section-title"><h2 id="app-home-history-title">История</h2><button type="button" class="app-text-button" id="app-home-history-open">All activity ↗</button></div><div id="app-home-history-content" aria-live="polite"><div class="app-home-history-empty"><span aria-hidden="true">↔</span><p>No transfers yet</p></div></div><p class="app-home-history-note" id="app-home-history-note">Локальные записи TON testnet, не полная история блокчейна.</p></section>
+      <section class="app-home-history" id="app-home-history" hidden aria-labelledby="app-home-history-title"><div class="app-section-title"><h2 id="app-home-history-title">История</h2><button type="button" class="app-text-button" id="app-home-history-open">All activity ↗</button></div><div id="app-home-history-content" aria-live="polite"><div class="app-home-history-empty"><span aria-hidden="true">↔</span><p>No transfers yet</p></div></div><p class="app-home-history-note" id="app-home-history-note">Локальные записи TON testnet, не полная история блокчейна.</p></section>
       <details class="app-secondary-workspace" id="app-secondary-workspace"><summary id="app-secondary-summary">Активы, карты и обзор адресов</summary><div class="app-secondary-content">
         <div class="app-section-title"><h2 id="app-cards-title">Карты</h2><button class="app-text-button" id="app-card-details" type="button">Подробнее ↗</button></div>
         <button class="app-card-offer" id="app-card-offer" type="button">
@@ -76,15 +78,15 @@
           <span class="app-physical-card" aria-hidden="true"><img class="app-card-brain" src="./defiguru-brain.webp" alt="" width="1000" height="1000"><img src="./mark.svg" alt="" width="31" height="31"><span>YLDX</span><small>DESIGN PREVIEW</small></span>
         </button>
         <div class="app-section-title"><h2 id="app-assets-title">Активы</h2><a href="./portfolio.html" id="app-portfolio-link">Портфель ↗</a></div>
-        <div class="app-asset-row"><span class="app-token-icon" aria-hidden="true">◆</span><div><strong>Toncoin</strong><small>TON · TESTNET</small></div><div class="app-asset-amount" id="app-asset-amount" data-balance-state="disconnected" data-balance-currency="TON">0 TON</div></div>
-        <p id="app-asset-context" class="app-muted">Wallet not connected. Connect it to see the balance.</p>
+        <div id="app-testnet-assets" hidden><div class="app-asset-row"><span class="app-token-icon" aria-hidden="true">◆</span><div><strong>Toncoin</strong><small>TON · TESTNET</small></div><div class="app-asset-amount" id="app-asset-amount" data-balance-state="disconnected" data-balance-currency="TON">0 TON</div></div>
+        <p id="app-asset-context" class="app-muted">Add an address to view your assets.</p></div>
         <a class="app-explore-card" href="./portfolio.html"><span aria-hidden="true">◈</span><div><strong id="app-watch-title">Посмотреть любой адрес</strong><p id="app-watch-copy">Токены и состав LP в Ethereum, Base и Sepolia.</p></div><span aria-hidden="true">↗</span></a>
       </div></details>
       <p class="app-footnote" id="app-home-disclosure">Ключи остаются во внешнем кошельке. Здесь нет ввода seed-фразы. Переводы доступны только в TON testnet; коммерческие сервисы ещё не подключены.</p>
     </section>
     <section id="app-ecosystem-detail" hidden aria-label="Ecosystem product" tabindex="-1"></section>
     <section id="app-services" hidden aria-labelledby="app-services-title"><div class="app-title-row"><div><p class="app-eyebrow" id="app-services-eyebrow">YLDX ECOSYSTEM</p><h1 id="app-services-title">Сервисы.</h1></div></div><div id="app-services-content"></div></section>
-    <section id="app-activity" hidden aria-labelledby="app-activity-title"><div class="app-title-row"><div><p class="app-eyebrow">TON TESTNET</p><h1 id="app-activity-title">История.</h1></div></div><div id="app-activity-content"></div></section>
+    <section id="app-activity" hidden aria-labelledby="app-activity-title"><div class="app-title-row"><div><p class="app-eyebrow">ACTIVITY</p><h1 id="app-activity-title">История.</h1></div></div><div id="app-activity-content"></div></section>
     <section id="app-profile" hidden aria-labelledby="app-profile-title"><div class="app-title-row"><div><p class="app-eyebrow" id="app-profile-eyebrow">YOUR SPACE</p><h1 id="app-profile-title">Профиль.</h1></div></div><div id="app-profile-content"></div></section>
     <div class="app-toast" id="app-status" role="status" aria-live="polite" hidden></div>
     <footer class="app-footer"><a href="./privacy.html" id="app-privacy-link">Privacy</a><a href="https://github.com/bergcapital/YLDX-Wallet-Web" target="_blank" rel="noopener noreferrer" id="app-source-link">Open source ↗</a></footer>
@@ -98,7 +100,7 @@
 </div>
 <aside class="app-context-panel" aria-label="Workspace information">
   <div class="app-context-heading"><span class="app-eyebrow">YLDX / TERMINAL</span><span class="app-network">WEB + MINI APP</span></div>
-  <article class="app-context-card"><span class="app-eyebrow" id="app-context-network-label">СЕТЬ ПЕРЕВОДОВ</span><h2>TON testnet</h2><div class="app-terminal-lines"><div><span>Network</span><strong>−3</strong></div><div><span id="app-context-custody-label">Подпись</span><strong id="app-context-custody">Внешний кошелёк</strong></div><div><span id="app-context-balance-label">Баланс</span><strong id="app-context-balance" data-balance-state="disconnected" data-balance-currency="TON">0 TON</strong></div><div><span id="app-context-history-label">Локальные записи</span><strong id="app-context-history">0</strong></div></div><p id="app-context-balance-observation" class="app-muted">Wallet not connected. Connect it to see the balance.</p></article>
+  <article class="app-context-card"><span class="app-eyebrow" id="app-context-network-label">СЕТЬ ПЕРЕВОДОВ</span><h2>Ethereum / Base / TON</h2><div class="app-terminal-lines" hidden><div><span>Network</span><strong>−3</strong></div><div><span id="app-context-custody-label">Подпись</span><strong id="app-context-custody">Внешний кошелёк</strong></div><div><span id="app-context-balance-label">Баланс</span><strong id="app-context-balance" data-balance-state="disconnected" data-balance-currency="TON">0 TON</strong></div><div><span id="app-context-history-label">Локальные записи</span><strong id="app-context-history">0</strong></div></div><p id="app-context-balance-observation" class="app-muted" hidden>Add an address to view your assets.</p></article>
   <article class="app-context-card"><img class="app-context-brain" src="./defiguru-brain.webp" alt="" width="1000" height="1000"><span class="app-eyebrow">OPEN SOURCE</span><h2 id="app-context-trust-title">Прозрачная основа.</h2><p id="app-context-trust-note">Исходный код открыт. Seed-фразы не вводятся на этой странице. Независимый аудит ещё не завершён.</p><a href="https://github.com/bergcapital/YLDX-Wallet-Web" target="_blank" rel="noopener noreferrer">GitHub ↗</a></article>
 </aside>
 </div>

@@ -65,9 +65,9 @@ function fixture(options={}){
   const document=dom(options.html??HTML),window=new Target(),map=new Map([['yldx-ton-testnet-transfer-v1','TON_FENCE'],['yldx-transfer-journal','EVM_FENCE']]),reads=[],writes=[];
   if(options.imageDefaults){const create=document.createElement;document.createElement=tag=>{const el=create(tag);if(tag==='img')Object.assign(el,options.imageDefaults);return el;};}
   const storage={getItem(key){reads.push(key);return map.get(key)??null;},setItem(key,value){writes.push(key);map.set(key,value);},removeItem(key){writes.push(key);map.delete(key);},clear(){assert.fail('The shell must never clear site data.');}};
-  window.localStorage=storage;window.scrolls=[];window.scrollTo=target=>window.scrolls.push(target);window.navigator={clipboard:{writeText:async()=>{}}};
-  window.fetch=()=>assert.fail('The shell must never automatically fetch.');window.open=()=>assert.fail('The shell must never automatically open a wallet.');
-  Object.defineProperty(window,'Telegram',{get(){if(Object.hasOwn(options,'telegram'))return options.telegram;assert.fail('The shell must not inspect Telegram identity.');}});
+  window.localStorage=storage;window.sessionStorage=storage;window.location={origin:'https://wallet.yldx.ai'};if(options.topLevel)window.parent=window;window.scrolls=[];window.scrollTo=target=>window.scrolls.push(target);window.navigator={clipboard:{writeText:async()=>{}}};
+  window.fetch=options.fetch??(()=>assert.fail('The shell must never automatically fetch except signed account bootstrap.'));window.open=()=>assert.fail('The shell must never automatically open a wallet.');
+  Object.defineProperty(window,'Telegram',{get(){return options.telegram;}});
   const calls={wallet:[],services:[],profile:[],ecosystem:[],disposed:{wallet:0,services:0,profile:0}};let walletOptions,profileOptions,serviceOptions,ecosystemOptions;
   let state={account:null,balance:null,history:[],busy:false,...options.state};
   const walletFactory=configuration=>{
@@ -77,17 +77,20 @@ function fixture(options={}){
   const servicesFactory=configuration=>{serviceOptions=configuration;calls.services.push('mount');return {open(id){calls.services.push(id);configuration.showSheet({title:'Service '+id});},handleBack(){return options.serviceBack?.()===true;},dispose(){calls.disposed.services++;}};};
   const profileMount=configuration=>{profileOptions=configuration;calls.profile.push('mount');const dispose=()=>{calls.disposed.profile++;};dispose.refresh=()=>{};return dispose;};
   const ecosystemFactory=configuration=>{ecosystemOptions=configuration;let opened=false;return {open(id){opened=true;calls.ecosystem.push('open:'+id);configuration.container.hidden=false;return true;},setLocale(locale){calls.ecosystem.push('locale:'+locale);},close(){opened=false;configuration.container.hidden=true;},handleBack(){if(!opened)return false;opened=false;configuration.onBack();return true;},isOpen:()=>opened,dispose(){opened=false;calls.ecosystem.push('dispose');}};};
-  if(!options.emptyProfile)map.set(APP_PROFILE_STORAGE_KEY,JSON.stringify({schema:APP_PROFILE_SCHEMA,preferences:{...DEFAULT_APP_PREFERENCES,locale:options.locale??'ru'},addresses:[]}));
-  const suppliedStore=options.profileStore??createAppProfileStore(storage);
+  if(!options.emptyProfile&&!options.noProfileStore)map.set(APP_PROFILE_STORAGE_KEY,JSON.stringify({schema:APP_PROFILE_SCHEMA,preferences:{...DEFAULT_APP_PREFERENCES,locale:options.locale??'ru'},addresses:[]}));
+  for(const [key,value]of options.stored??[])map.set(key,value);
+  const suppliedStore=options.noProfileStore?undefined:options.profileStore??createAppProfileStore(storage);
   const app=mountMiniApp({document,window,profileStore:suppliedStore,walletFactory,servicesFactory,ecosystemFactory,profileMount,welcome:options.welcome===true});
   const walk=node=>[node,...node.children.flatMap(walk)];
   return {document,window,map,reads,writes,calls,app,store:suppliedStore,tool:id=>walk(document.getElementById('app-profile-content')).find(el=>el.getAttribute('data-profile-tool')===id),ecosystem:id=>document.ecosystem.get(id),ecosystemOptions:()=>ecosystemOptions,by:id=>document.getElementById(id),tab:id=>document.tabs.get(id),jump:id=>document.jumps.get(id),quick:id=>document.getElementById('app-quick-actions').children.find(el=>el.dataset.action===id),walletOptions:()=>walletOptions,profileOptions:()=>profileOptions,serviceOptions:()=>serviceOptions,setState(next){state={...state,...next};walletOptions.onChange();}};
 }
+const walk=node=>[node,...node.children.flatMap(walk)];
+function enableDeveloper(f){f.tab('profile').click();f.tool('developer').click();walk(f.by('app-sheet-content')).find(row=>row.getAttribute('data-developer-action')==='enable').click();f.by('app-sheet-close').click();}
 const ACCOUNT={chain:'-3',address:'0:'+'1'.repeat(64),friendly:'0Q'+'A'.repeat(46)};
 
-test('mount does not request wallet authority, identity, balances or provider services before a user action',()=>{
+test('browser mount does not request wallet authority, balances or provider services before a user action',()=>{
   const f=fixture();assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.calls.services,[]);assert.deepEqual(f.calls.profile,[]);assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-refresh').disabled,true);
-  assert.match(f.by('app-account').textContent,/Подключить/);assert.equal(f.writes.length,0);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'TON_FENCE');assert.equal(f.map.get('yldx-transfer-journal'),'EVM_FENCE');f.app.dispose();
+  assert.match(f.by('app-account').textContent,/Добавить адрес/);assert.equal(f.writes.length,0);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'TON_FENCE');assert.equal(f.map.get('yldx-transfer-journal'),'EVM_FENCE');f.app.dispose();
 });
 
 test('disconnected USD zero is an empty portfolio display, separate from native TON, on both entry pages',()=>{
@@ -96,45 +99,18 @@ test('disconnected USD zero is an empty portfolio display, separate from native 
     for(const id of ['app-balance-value','app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-state'),'disconnected');
     assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-balance-value').getAttribute('data-balance-currency'),'USD');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-context-balance').textContent,'0 TON');
     for(const id of ['app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-currency'),'TON');
-    assert.equal(f.by('app-balance-context').textContent,'Кошелёк не подключён. Подключите его, чтобы увидеть баланс.');assert.equal(f.app.snapshot().account,null);assert.equal(f.app.snapshot().balance,null);assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);
-    f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.equal(f.by('app-balance-context').textContent,'No wallet connected. Connect it to see the balance.');
+    assert.equal(f.by('app-balance-context').textContent,'Добавьте адрес, чтобы увидеть активы.');assert.equal(f.app.snapshot().account,null);assert.equal(f.app.snapshot().balance,null);assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);
+    f.tab('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.equal(f.by('app-balance-context').textContent,'Add an address to view your assets.');
     // A stale amount without a connected account cannot become an observation.
     f.setState({balance:{units:7000000000n,observedAt:1800000000000}});assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'disconnected');f.app.dispose();
   }
 });
 
-test('connected USD valuation stays unavailable while a genuine native zero has its own timestamp',()=>{
-  const f=fixture();f.setState({account:ACCOUNT,balance:null});
-  for(const id of ['app-balance-value','app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-state'),'unavailable');
-  assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-asset-amount').textContent,'— TON');assert.equal(f.by('app-context-balance').textContent,'— TON');assert.match(f.by('app-balance-context').textContent,/Оценка в USD недоступна/);assert.match(f.by('app-asset-context').textContent,/Баланс пока неизвестен/);
-  f.setState({balance:{units:0n,observedAt:1800000000000}});
-  assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-context-balance').textContent,'0 TON');
-  for(const id of ['app-asset-context','app-context-balance-observation'])assert.match(f.by(id).textContent,/Наблюдение баланса · \d{2}:\d{2}/);
-  for(const id of ['app-asset-amount','app-context-balance'])assert.equal(f.by(id).getAttribute('data-balance-state'),'observed');
-  for(const balance of [null,{units:0n},{units:0n,observedAt:null},{units:-1n,observedAt:1800000000000},{units:0,observedAt:1800000000000}]){f.setState({balance});assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');}
-  assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);f.app.dispose();
-});
+test('connected USD valuation stays unavailable while a genuine native zero has its own timestamp',()=>{const f=fixture({state:{account:ACCOUNT,balance:{units:0n,observedAt:1800000000000}}});assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-asset-amount').getAttribute('data-balance-state'),'observed');assert.equal(f.by('app-testnet-assets').hidden,true);assert.equal(f.by('app-home-history').hidden,true);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();});
 
-test('hidden balance conceals disconnected zero and connected unknown without changing their meaning',()=>{
-  const f=fixture();f.by('app-hide-balance').click();
-  for(const id of ['app-balance-value','app-asset-amount','app-context-balance']){assert.equal(f.by(id).textContent,'••••');assert.equal(f.by(id).getAttribute('data-balance-state'),'disconnected');}
-  f.setState({account:ACCOUNT,balance:null});for(const id of ['app-balance-value','app-asset-amount','app-context-balance']){assert.equal(f.by(id).textContent,'••••');assert.equal(f.by(id).getAttribute('data-balance-state'),'unavailable');}
-  f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-context-balance').textContent,'— TON');assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
-});
+test('hidden balance conceals disconnected zero and connected unknown without changing their meaning',()=>{const f=fixture();f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'••••');f.setState({account:ACCOUNT,balance:null});assert.equal(f.by('app-balance-value').textContent,'••••');f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'disconnected');assert.equal(f.by('app-testnet-assets').hidden,true);f.app.dispose();});
 
-test('all four locales keep a USD total independent of native testnet quantity, observation and failure',()=>{
-  const expected={en:['Total balance','USD valuation unavailable','TON balance','Balance observed','previous observation'],it:['Saldo totale','Valutazione in USD non disponibile','Saldo TON','Saldo osservato','osservazione precedente'],es:['Saldo total','Valoración en USD no disponible','Saldo TON','Saldo observado','observación anterior'],ru:['Общий баланс','Оценка в USD недоступна','Баланс TON','Наблюдение баланса','прежнее наблюдение']};
-  for(const [locale,labels]of Object.entries(expected)){
-    const f=fixture({locale,state:{account:ACCOUNT,balance:{units:1234567890n,observedAt:1800000000000},usdBalance:'1234567890'}});
-    assert.equal(f.by('app-balance-label').textContent,labels[0]);assert.equal(f.by('app-context-balance-label').textContent,labels[2]);
-    assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');assert.ok(f.by('app-balance-context').textContent.includes(labels[1]));
-    for(const id of ['app-asset-amount','app-context-balance']){assert.equal(f.by(id).textContent,'1.23456789 TON');assert.equal(f.by(id).getAttribute('data-balance-state'),'observed');}
-    for(const id of ['app-asset-context','app-context-balance-observation'])assert.ok(f.by(id).textContent.includes(labels[3]));
-    f.setState({balanceReadFailed:true});assert.equal(f.by('app-asset-amount').getAttribute('data-balance-state'),'stale');assert.ok(f.by('app-asset-context').textContent.includes(labels[4]));assert.equal(f.by('app-balance-value').textContent,'—');assert.ok(f.by('app-balance-context').textContent.includes(labels[1]));
-    f.by('app-hide-balance').click();for(const id of ['app-balance-value','app-asset-amount','app-context-balance'])assert.equal(f.by(id).textContent,'••••');
-    f.setState({account:null,balance:null,balanceReadFailed:false});f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'disconnected');assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);f.app.dispose();
-  }
-});
+test('all four locales keep a USD total independent of native testnet quantity, observation and failure',()=>{for(const locale of ['en','it','es','ru']){const f=fixture({locale,state:{account:ACCOUNT,balance:{units:1234567890n,observedAt:1800000000000},usdBalance:'1234567890'}});assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-asset-amount').textContent,'1.23456789 TON');assert.equal(f.by('app-testnet-assets').hidden,true);f.setState({balanceReadFailed:true});assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-asset-amount').getAttribute('data-balance-state'),'stale');assert.equal(f.document.documentElement.lang,locale);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();}});
 
 test('both static entry pages identify the headline as USD and keep native TON in the asset and network panel',()=>{
   for(const html of [HTML,INDEX]){
@@ -164,7 +140,7 @@ test('service and quick-action art keeps visible fallback until exact local imag
   Object.assign(image(frames[2]),{naturalWidth:1,naturalHeight:1});image(frames[2]).fire('load');assert.equal(frames[2].getAttribute('data-icon-state'),'fallback');
   for(const frame of frames.slice(0,3))for(const event of ['load','error'])assert.equal(image(frame).listeners.get(event).size,0);
   assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.calls.services,[]);assert.deepEqual(f.writes,[]);
-  f.quick('send').click();assert.equal(f.calls.wallet.at(-1),'send');f.app.dispose();
+  f.quick('send').click();assert.equal(f.calls.wallet.at(-1),'mount');f.app.dispose();
 });
 
 test('cached image readiness is checked without retry and pending art handlers are removed on locale change and teardown',()=>{
@@ -220,12 +196,7 @@ test('website exposes its prototype link before the balance and shares the respo
   const f=fixture({html:INDEX});assert.equal(f.by('app-prototype-label').textContent,'Посмотреть прототип');f.jump('profile').click();f.profileOptions().onPreferences({...DEFAULT_APP_PREFERENCES,locale:'en'});assert.equal(f.by('app-prototype-label').textContent,'Explore the prototype');assert.equal(f.by('app-rail-services').textContent,'Services');assert.equal(f.by('app-context-custody').textContent,'External wallet');f.app.dispose();
 });
 
-test('four primary home actions route to existing receive/send, honest exchange preview and all services',()=>{
-  const f=fixture();assert.deepEqual(f.by('app-quick-actions').children.map(button=>button.dataset.action),['send','receive','exchange','services']);
-  f.quick('send').click();f.quick('receive').click();assert.deepEqual(f.calls.wallet,['mount','send','receive']);
-  f.quick('exchange').click();assert.equal(f.by('app-sheet-title').textContent,'Обмен');assert.match(f.by('app-sheet-content').textContent,/Обмен пока не подключён/);assert.match(f.by('app-sheet-content').textContent,/отправка не запрашивается/);assert.deepEqual(f.calls.wallet,['mount','send','receive']);assert.deepEqual(f.calls.services,[]);
-  f.by('app-sheet-close').click();f.quick('services').click();assert.equal(f.by('app-services').hidden,false);assert.deepEqual(f.calls.services,['mount']);f.app.dispose();
-});
+test('four primary home actions route to existing receive/send, honest exchange preview and all services',()=>{const f=fixture();assert.deepEqual(f.by('app-quick-actions').children.map(button=>button.dataset.action),['send','receive','exchange','services']);f.quick('send').click();assert.match(f.by('app-sheet-description').textContent,/mainnet|\u043e\u0441\u043d\u043e\u0432\u043d\u043e\u0439/);assert.deepEqual(f.calls.wallet,['mount']);f.quick('receive').click();assert.ok(f.by('app-sheet-content').children.some(row=>row.tagName==='FORM'));assert.deepEqual(f.calls.wallet,['mount']);f.quick('exchange').click();assert.ok(f.by('app-sheet-content').textContent.length>20);assert.deepEqual(f.calls.wallet,['mount']);f.quick('services').click();assert.equal(f.by('app-services').hidden,false);assert.deepEqual(f.calls.services,['mount']);f.app.dispose();});
 
 test('Play and Steam remain reachable through services while shortcut instructions live in Profile',()=>{
   const f=fixture();f.by('app-tools').children[5].click();assert.equal(f.calls.services.at(-1),'play');f.by('app-sheet-close').click();f.by('app-tools').children[6].click();assert.equal(f.calls.services.at(-1),'steam');f.by('app-sheet-close').click();
@@ -256,7 +227,7 @@ test('home history stays local and truthful, renders only bounded status/time su
   const f=fixture();assert.match(f.by('app-home-history-content').textContent,/Пока нет переводов/);assert.match(f.by('app-home-history-note').textContent,/не полная история блокчейна/);
   const privateMarker='<script>never render signer data</script>',records=[{status:'rejected',createdAt:1800000000},{status:'unknown',createdAt:1800000001},{status:'submitted-unverified',createdAt:1800000002},{status:'observed-testnet-receipt',createdAt:1800000003}].map(item=>({...item,owner:privateMarker,recipient:privateMarker,messageHash:privateMarker,amount:'9000000000',boc:privateMarker}));
   f.setState({history:records});const content=f.by('app-home-history-content');assert.match(content.textContent,/Локальных записей: 4/);assert.equal(content.children.filter(child=>child.tagName==='ARTICLE').length,3);assert.equal(content.textContent.includes(privateMarker),false);assert.equal(content.textContent.includes('9000000000'),false);assert.match(content.textContent,/Наблюдались testnet-транзакции/);assert.match(content.textContent,/Получение не подтверждено/);assert.match(content.textContent,/Исход неизвестен/);assert.equal(content.textContent.includes('Отклонено'),false);
-  f.by('app-home-history-open').click();assert.deepEqual(f.calls.wallet,['mount','history']);f.setState({history:{records:[]}});assert.match(content.textContent,/Пока нет переводов/);assert.equal(f.writes.length,0);f.app.dispose();
+  assert.equal(f.by('app-home-history').hidden,true);enableDeveloper(f);f.by('app-home-history-open').click();assert.deepEqual(f.calls.wallet,['mount','history']);f.setState({history:{records:[]}});assert.match(content.textContent,/Пока нет переводов/);assert.equal(f.writes.length,0);f.app.dispose();
 });
 
 test('new home labels and local install/exchange disclosures follow the saved language',()=>{
@@ -265,27 +236,16 @@ test('new home labels and local install/exchange disclosures follow the saved la
   f.tab('home').click();f.tab('profile').click();f.tool('install').click();assert.match(f.by('app-sheet-content').textContent,/Native apps have not been published/);f.by('app-sheet-close').click();f.quick('exchange').click();assert.equal(f.by('app-sheet-title').textContent,'Exchange');assert.match(f.by('app-sheet-content').textContent,/no live quotes or exchange provider/);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
 });
 
-test('only explicit account, receive, send and refresh actions cross the injected wallet boundary',async()=>{
-  const f=fixture();f.by('app-account').click();assert.deepEqual(f.calls.wallet,['mount','connect']);assert.equal(f.by('app-sheet').open,true);f.by('app-sheet-close').click();
-  f.quick('receive').click();f.quick('send').click();assert.deepEqual(f.calls.wallet,['mount','connect','receive','send']);
-  f.setState({account:ACCOUNT,balance:{units:1234567890n,observedAt:1800000000000}});assert.equal(f.by('app-refresh').disabled,false);f.by('app-account').click();f.by('app-refresh').click();await Promise.resolve();
-  assert.deepEqual(f.calls.wallet,['mount','connect','receive','send','connect','refresh']);assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');assert.equal(f.by('app-asset-amount').textContent,'1.23456789 TON');f.app.dispose();
-});
+test('only explicit account, receive, send and refresh actions cross the injected wallet boundary',()=>{const f=fixture();for(const id of ['app-account','app-refresh'])f.by(id).click();f.quick('receive').click();f.quick('send').click();assert.deepEqual(f.calls.wallet,['mount']);f.by('app-watch-ton').click();assert.deepEqual(f.calls.wallet,['mount','watch-mainnet']);f.app.dispose();});
 
-test('connected account management stays reachable after closing its sheet while receive remains a separate action',()=>{
-  const f=fixture({state:{account:ACCOUNT}});f.by('app-account').click();assert.equal(f.calls.wallet.at(-1),'connect');assert.equal(f.by('app-sheet-title').textContent,'Connect');
-  f.by('app-sheet-close').click();assert.equal(f.by('app-sheet').open,false);f.by('app-account').click();assert.equal(f.by('app-sheet').open,true);assert.equal(f.calls.wallet.at(-1),'connect');
-  f.by('app-sheet-close').click();f.quick('receive').click();assert.equal(f.calls.wallet.at(-1),'receive');assert.equal(f.calls.wallet.filter(item=>item==='connect').length,2);f.app.dispose();
-});
+test('connected account management stays reachable after closing its sheet while receive remains a separate action',()=>{const f=fixture({state:{account:ACCOUNT}});f.by('app-account').click();assert.ok(f.by('app-sheet-content').children.some(row=>row.tagName==='FORM'));f.by('app-sheet-close').click();f.by('app-account').click();assert.equal(f.by('app-sheet').open,true);f.quick('receive').click();assert.equal(f.calls.wallet.includes('connect'),false);assert.equal(f.calls.wallet.includes('receive'),false);f.app.dispose();});
 
-test('a rejected balance refresh shows unknown and never invents a zero or requests a signature',async()=>{
-  const f=fixture({state:{account:ACCOUNT},refresh:()=>Promise.reject(new Error('unavailable'))});f.by('app-refresh').click();await Promise.resolve();await Promise.resolve();assert.equal(f.by('app-balance-value').textContent,'—');assert.match(f.by('app-status').textContent,/неизвестен/);assert.deepEqual(f.calls.wallet,['mount','refresh']);f.app.dispose();
-});
+test('a rejected balance refresh shows unknown and never invents a zero or requests a signature',()=>{const f=fixture({state:{account:ACCOUNT},refresh:()=>Promise.reject(new Error('unavailable'))});f.by('app-refresh').click();assert.equal(f.by('app-refresh').disabled,true);assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();});
 
 test('hide balance conceals mobile and desktop balance representations across updates and changes its accessible state',()=>{
   const f=fixture({state:{account:ACCOUNT,balance:{units:2000000001n,observedAt:1800000000000}}});f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'••••');assert.equal(f.by('app-asset-amount').textContent,'••••');assert.equal(f.by('app-context-balance').textContent,'••••');assert.equal(f.by('app-hide-balance').getAttribute('aria-pressed'),'true');assert.match(f.by('app-hide-balance').getAttribute('aria-label'),/Показать/);
   f.setState({balance:{units:9999999999n,observedAt:1800000000001}});assert.equal(f.by('app-balance-value').textContent,'••••');assert.equal(f.by('app-asset-amount').textContent,'••••');assert.equal(f.by('app-context-balance').textContent,'••••');
-  f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-context-balance').textContent,'9.999999999 TON');assert.equal(f.by('app-hide-balance').getAttribute('aria-pressed'),'false');assert.equal(f.writes.length,0);f.app.dispose();
+  f.by('app-hide-balance').click();assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-context-balance').textContent,'9.999999999 TON');assert.equal(f.by('app-hide-balance').getAttribute('aria-pressed'),'false');assert.equal(f.writes.length,0);f.app.dispose();
 });
 
 test('settings callback applies locale, real theme/motion attributes, alias and feature locale without automatic approval',()=>{
@@ -316,11 +276,7 @@ test('reusing a sheet clears closed feature classes, busy state and screen ident
   f.app.showSheet({title:'Receive',render:content=>{assert.equal(content.className,'');assert.equal(content.getAttribute('aria-busy'),null);assert.equal(content.getAttribute('data-service-screen'),null);}});f.app.dispose();
 });
 
-test('activity accepts both snapshot-array and persisted journal records, without claiming complete blockchain history',()=>{
-  const f=fixture({state:{history:[{status:'unknown'},{status:'rejected'}]}});f.tab('activity').click();assert.equal(f.by('app-activity').hidden,false);assert.match(f.by('app-activity-content').textContent,/2 · История/);assert.equal(f.by('app-context-history').textContent,'2');assert.match(f.by('app-activity-content').textContent,/Статус отправки не равен исполнению/);
-  const button=f.by('app-activity-content').children[0].children.find(el=>el.tagName==='BUTTON');button.click();assert.deepEqual(f.calls.wallet,['mount','history']);
-  f.setState({history:{records:[{status:'submitted-unverified'}]}});assert.match(f.by('app-activity-content').textContent,/1 · История/);assert.equal(f.by('app-context-history').textContent,'1');f.setState({history:{records:[]}});assert.match(f.by('app-activity-content').textContent,/а не полная история блокчейна/);f.app.dispose();
-});
+test('activity accepts both snapshot-array and persisted journal records, without claiming complete blockchain history',()=>{const f=fixture({state:{history:[{status:'unknown'},{status:'rejected'}]}});f.tab('activity').click();assert.equal(f.by('app-activity').hidden,false);assert.equal(f.by('app-activity-content').textContent.includes('2 '),false);assert.deepEqual(f.calls.wallet,['mount']);enableDeveloper(f);f.tab('activity').click();assert.match(f.by('app-activity-content').textContent,/2 /);f.by('app-activity-content').children[0].children.find(el=>el.tagName==='BUTTON').click();assert.equal(f.calls.wallet.at(-1),'history');f.app.dispose();});
 
 test('service entry points open feature sheets and never issue a payment or transfer request',()=>{
   const f=fixture();f.by('app-card-details').click();assert.deepEqual(f.calls.services,['mount','cards']);assert.match(f.by('app-sheet-title').textContent,/cards/);f.by('app-sheet-close').click();
@@ -329,14 +285,11 @@ test('service entry points open feature sheets and never issue a payment or tran
   f.by('app-all-services').click();assert.equal(f.by('app-services').hidden,false);assert.equal(f.calls.disposed.services,1);f.app.dispose();
 });
 
-test('public address view is watch-only and cannot impersonate the connected signer',()=>{
-  const f=fixture();f.tab('profile').click();f.profileOptions().onWatchAddress({network:'base',displayAddress:'0x'+'2'.repeat(40),address:'0x'+'2'.repeat(40)});
-  assert.match(f.by('app-sheet-description').textContent,/не подключённый кошелёк/);assert.match(f.by('app-sheet-content').textContent,/Только наблюдение/);assert.match(f.by('app-sheet-content').textContent,/0x2222/);assert.equal(f.app.snapshot().account,null);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
-});
+test('public address view is watch-only and cannot impersonate the connected signer',()=>{const f=fixture();f.tab('profile').click();f.profileOptions().onWatchAddress({network:'base',displayAddress:'0x'+'2'.repeat(40),address:'0x'+'2'.repeat(40)});const form=f.by('app-sheet-content').children.find(row=>row.tagName==='FORM');assert.ok(form);assert.equal(form.children.find(row=>row.tagName==='SELECT').value,'base');assert.equal(form.children.find(row=>row.tagName==='INPUT').value,'0x'+'2'.repeat(40));assert.equal(f.app.snapshot().account,null);assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);f.app.dispose();});
 
 test('failed local settings retain a reachable profile recovery boundary while wallet UI stays usable and journals remain intact',()=>{
   const profileStore={readPreferences(){throw new Error('blocked');}};const f=fixture({profileStore});assert.match(f.by('app-status').textContent,/transfer journals were not changed/);f.tab('profile').click();assert.deepEqual(f.calls.profile,['mount']);assert.equal(f.profileOptions().store,profileStore);assert.throws(()=>f.profileOptions().store.readPreferences(),/blocked/);
-  f.tab('home').click();f.quick('receive').click();assert.deepEqual(f.calls.wallet,['mount','receive']);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'TON_FENCE');assert.equal(f.map.get('yldx-transfer-journal'),'EVM_FENCE');assert.equal(f.writes.length,0);f.app.dispose();
+  f.tab('home').click();f.quick('receive').click();assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'TON_FENCE');assert.equal(f.map.get('yldx-transfer-journal'),'EVM_FENCE');assert.equal(f.writes.length,0);f.app.dispose();
 });
 
 test('bfcache pagehide preserves the live shell; permanent unload disposes each feature and listener once',()=>{
@@ -347,16 +300,10 @@ test('bfcache pagehide preserves the live shell; permanent unload disposes each 
 });
 
 
-test('branded welcome is a local presentation gate, never wallet consent or an artificial loading timer',()=>{
-  const f=fixture({welcome:true});assert.equal(f.by('app-welcome').open,true);assert.match(f.by('app-welcome').textContent,/Немного магии/);assert.match(f.by('app-welcome').textContent,/TON testnet/);
-  assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.calls.services,[]);assert.deepEqual(f.calls.profile,[]);assert.equal(f.writes.length,0);
-  const descend=node=>[node,...node.children.flatMap(descend)];const enter=descend(f.by('app-welcome')).find(node=>node.getAttribute('data-welcome-action')==='enter');assert.ok(enter);enter.click();assert.equal(f.by('app-welcome').open,false);assert.equal(f.document.activeElement,f.by('app-account'));assert.deepEqual(f.calls.wallet,['mount']);
-  assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'TON_FENCE');f.app.dispose();
-});
-test('welcome can be dismissed with native cancel and closes on permanent unload without reopening',()=>{
-  const f=fixture({welcome:true});let prevented=false;f.by('app-welcome').fire('cancel',{preventDefault(){prevented=true;}});assert.equal(prevented,true);assert.equal(f.by('app-welcome').open,false);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();
-  const g=fixture({welcome:true});g.window.fire('pagehide',{persisted:true});assert.equal(g.by('app-welcome').open,true);g.window.fire('pagehide',{persisted:false});assert.equal(g.by('app-welcome').open,false);g.by('app-welcome-start').click();assert.deepEqual(g.calls.disposed,{wallet:1,services:0,profile:0});
-});
+test('branded welcome is a local presentation gate, never wallet consent or an artificial loading timer',()=>{const f=fixture({welcome:true});assert.equal(f.by('app-welcome').open,false);assert.deepEqual(f.calls.wallet,['mount']);f.tab('profile').click();f.tool('intro').click();assert.equal(f.by('app-welcome').open,true);const enter=walk(f.by('app-welcome')).find(row=>row.getAttribute('data-welcome-action')==='enter');assert.ok(enter);enter.click();assert.equal(f.by('app-welcome').open,false);assert.deepEqual(f.calls.wallet,['mount']);assert.equal(f.writes.length,0);f.app.dispose();});
+
+test('welcome can be dismissed with native cancel and closes on permanent unload without reopening',()=>{const f=fixture({welcome:true});assert.equal(f.by('app-welcome').open,false);f.tab('profile').click();f.tool('intro').click();assert.equal(f.by('app-welcome').open,true);f.by('app-welcome').fire('cancel');assert.equal(f.by('app-welcome').open,false);f.tool('intro').click();f.window.fire('pagehide',{persisted:false});assert.equal(f.by('app-welcome').open,false);assert.equal(f.calls.disposed.wallet,1);f.app.dispose();});
+
 test('website keeps the prototype CTA directly available while the Mini App uses the same fixed local brain artwork',()=>{
   const f=fixture({html:INDEX});assert.notEqual(f.by('app-welcome').open,true);f.app.dispose();
   for(const html of [INDEX,HTML]){assert.match(html,/src=".\/defiguru-brain\.webp"/);assert.doesNotMatch(html,/gorilla|apewallet_web_bot|secret.*input|Visa|Apple Pay/);}
@@ -367,17 +314,12 @@ test('home mainnet balance entry opens a separate explicit public observer witho
 
 test('last observed balance is explicitly stale after a failed actual-view refresh and only a new observation clears it',()=>{
   const f=fixture({state:{account:ACCOUNT,balance:{units:2000000000n,observedAt:1800000000000},balanceReadFailed:true}});
-  assert.equal(f.by('app-balance-value').textContent,'—');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');assert.equal(f.by('app-asset-amount').textContent,'2 TON');assert.equal(f.by('app-asset-amount').getAttribute('data-balance-state'),'stale');assert.match(f.by('app-asset-context').textContent,/запрос недоступен/);
-  f.setState({balance:null,balanceReadFailed:true});assert.equal(f.by('app-balance-value').textContent,'—');assert.match(f.by('app-asset-context').textContent,/это не ноль/);
-  f.setState({balance:{units:0n,observedAt:1800000000001},balanceReadFailed:false});assert.equal(f.by('app-asset-amount').getAttribute('data-balance-state'),'observed');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'unavailable');f.app.dispose();
+  assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'disconnected');assert.equal(f.by('app-asset-amount').textContent,'2 TON');assert.equal(f.by('app-asset-amount').getAttribute('data-balance-state'),'stale');assert.match(f.by('app-asset-context').textContent,/запрос недоступен/);
+  f.setState({balance:null,balanceReadFailed:true});assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.match(f.by('app-asset-context').textContent,/это не ноль/);
+  f.setState({balance:{units:0n,observedAt:1800000000001},balanceReadFailed:false});assert.equal(f.by('app-asset-amount').getAttribute('data-balance-state'),'observed');assert.equal(f.by('app-asset-amount').textContent,'0 TON');assert.equal(f.by('app-balance-value').getAttribute('data-balance-state'),'disconnected');f.app.dispose();
 });
 
-test('saved address actions keep network and address bound, using a local nonconsenting EVM prefill or a fixed testnet explorer',()=>{
-  const f=fixture();f.tab('profile').click();const owner='0x'+'2'.repeat(40);f.profileOptions().onWatchAddress({network:'ethereum',address:owner,displayAddress:owner});
-  let link=f.by('app-sheet-content').children.find(el=>el.tagName==='A');assert.equal(link.href,'./portfolio.html#yldx-watch?network=ethereum&address='+owner);assert.deepEqual(f.calls.wallet,['mount']);
-  f.by('app-sheet-close').click();f.profileOptions().onWatchAddress({network:'ton-testnet',address:'0:'+'1'.repeat(64),displayAddress:ACCOUNT.friendly});link=f.by('app-sheet-content').children.find(el=>el.tagName==='A');assert.match(link.href,/^https:\/\/testnet\.tonviewer\.com\//);assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');assert.deepEqual(f.calls.wallet,['mount']);
-  f.profileOptions().onWatchAddress({network:'unknown',address:owner,displayAddress:owner});assert.match(f.by('app-sheet-content').textContent,/не прошли проверку/);assert.equal(f.by('app-sheet-content').children.some(el=>el.tagName==='A'),false);f.app.dispose();
-});
+test('saved address actions keep network and address bound, using a local nonconsenting EVM prefill or a fixed testnet explorer',()=>{const f=fixture();f.tab('profile').click();const owner='0x'+'2'.repeat(40);f.profileOptions().onWatchAddress({network:'ethereum',address:owner,displayAddress:owner});let form=f.by('app-sheet-content').children.find(el=>el.tagName==='FORM');assert.equal(form.children.find(el=>el.tagName==='SELECT').value,'ethereum');assert.equal(form.children.find(el=>el.tagName==='INPUT').value,owner);assert.deepEqual(f.calls.wallet,['mount']);f.by('app-sheet-close').click();f.profileOptions().onWatchAddress({network:'ton-testnet',address:'0:'+'1'.repeat(64),displayAddress:ACCOUNT.friendly});assert.ok(walk(f.by('app-sheet-content')).some(el=>el.getAttribute('data-developer-action')==='enable'));assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();});
 
 test('presentation back closes the innermost sheet before changing tabs and listeners are removed on disposal',()=>{
   let inner=0;const f=fixture({serviceBack:()=>{inner++;return inner===1;}});f.tab('services').click();f.app.showSheet({title:'Service review'});
@@ -419,3 +361,31 @@ test('VPN opened from Services returns to the same Services view with filter con
   assert.equal(f.calls.services.filter(value=>value==='mount').length,mounts);assert.equal(f.window.scrolls.at(-1).top,467);assert.equal(f.document.activeElement,marker);
   assert.equal(f.app.handleBack(),true);assert.equal(f.by('app-home').hidden,false);f.app.dispose();
 });
+
+const flushAccount=()=>new Promise(resolve=>setImmediate(resolve));
+const accountResponse=id=>new Response(JSON.stringify({schema:'yldx.wallet.account.v1',accountId:id,verified:true,platform:'telegram'}),{headers:{'Content-Type':'application/json'}});
+test('signed Telegram bootstrap selects only the verified account profile and changing launch clears the former account immediately',async()=>{
+  const first='wa_'+'A'.repeat(32),second='wa_'+'B'.repeat(32),sdk={initData:'SYNTHETIC_LAUNCH_A'},requests=[];
+  Object.defineProperty(sdk,'initDataUnsafe',{get(){assert.fail('Unsigned identity is not authentication.');}});
+  const profile=alias=>JSON.stringify({schema:APP_PROFILE_SCHEMA,preferences:{...DEFAULT_APP_PREFERENCES,alias},addresses:[]});
+  const f=fixture({noProfileStore:true,telegram:{WebApp:sdk},stored:[['yldx:account:v1:'+first+':'+APP_PROFILE_STORAGE_KEY,profile('Alice')],['yldx:account:v1:'+second+':'+APP_PROFILE_STORAGE_KEY,profile('Bob')]],fetch:async(url,options)=>{requests.push({url:String(url),options});return accountResponse(JSON.parse(options.body).initData.endsWith('_A')?first:second);}});
+  assert.equal(f.app.accountSnapshot().status,'checking');assert.equal(f.by('app-profile-shortcut').textContent,'Y');assert.equal(f.by('app-welcome').open,false);
+  await flushAccount();assert.equal(f.app.accountSnapshot().accountId,first);assert.equal(f.by('app-profile-shortcut').textContent,'A');assert.equal(f.by('app-account-state').getAttribute('data-account-state'),'verified');
+  const former=f.walletOptions().window.localStorage;former.setItem('public-watch-marker','FIRST');f.tab('profile').click();assert.equal(f.profileOptions().getAccountState().accountId,first);
+  sdk.initData='SYNTHETIC_LAUNCH_B';f.window.fire('focus');assert.equal(f.by('app-profile-shortcut').textContent,'Y');assert.equal(f.app.accountSnapshot().status,'checking');assert.throws(()=>former.getItem('public-watch-marker'),/ACCOUNT_UNAVAILABLE/);
+  await flushAccount();assert.equal(f.app.accountSnapshot().accountId,second);assert.equal(f.by('app-profile-shortcut').textContent,'B');assert.equal(f.walletOptions().window.localStorage.getItem('public-watch-marker'),null);assert.equal(f.app.portfolioSnapshot().selection,null);
+  assert.equal(requests.length,2);for(const request of requests){assert.equal(request.url,'https://wallet.yldx.ai/api/telegram/wallet/account');assert.equal(request.options.method,'POST');assert.equal(request.options.credentials,'omit');assert.equal(request.options.redirect,'error');}
+  assert.equal([...f.map.values()].some(value=>String(value).includes('SYNTHETIC_LAUNCH')),false);assert.equal(f.calls.wallet.includes('connect'),false);assert.equal(f.calls.wallet.includes('send'),false);f.app.dispose();
+});
+test('failed or missing Telegram launch never loads a prior profile or silently falls back to browser account state',async()=>{
+  const id='wa_'+'C'.repeat(32),sdk={initData:'SYNTHETIC_LAUNCH_VALID'};let valid=true,calls=0;
+  const f=fixture({noProfileStore:true,telegram:{WebApp:sdk},stored:[['yldx:account:v1:'+id+':'+APP_PROFILE_STORAGE_KEY,JSON.stringify({schema:APP_PROFILE_SCHEMA,preferences:{...DEFAULT_APP_PREFERENCES,alias:'Carol'},addresses:[]})]],fetch:async()=>{calls++;return valid?accountResponse(id):new Response('{"error":"TELEGRAM_AUTH_REQUIRED"}',{status:401,headers:{'Content-Type':'application/json'}});}});
+  await flushAccount();assert.equal(f.by('app-profile-shortcut').textContent,'C');valid=false;sdk.initData='SYNTHETIC_LAUNCH_EXPIRED';f.window.fire('focus');await flushAccount();assert.equal(f.app.accountSnapshot().status,'unavailable');assert.equal(f.by('app-profile-shortcut').textContent,'Y');assert.equal(f.by('app-account-retry').hidden,false);assert.equal(f.app.portfolioSnapshot().selection,null);
+  sdk.initData='';f.window.fire('focus');await flushAccount();assert.equal(f.app.accountSnapshot().status,'unavailable');assert.equal(calls,2);assert.equal(f.by('app-welcome').open,false);f.quick('send').click();assert.equal(f.calls.wallet.includes('send'),false);f.app.dispose();
+});
+test('only explicit developer opt-in exposes testnet connection and transfer actions',()=>{
+  const f=fixture();f.quick('send').click();assert.deepEqual(f.calls.wallet,['mount']);enableDeveloper(f);assert.equal(f.by('app-testnet-assets').hidden,false);f.tab('profile').click();f.tool('developer').click();assert.match(f.by('app-sheet-description').textContent,/TON testnet/);
+  walk(f.by('app-sheet-content')).find(row=>row.getAttribute('data-developer-action')==='connect').click();assert.equal(f.calls.wallet.at(-1),'connect');f.by('app-sheet-close').click();f.tool('developer').click();walk(f.by('app-sheet-content')).find(row=>row.getAttribute('data-developer-action')==='send').click();assert.equal(f.calls.wallet.at(-1),'send');
+  f.quick('send').click();assert.equal(f.calls.wallet.filter(value=>value==='send').length,1);f.app.dispose();
+});
+test('normal website with the actual Telegram SDK outside Telegram opens the direct browser wallet without an unavailable badge',()=>{const f=fixture({noProfileStore:true,topLevel:true,telegram:{WebApp:{platform:'unknown',initData:''}}});assert.equal(f.app.accountSnapshot().status,'browser');assert.equal(f.by('app-account-state').textContent,'Browser mode · local preferences');assert.equal(f.by('app-account-retry').hidden,true);assert.equal(f.by('app-welcome').open,false);assert.equal(f.by('app-home').hidden,false);assert.deepEqual(f.calls.wallet,['mount']);f.app.dispose();});

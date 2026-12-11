@@ -54,40 +54,19 @@ boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval or mainnet signing is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.5.7
+## Integrated Telegram Mini App 0.5.8
 
-The home, services catalogue, service details, profile and activity share the same graphite/violet glass surfaces and original 3D service artwork. Image controls retain a visible fallback during loading and failures. The headline is denominated in USD, separately from native token quantities.
-An empty disconnected portfolio starts at $0.00; connected testnet assets are
-not converted into dollars or treated as an authoritative portfolio valuation.
-Public TON mainnet native balances, indexed jettons and the latest bounded
-account history require separate explicit consent and loads. Canonical card
-preorder counts, Laso public terms and VPN public plans are informational reads;
-they do not activate paid services.
+`/` is the responsive terminal and `/miniapp.html` opens the wallet home directly, without mandatory registration or a welcome dialog. Graphite/violet surfaces, original 3D service artwork, one ecosystem shelf, six internal product pages and English/Italian/Spanish/Russian remain consistent across screens.
 
-`/` is the responsive desktop terminal and `/miniapp.html` is the integrated mobile-first home, services, activity and local
-profile. TON testnet external-wallet selection, balances, receive addresses,
-exact transfer reviews and durable history use the same guarded repository as
-`/ton-wallet.html`. Wallet SDK loading and connections require explicit actions.
-`/portfolio.html` retains the public EVM/LP explorer, without signing authority.
+Inside Telegram, `app-account-session.mjs` sends the signed launch string only to the same-origin `/api/telegram/wallet/account` endpoint. It never saves or logs that string. A successful strict server response selects a separate browser-storage namespace for local preferences/public watch addresses. The backend is private and is not included in this web source snapshot. It validates launch HMAC/freshness and maintains a durable local profile binding. The opaque account ID is an identifier, not a financial credential; new private operations still require authorization. This creates no keys, custody, account funds or payment permission. Browser mode stays separate; failed Telegram verification never falls through to another local identity.
 
-Profile preferences and a chain-bound public address book are stored locally in
-one separate browser key. Resetting that profile never clears transfer journals.
-The existing YLDX card preorder stays at its canonical DeFiGuru module, opened explicitly from Cards; no duplicate checkout or sale ledger is introduced. Its payment and issuance are not validated by these tests. The 30-question DeFi School is local and nonfinancial; its points are not redeemable rewards. Post-task preparation does not establish a funded rewards programme. Other commercial service screens are
-navigation/selection previews: no issuer, banking, eSIM, digital-goods purchase,
-referral rewards or orders are operational. There is no account-authentication
-backend or configured Telegram bot proven by this source release.
+Tokens and DeFi/LP have separate mainnet views. Explicit public Ethereum/Base reads include native ETH and one indexed ERC20 page, then check at most three held contracts using the existing canonical Uniswap v2 verifier. Manual inspection can verify another supported contract. Labels alone never establish an LP identity. Per-asset source/block metadata and fetch time remain separate. Other protocols/NFTs/unexamined pages are not covered. Unknown USD valuation is never replaced with a balance from a merchant/provider account. TON mainnet reads remain explicit. Testnet signing is isolated behind developer opt-in with its real labels preserved.
 
-The original DeFiGuru brain illustration, fifteen-icon 3D service atlas and original YLDX marks share the same separate brand license scope; the welcome screen is local presentation, without automatic wallet consent or artificial loading. Own YLDX visuals and code implement the reference's general navigation patterns;
-no reference artwork, private frames or user data are published. The prior video
-review sampled 28 frames, not every intermediate action. See the
-[screen parity map](docs/APE-SCREEN-PARITY-2026-12-10.md) and
-[acceptance and provider gates](docs/TELEGRAM-INTEGRATED-APP-2026-12-10.md).
+The existing card preorder stays at its canonical DeFiGuru module; no duplicate checkout/ledger is created. Public card terms, preorder aggregates and VPN plans are informational reads. The eSIM country screen uses a fixed same-origin catalogue endpoint and reports unavailable configuration honestly. Paid card/eSIM orders and delivery are not activated by this source release. The 30-question DeFi School is local/nonfinancial; points are not redeemable funds.
 
-The official Telegram SDK is a remote integrity-pinned dependency, with its own
-launch-data handling. The shell uses presentation capabilities only; it does not
-use Telegram identity or send launch/profile data to an account backend. Real
-Telegram iOS/Android, wallet approval, provider and operator acceptance remain
-separate gates. No mainnet authority or store approval is claimed.
+Telegram identity does not prove control of a blockchain address. Seeds/spending keys are not collected on this web page. Real Telegram iOS/Android, wallet signatures, payment/fulfilment and physical-device acceptance remain separate gates; no store approval or completed independent audit is claimed.
+
+Own YLDX visuals implement the reference's general navigation patterns. No reference artwork or private user data are published. See [reference coverage](docs/APE-SCREEN-PARITY-2026-12-10.md) and [scope](docs/SCOPE.md).
 
 ## Historical TON testnet and services candidate 0.3.5
 
