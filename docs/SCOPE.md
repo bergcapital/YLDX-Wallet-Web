@@ -101,3 +101,7 @@ a function to a website is not a policy or licensing workaround.
 [App Review Guidelines, sections 2.1, 2.5.19 and 3.1.5](https://developer.apple.com/app-store/review/guidelines/)
 
 No statement here grants a license, regulatory approval or store eligibility.
+
+## Web0.7.0 local wallet candidate
+
+The separate network-free `wallet-vault.html` adds user-controlled BIP39 creation/import, fixed Ethereum address derivation, backup challenge and password-encrypted local IndexedDB storage. Main Mini App/explorer and external-wallet transfer scopes above retain their restrictions; this is a distinct reviewed source surface. No server receives words/passwords, no Telegram-based recovery or ownership proof is created, and no web mainnet send/BTC/TON vault is enabled. Independent composition review and physical-device acceptance remain open. See [vault core](WEB-VAULT-CORE-REVIEW-2026-12-11.md) and [threat model](THREAT-MODEL.md).

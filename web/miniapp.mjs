@@ -4,6 +4,7 @@ import {mountAppProfile} from './app-profile-view.mjs';
 import {mountAppIcon} from './app-icon-view.mjs';
 import {createAppWallet} from './app-wallet-view.mjs';
 import {createAppAccountSession} from './app-account-session.mjs';
+import {writeVaultLaunch,clearVaultLaunch} from './vault-launch.mjs';
 import {mountAppPortfolio} from './app-portfolio-view.mjs';
 import {formatUsdAmount,currentUsdValuation} from './app-valuation-domain.mjs';
 import {mountAppServices} from './app-services-view.mjs';
@@ -107,6 +108,7 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
     texts['app-balance-label']=USD_COPY[prefs.locale].total;texts['app-home-disclosure']=direct().disclosure;
     for(const [id,value]of Object.entries(texts))by(id).textContent=value;
     for(const key of TAB_IDS){const el=doc.querySelector('[data-nav-label="'+key+'"]');if(el)el.textContent=text[key];}
+    const localWallet=by('app-local-wallet');if(localWallet)localWallet.textContent=({en:'Create or open your wallet ↗',ru:'Создать или открыть кошелёк ↗',it:'Crea o apri il portafoglio ↗',es:'Crea o abre tu cartera ↗'})[prefs.locale];
     by('app-profile-shortcut').setAttribute('aria-label',text.profile);by('app-sheet-close').setAttribute('aria-label',text.close);by('app-refresh').setAttribute('aria-label',text.refresh);
     by('app-hide-balance').setAttribute('aria-label',hiddenBalance?text.show:text.hide);
     by('app-profile-shortcut').textContent=prefs.alias?Array.from(prefs.alias)[0].toLocaleUpperCase():'Y';
@@ -217,6 +219,7 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
   for(const button of by('app-quick-actions').querySelectorAll('[data-action]'))listen(button,'click',()=>walletAction(button.dataset.action));
   listen(by('app-profile-shortcut'),'click',()=>navigate('profile'));
   listen(by('app-account'),'click',()=>{if(current())portfolioView?.openAddress();});
+  listen(by('app-local-wallet'),'click',()=>{if(!current())return;try{const path=writeVaultLaunch({window:win,account:accountSession.snapshot(),locale:prefs.locale,now:now()});if(!current()){clearVaultLaunch(win);return;}win.location.assign(path);}catch{status(({en:'Could not open the local wallet. Refresh your profile and try again.',ru:'Не удалось открыть локальный кошелёк. Обновите профиль и повторите.',it:'Impossibile aprire il portafoglio locale. Aggiorna il profilo e riprova.',es:'No se pudo abrir la cartera local. Actualiza el perfil e inténtalo otra vez.'})[prefs.locale]);}});
   listen(by('app-account-retry'),'click',()=>{void accountSession.refresh({force:true});});
   listen(by('app-watch-ton'),'click',()=>{if(current())wallet.openMainnetBalance?.();});
   listen(by('app-refresh'),'click',()=>{if(current())void portfolioView?.refresh();});

@@ -1,0 +1,125 @@
+{
+  "schema": "yldx.web-wallet-crypto-pins.v1",
+  "registry": "https://registry.npmjs.org",
+  "packages": [
+    {
+      "name": "@scure/bip39",
+      "version": "2.5.0",
+      "role": "runtime",
+      "tarball": "https://registry.npmjs.org/@scure/bip39/-/bip39-2.5.0.tgz",
+      "integrity": "sha512-xkr8ksnPEvrofXL/xO/hPejbGKQgWY7+trEyCOdV7ZcY+mZFbTHCgZEcEaRg73gU8UXXl1NxAlNRKwalsksLnA==",
+      "dependencies": {
+        "@noble/hashes": "2.5.0"
+      },
+      "license": "MIT",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": true
+    },
+    {
+      "name": "@scure/bip32",
+      "version": "2.5.0",
+      "role": "runtime",
+      "tarball": "https://registry.npmjs.org/@scure/bip32/-/bip32-2.5.0.tgz",
+      "integrity": "sha512-ZdQ3fO9XtSEu1iyJLMAmR3r0Io7UYqIXrOod+SJnlYqtTaWNXqcuVOFanSIGXQ5C6a8ZjkunHWu8be5X7eAElg==",
+      "dependencies": {
+        "@scure/base": "2.5.1",
+        "@noble/curves": "2.5.0",
+        "@noble/hashes": "2.5.0"
+      },
+      "license": "MIT",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": true
+    },
+    {
+      "name": "@scure/base",
+      "version": "2.5.1",
+      "role": "runtime",
+      "tarball": "https://registry.npmjs.org/@scure/base/-/base-2.5.1.tgz",
+      "integrity": "sha512-pi38Cjk4fPUzffos11L3gf7w5WQMcY1PUG96T7FNb7OOdUxpvJaKg/SCSU/O8xaDqoJdcfDj1w3bz75wYW6fqQ==",
+      "dependencies": {},
+      "license": "MIT",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": true
+    },
+    {
+      "name": "@noble/curves",
+      "version": "2.5.0",
+      "role": "runtime",
+      "tarball": "https://registry.npmjs.org/@noble/curves/-/curves-2.5.0.tgz",
+      "integrity": "sha512-5PmvPl+TYtKIANX9oGbLxmwjRI2LDwO4jtu5KdHZxm+jVKpRcs8BGlBj3kZjIPkYnVMyEzEzdSXHtsuhcMuidQ==",
+      "dependencies": {
+        "@noble/hashes": "2.5.0"
+      },
+      "license": "MIT",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": true
+    },
+    {
+      "name": "@noble/hashes",
+      "version": "2.5.0",
+      "role": "runtime",
+      "tarball": "https://registry.npmjs.org/@noble/hashes/-/hashes-2.5.0.tgz",
+      "integrity": "sha512-SJV8dKyHXdSX3YveupF9LGoP5fzCZVsB0uC9m30zc0b3/K6yElQq4VKAaCnw06yr2/sznoE7FrBBFRVtiUi7nA==",
+      "dependencies": {},
+      "license": "MIT",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": true
+    },
+    {
+      "name": "esbuild",
+      "version": "0.28.2",
+      "role": "build-tool",
+      "tarball": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
+      "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
+      "dependencies": {},
+      "license": "MIT",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": true
+    },
+    {
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.28.2",
+      "role": "build-tool",
+      "tarball": "https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz",
+      "integrity": "sha512-n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw==",
+      "dependencies": {},
+      "license": "MIT",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": true
+    },
+    {
+      "name": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "role": "build-tool",
+      "tarball": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz",
+      "integrity": "sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==",
+      "dependencies": {},
+      "license": "MIT",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": true
+    },
+    {
+      "name": "qr",
+      "version": "0.7.2",
+      "role": "receive-qr",
+      "tarball": "https://registry.npmjs.org/qr/-/qr-0.7.2.tgz",
+      "integrity": "sha512-yovYRuacJBJkG9fWSwcB2bKZhr58c04DpOXguDU+rAAoJZdi6/J3DtlomkKqdd1MutIptIK+kigWmT7LKz8y7A==",
+      "dependencies": {},
+      "license": "(MIT OR Apache-2.0)",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": true
+    },
+    {
+      "name": "fake-indexeddb",
+      "version": "6.2.7",
+      "role": "test-only",
+      "tarball": "https://registry.npmjs.org/fake-indexeddb/-/fake-indexeddb-6.2.7.tgz",
+      "integrity": "sha512-g0ghQ+BmU3CSZaHup5FigEAAtCmtNyxkrmID7OAeK2qONHghw1aQ2l2T1RxmfhP1H1tEXVRWArUTGVCk5832ww==",
+      "dependencies": {},
+      "license": "Apache-2.0",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": false
+    }
+  ],
+  "signatureVerification": "Registry SHA512 integrity is checked; registry signatures/attestations are recorded as present but not verified."
+}

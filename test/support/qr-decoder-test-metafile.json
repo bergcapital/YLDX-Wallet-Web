@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "node_modules/qr/index.js": {
+      "bytes": 43717,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/qr/decode.js": {
+      "bytes": 148131,
+      "imports": [
+        {
+          "path": "node_modules/qr/index.js",
+          "kind": "import-statement",
+          "original": "./index.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "qr-decoder-test-entry.mjs": {
+      "bytes": 50,
+      "imports": [
+        {
+          "path": "node_modules/qr/decode.js",
+          "kind": "import-statement",
+          "original": "qr/decode.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "output/qr-decoder-test.mjs": {
+      "imports": [],
+      "exports": [
+        "decodeQR"
+      ],
+      "entryPoint": "qr-decoder-test-entry.mjs",
+      "inputs": {
+        "node_modules/qr/index.js": {
+          "bytesInOutput": 2608
+        },
+        "node_modules/qr/decode.js": {
+          "bytesInOutput": 37675
+        },
+        "qr-decoder-test-entry.mjs": {
+          "bytesInOutput": 0
+        }
+      },
+      "bytes": 40307
+    }
+  }
+}

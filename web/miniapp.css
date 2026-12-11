@@ -431,3 +431,6 @@ html[data-theme=light] .app-profile-identity-art{mix-blend-mode:multiply;opacity
 .app-mainnet-asset[data-pinned-asset="USDC"] .app-mainnet-token{background:radial-gradient(circle at 30% 20%,rgba(221,230,255,.55),transparent 46%),linear-gradient(145deg,#9294df,#45406e 80%)}
 .app-mainnet-asset[data-pinned-asset] .app-mainnet-asset-title strong{font-size:15px;font-weight:650;letter-spacing:-.25px}.app-mainnet-asset[data-pinned-asset] .app-mainnet-asset-title small{letter-spacing:.015em}.app-pinned-detail-icon{margin:4px 0 20px}
 @media(prefers-reduced-motion:reduce){.app-mainnet-asset[data-pinned-asset]{transition:none}}
+
+/* Local key operations open a separate network-free document. */
+.app-local-wallet{display:block;width:100%;margin:12px 0 4px;padding:17px 20px;min-height:56px;border:1px solid #bca3ee55;border-radius:20px;background:linear-gradient(115deg,#ab90ee,#8064d0);color:#110e19;font:inherit;font-weight:650;cursor:pointer;box-shadow:0 12px 36px #a76bff18}.app-local-wallet:hover{filter:brightness(1.08)}

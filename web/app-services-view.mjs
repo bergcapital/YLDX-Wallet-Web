@@ -8,6 +8,7 @@ import {serviceAvailability} from './service-domain.mjs';
 import {mountDefiSchool} from './app-defi-school-view.mjs';
 import {mountAppPostRewards} from './app-post-rewards-view.mjs';
 import {mountAppCardsPublic} from './app-cards-public-view.mjs';
+import {mountAppCustomerStatus} from './app-customer-status-view.mjs';
 import {prepareServiceIntent,reviewServiceIntent,cancelServiceIntent,serviceIntentReadiness,createServiceIntentStore,createUnavailableServiceProvider} from './app-service-intents.mjs';
 
 const freeze=value=>{
@@ -528,6 +529,7 @@ export function mountAppServices({document:doc,window:scope,container,getLocale=
       chooseFinish(selected);host.append(options);
       const moduleLink=node('a','app-services-primary',c.cardModule);moduleLink.href=YLDX_CARDS_MODULE_URL;moduleLink.target='_blank';moduleLink.setAttribute('rel','noopener noreferrer');moduleLink.setAttribute('data-service-action','open-cards-module');host.append(moduleLink);
       note(host,c.cardModuleBrief);
+      const accessHost=node('div','app-cards-public-host');host.append(accessHost);const access=mountAppCustomerStatus({document:doc,window:scope,container:accessHost,service:'cards',getLocale:lang});sheet.events.push(()=>access.dispose());
       const preorderHost=node('div','app-cards-public-host');host.append(preorderHost);const preorders=mountAppCardPreorder({document:doc,window:scope,container:preorderHost,getLocale:lang});sheet.events.push(()=>preorders.dispose());
       prepare(host,()=>({serviceId:'cards',preferences:{finish:face.getAttribute('data-finish')}}),()=>renderCards(face.getAttribute('data-finish')));
       const conditions=node('details','app-services-card-conditions'),summary=node('summary','',c.cardTerms);conditions.append(summary);
@@ -569,6 +571,7 @@ export function mountAppServices({document:doc,window:scope,container,getLocale=
       resetBody();sheet.back=()=>renderESim(filters);const host=sheet.host;action(host,'‹ '+c.back,()=>renderESim(filters),{id:'countries-back'});
       detailHero(host,'esim',null,country.name);status(host,c.coverage);
       const catalogueHost=node('div','app-esim-catalogue-host');host.append(catalogueHost);const catalogue=mountAppEsimCatalogue({document:doc,window:scope,container:catalogueHost,getLocale:lang,getCountry:()=>country.code});sheet.events.push(()=>catalogue.dispose());sheet.back=()=>{if(!catalogue.handleBack())renderESim(filters);};
+      const accessHost=node('div','app-cards-public-host');host.append(accessHost);const access=mountAppCustomerStatus({document:doc,window:scope,container:accessHost,service:'esim',getLocale:lang});sheet.events.push(()=>access.dispose());
       heading(host,c.requirements);list(host,c.esimRequired);note(host,c.esimAction);
       prepare(host,{serviceId:'esim',preferences:{country:country.code}},()=>renderCountry(country,filters));
     }

@@ -88,6 +88,16 @@ const walk=node=>[node,...node.children.flatMap(walk)];
 function enableDeveloper(f){f.tab('profile').click();f.tool('developer').click();walk(f.by('app-sheet-content')).find(row=>row.getAttribute('data-developer-action')==='enable').click();f.by('app-sheet-close').click();}
 const ACCOUNT={chain:'-3',address:'0:'+'1'.repeat(64),friendly:'0Q'+'A'.repeat(46)};
 
+test('local wallet entry requires an explicit action and carries only fresh local context, never a launch credential',()=>{
+ for(const html of [HTML,INDEX]){
+  const f=fixture({html,locale:'en'}),paths=[];f.window.location.assign=value=>paths.push(value);
+  assert.equal(f.map.has('yldx:local-vault:launch:v1'),false);assert.equal(paths.length,0);
+  f.by('app-local-wallet').click();assert.deepEqual(paths,['/wallet-vault.html']);
+  const value=JSON.parse(f.map.get('yldx:local-vault:launch:v1'));
+  assert.equal(value.profileId,'browser-v1');assert.equal(value.locale,'en');assert.ok(!JSON.stringify(value).includes('initData'));f.app.dispose();
+ }
+});
+
 test('browser mount does not request wallet authority, balances or provider services before a user action',()=>{
   const f=fixture();assert.deepEqual(f.calls.wallet,['mount']);assert.deepEqual(f.calls.services,[]);assert.deepEqual(f.calls.profile,[]);assert.equal(f.by('app-balance-value').textContent,'$0.00');assert.equal(f.by('app-refresh').disabled,true);
   assert.match(f.by('app-account').textContent,/Добавить адрес/);assert.equal(f.writes.length,0);assert.equal(f.map.get('yldx-ton-testnet-transfer-v1'),'TON_FENCE');assert.equal(f.map.get('yldx-transfer-journal'),'EVM_FENCE');f.app.dispose();

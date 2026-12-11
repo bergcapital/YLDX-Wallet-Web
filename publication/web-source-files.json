@@ -955,6 +955,231 @@
       "source": "docs/WEB-0.6.2-RELEASE-2026-12-11.md",
       "path": "docs/WEB-0.6.2-RELEASE-2026-12-11.md",
       "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/WEB-LOCAL-VAULT-070-2026-12-11.md",
+      "path": "docs/WEB-LOCAL-VAULT-070-2026-12-11.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "docs/WEB-VAULT-CORE-REVIEW-2026-12-11.md",
+      "path": "docs/WEB-VAULT-CORE-REVIEW-2026-12-11.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/static-assets.test.mjs",
+      "path": "test/static-assets.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/support/README.md",
+      "path": "test/support/README.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/support/fake-indexeddb-metafile.json",
+      "path": "test/support/fake-indexeddb-metafile.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/support/fake-indexeddb-source-lock.json",
+      "path": "test/support/fake-indexeddb-source-lock.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/support/fake-indexeddb.LICENSES.txt",
+      "path": "test/support/fake-indexeddb.LICENSES.txt",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/support/fake-indexeddb.mjs",
+      "path": "test/support/fake-indexeddb.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/support/qr-decoder-test-metafile.json",
+      "path": "test/support/qr-decoder-test-metafile.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/support/qr-decoder-test-source-lock.json",
+      "path": "test/support/qr-decoder-test-source-lock.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/support/qr-decoder-test.LICENSES.txt",
+      "path": "test/support/qr-decoder-test.LICENSES.txt",
+      "license": "MIT OR Apache-2.0"
+    },
+    {
+      "source": "test/support/qr-decoder-test.mjs",
+      "path": "test/support/qr-decoder-test.mjs",
+      "license": "MIT OR Apache-2.0"
+    },
+    {
+      "source": "test/vault-controller.test.mjs",
+      "path": "test/vault-controller.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/vault-crypto.test.mjs",
+      "path": "test/vault-crypto.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/vault-integration.test.mjs",
+      "path": "test/vault-integration.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/vault-page.test.mjs",
+      "path": "test/vault-page.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/vault-store.test.mjs",
+      "path": "test/vault-store.test.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/prepare_web_wallet_crypto.py",
+      "path": "tool/prepare_web_wallet_crypto.py",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/static-assets.mjs",
+      "path": "tool/static-assets.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "tool/tests/test_web_wallet_crypto_prepare.py",
+      "path": "tool/tests/test_web_wallet_crypto_prepare.py",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vault-controller.mjs",
+      "path": "web/vault-controller.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vault-crypto.mjs",
+      "path": "web/vault-crypto.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vault-launch.mjs",
+      "path": "web/vault-launch.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vault-page.css",
+      "path": "web/vault-page.css",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vault-page.mjs",
+      "path": "web/vault-page.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vault-store.mjs",
+      "path": "web/vault-store.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/README.md",
+      "path": "web/vendor-wallet/README.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/advisory-review.json",
+      "path": "web/vendor-wallet/advisory-review.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/bundle-entry.mjs",
+      "path": "web/vendor-wallet/bundle-entry.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/crypto-bundle.LICENSES.txt",
+      "path": "web/vendor-wallet/crypto-bundle.LICENSES.txt",
+      "license": "MIT"
+    },
+    {
+      "source": "web/vendor-wallet/crypto-bundle.mjs",
+      "path": "web/vendor-wallet/crypto-bundle.mjs",
+      "license": "MIT"
+    },
+    {
+      "source": "web/vendor-wallet/esbuild-LICENSE.md",
+      "path": "web/vendor-wallet/esbuild-LICENSE.md",
+      "license": "MIT"
+    },
+    {
+      "source": "web/vendor-wallet/esbuild-metafile.json",
+      "path": "web/vendor-wallet/esbuild-metafile.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/extra-package-inventory.json",
+      "path": "web/vendor-wallet/extra-package-inventory.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/package-pins.json",
+      "path": "web/vendor-wallet/package-pins.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/receive-qr-metafile.json",
+      "path": "web/vendor-wallet/receive-qr-metafile.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/receive-qr-source-lock.json",
+      "path": "web/vendor-wallet/receive-qr-source-lock.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/receive-qr.LICENSES.txt",
+      "path": "web/vendor-wallet/receive-qr.LICENSES.txt",
+      "license": "MIT OR Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/receive-qr.mjs",
+      "path": "web/vendor-wallet/receive-qr.mjs",
+      "license": "MIT OR Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/registry-provenance.json",
+      "path": "web/vendor-wallet/registry-provenance.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/runtime-packages.json",
+      "path": "web/vendor-wallet/runtime-packages.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/vendor-wallet/runtime-source-lock.json",
+      "path": "web/vendor-wallet/runtime-source-lock.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/wallet-vault.html",
+      "path": "web/wallet-vault.html",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/app-customer-status-view.mjs",
+      "path": "web/app-customer-status-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "test/app-customer-status-view.test.mjs",
+      "path": "test/app-customer-status-view.test.mjs",
+      "license": "Apache-2.0"
     }
   ]
 }

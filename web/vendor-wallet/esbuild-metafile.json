@@ -1,0 +1,498 @@
+{
+  "inputs": {
+    "node_modules/@noble/hashes/utils.js": {
+      "bytes": 35236,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@noble/hashes/hmac.js": {
+      "bytes": 3943,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "./utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/hashes/pbkdf2.js": {
+      "bytes": 7729,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/hmac.js",
+          "kind": "import-statement",
+          "original": "./hmac.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "./utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/hashes/_u64.js": {
+      "bytes": 5012,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@noble/hashes/_md.js": {
+      "bytes": 11374,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/_u64.js",
+          "kind": "import-statement",
+          "original": "./_u64.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "./utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/hashes/sha2.js": {
+      "bytes": 24165,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/_md.js",
+          "kind": "import-statement",
+          "original": "./_md.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "./utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/hashes/webcrypto.js": {
+      "bytes": 9740,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/pbkdf2.js",
+          "kind": "import-statement",
+          "original": "./pbkdf2.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "./utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@scure/bip39/index.js": {
+      "bytes": 12139,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/pbkdf2.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/pbkdf2.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/sha2.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/sha2.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/utils.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/webcrypto.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/webcrypto.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@scure/bip39/wordlists/english.js": {
+      "bytes": 13217,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@noble/curves/utils.js": {
+      "bytes": 25199,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/curves/abstract/modular.js": {
+      "bytes": 40628,
+      "imports": [
+        {
+          "path": "node_modules/@noble/curves/utils.js",
+          "kind": "import-statement",
+          "original": "../utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/curves/abstract/curve.js": {
+      "bytes": 36093,
+      "imports": [
+        {
+          "path": "node_modules/@noble/curves/utils.js",
+          "kind": "import-statement",
+          "original": "../utils.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/modular.js",
+          "kind": "import-statement",
+          "original": "./modular.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/curves/abstract/fft.js": {
+      "bytes": 26942,
+      "imports": [
+        {
+          "path": "node_modules/@noble/curves/utils.js",
+          "kind": "import-statement",
+          "original": "../utils.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/modular.js",
+          "kind": "import-statement",
+          "original": "./modular.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/curves/abstract/hash-to-curve.js": {
+      "bytes": 28786,
+      "imports": [
+        {
+          "path": "node_modules/@noble/curves/utils.js",
+          "kind": "import-statement",
+          "original": "../utils.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/modular.js",
+          "kind": "import-statement",
+          "original": "./modular.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/curves/abstract/frost.js": {
+      "bytes": 50970,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/utils.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/utils.js",
+          "kind": "import-statement",
+          "original": "../utils.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/curve.js",
+          "kind": "import-statement",
+          "original": "./curve.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/fft.js",
+          "kind": "import-statement",
+          "original": "./fft.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/hash-to-curve.js",
+          "kind": "import-statement",
+          "original": "./hash-to-curve.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/modular.js",
+          "kind": "import-statement",
+          "original": "./modular.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/curves/abstract/der.js": {
+      "bytes": 7406,
+      "imports": [
+        {
+          "path": "node_modules/@noble/curves/utils.js",
+          "kind": "import-statement",
+          "original": "../utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/curves/abstract/weierstrass.js": {
+      "bytes": 59914,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/hmac.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/hmac.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/utils.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/utils.js",
+          "kind": "import-statement",
+          "original": "../utils.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/curve.js",
+          "kind": "import-statement",
+          "original": "./curve.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/der.js",
+          "kind": "import-statement",
+          "original": "./der.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/modular.js",
+          "kind": "import-statement",
+          "original": "./modular.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/der.js",
+          "kind": "import-statement",
+          "original": "./der.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/curves/secp256k1.js": {
+      "bytes": 21018,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/sha2.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/sha2.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/utils.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/curve.js",
+          "kind": "import-statement",
+          "original": "./abstract/curve.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/frost.js",
+          "kind": "import-statement",
+          "original": "./abstract/frost.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/hash-to-curve.js",
+          "kind": "import-statement",
+          "original": "./abstract/hash-to-curve.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/modular.js",
+          "kind": "import-statement",
+          "original": "./abstract/modular.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/abstract/weierstrass.js",
+          "kind": "import-statement",
+          "original": "./abstract/weierstrass.js"
+        },
+        {
+          "path": "node_modules/@noble/curves/utils.js",
+          "kind": "import-statement",
+          "original": "./utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/hashes/legacy.js": {
+      "bytes": 52965,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/_md.js",
+          "kind": "import-statement",
+          "original": "./_md.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "./utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@scure/base/index.js": {
+      "bytes": 50516,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@scure/bip32/index.js": {
+      "bytes": 13193,
+      "imports": [
+        {
+          "path": "node_modules/@noble/curves/secp256k1.js",
+          "kind": "import-statement",
+          "original": "@noble/curves/secp256k1.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/hmac.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/hmac.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/legacy.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/legacy.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/sha2.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/sha2.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/utils.js"
+        },
+        {
+          "path": "node_modules/@scure/base/index.js",
+          "kind": "import-statement",
+          "original": "@scure/base"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@noble/hashes/sha3.js": {
+      "bytes": 37945,
+      "imports": [
+        {
+          "path": "node_modules/@noble/hashes/utils.js",
+          "kind": "import-statement",
+          "original": "./utils.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "wallet-entry.mjs": {
+      "bytes": 422,
+      "imports": [
+        {
+          "path": "node_modules/@scure/bip39/index.js",
+          "kind": "import-statement",
+          "original": "@scure/bip39"
+        },
+        {
+          "path": "node_modules/@scure/bip39/wordlists/english.js",
+          "kind": "import-statement",
+          "original": "@scure/bip39/wordlists/english.js"
+        },
+        {
+          "path": "node_modules/@scure/bip32/index.js",
+          "kind": "import-statement",
+          "original": "@scure/bip32"
+        },
+        {
+          "path": "node_modules/@noble/curves/secp256k1.js",
+          "kind": "import-statement",
+          "original": "@noble/curves/secp256k1.js"
+        },
+        {
+          "path": "node_modules/@noble/hashes/sha3.js",
+          "kind": "import-statement",
+          "original": "@noble/hashes/sha3.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "output/crypto-bundle.mjs": {
+      "imports": [],
+      "exports": [
+        "HDKey",
+        "englishWordlist",
+        "entropyToMnemonic",
+        "keccak_256",
+        "mnemonicToSeedSync",
+        "secp256k1",
+        "validateMnemonic"
+      ],
+      "entryPoint": "wallet-entry.mjs",
+      "inputs": {
+        "node_modules/@noble/hashes/utils.js": {
+          "bytesInOutput": 5716
+        },
+        "node_modules/@noble/hashes/hmac.js": {
+          "bytesInOutput": 1418
+        },
+        "node_modules/@noble/hashes/pbkdf2.js": {
+          "bytesInOutput": 1280
+        },
+        "node_modules/@noble/hashes/_u64.js": {
+          "bytesInOutput": 121
+        },
+        "node_modules/@noble/hashes/_md.js": {
+          "bytesInOutput": 2017
+        },
+        "node_modules/@noble/hashes/sha2.js": {
+          "bytesInOutput": 5045
+        },
+        "node_modules/@scure/bip39/index.js": {
+          "bytesInOutput": 1957
+        },
+        "wallet-entry.mjs": {
+          "bytesInOutput": 0
+        },
+        "node_modules/@scure/bip39/wordlists/english.js": {
+          "bytesInOutput": 13151
+        },
+        "node_modules/@noble/curves/utils.js": {
+          "bytesInOutput": 3609
+        },
+        "node_modules/@noble/curves/abstract/modular.js": {
+          "bytesInOutput": 7257
+        },
+        "node_modules/@noble/curves/abstract/curve.js": {
+          "bytesInOutput": 5817
+        },
+        "node_modules/@noble/curves/abstract/der.js": {
+          "bytesInOutput": 2392
+        },
+        "node_modules/@noble/curves/abstract/weierstrass.js": {
+          "bytesInOutput": 15285
+        },
+        "node_modules/@noble/curves/secp256k1.js": {
+          "bytesInOutput": 1129
+        },
+        "node_modules/@noble/hashes/legacy.js": {
+          "bytesInOutput": 15719
+        },
+        "node_modules/@scure/base/index.js": {
+          "bytesInOutput": 4091
+        },
+        "node_modules/@scure/bip32/index.js": {
+          "bytesInOutput": 5765
+        },
+        "node_modules/@noble/hashes/sha3.js": {
+          "bytesInOutput": 7697
+        }
+      },
+      "bytes": 99614
+    }
+  }
+}

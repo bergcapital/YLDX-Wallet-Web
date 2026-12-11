@@ -1,0 +1,28 @@
+{
+  "schema": "yldx.web-wallet-extra-packages.v1",
+  "packages": [
+    {
+      "name": "qr",
+      "version": "0.7.2",
+      "role": "receive-qr",
+      "tarball": "https://registry.npmjs.org/qr/-/qr-0.7.2.tgz",
+      "integrity": "sha512-yovYRuacJBJkG9fWSwcB2bKZhr58c04DpOXguDU+rAAoJZdi6/J3DtlomkKqdd1MutIptIK+kigWmT7LKz8y7A==",
+      "dependencies": {},
+      "license": "(MIT OR Apache-2.0)",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": true
+    },
+    {
+      "name": "fake-indexeddb",
+      "version": "6.2.7",
+      "role": "test-only",
+      "tarball": "https://registry.npmjs.org/fake-indexeddb/-/fake-indexeddb-6.2.7.tgz",
+      "integrity": "sha512-g0ghQ+BmU3CSZaHup5FigEAAtCmtNyxkrmID7OAeK2qONHghw1aQ2l2T1RxmfhP1H1tEXVRWArUTGVCk5832ww==",
+      "dependencies": {},
+      "license": "Apache-2.0",
+      "registrySignaturesPresent": true,
+      "registryAttestationsPresent": false
+    }
+  ],
+  "scope": "Only receive-qr encoding is a browser runtime candidate. QR decoding and fake-indexeddb are TEST ONLY; no production DB fallback."
+}

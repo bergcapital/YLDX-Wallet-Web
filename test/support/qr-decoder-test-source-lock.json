@@ -1,0 +1,20 @@
+{
+  "schema": "yldx.web-wallet-extra-sources.v1",
+  "inputs": [
+    {
+      "path": "node_modules/qr/decode.js",
+      "bytes": 148131,
+      "sha256": "9d7c0bb9a53cf58db5499b437a92512847d560d2ac20eebfb17b1e3820552f29"
+    },
+    {
+      "path": "node_modules/qr/index.js",
+      "bytes": 43717,
+      "sha256": "3e3d38c37ecc5691b1edcc5b0dd6882b78280dc7f2130168bd7df074d1b21e47"
+    },
+    {
+      "path": "qr-decoder-test-entry.mjs",
+      "bytes": 50,
+      "sha256": "4a4dc43d49dc5efd98caab68c7b29d4c953f8b080759437ac9be9081550158c0"
+    }
+  ]
+}

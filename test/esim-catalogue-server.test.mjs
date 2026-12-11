@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,writeFile,readdir,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {WEB_STATIC_ASSETS} from '../tool/static-assets.mjs';
 import {createHash} from 'node:crypto';
 import {createWalletWebServer} from '../tool/wallet-web-server.mjs';
 import {mountAppServices} from '../web/app-services-view.mjs';
 import {APP_ESIM_CATALOGUE_COPY} from '../web/app-esim-catalogue-view.mjs';
 let dist;const T=Date.parse('2026-12-11T01:00:00.000Z');
-before(async()=>{dist=await mkdtemp(path.join(tmpdir(),'yldx-esim-server-'));const entries=[];for(const name of await readdir(new URL('../web/',import.meta.url))){const bytes=await readFile(new URL('../web/'+name,import.meta.url));await writeFile(path.join(dist,name),bytes);entries.push({path:name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}await writeFile(path.join(dist,'release.json'),JSON.stringify({product:'YLDX Wallet',version:'0.5.4',files:entries}));});
+before(async()=>{dist=await mkdtemp(path.join(tmpdir(),'yldx-esim-server-'));const entries=[];for(const name of WEB_STATIC_ASSETS){const bytes=await readFile(new URL('../web/'+name,import.meta.url));await mkdir(path.dirname(path.join(dist,name)),{recursive:true});await writeFile(path.join(dist,name),bytes);entries.push({path:name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}await writeFile(path.join(dist,'release.json'),JSON.stringify({product:'YLDX Wallet',version:'0.5.4',files:entries}));});
 after(async()=>rm(dist,{recursive:true,force:true}));
 async function local(t,options){const server=await createWalletWebServer({distRoot:dist,now:()=>T,...options});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));return 'http://127.0.0.1:'+server.address().port;}
 function catalogue(){return {schema:'yldx.esim-retail-catalogue.v1',providerId:'esimaccess',source:'https://api.esimaccess.com/api/v1/open/package/list',country:'IT',platform:'web',observedAt:new Date(T).toISOString(),expiresAt:new Date(T+30000).toISOString(),pricingPolicyId:'public-test',plans:[{packageCode:'IT_TEST',name:'Italy · public package',coverage:{country:'IT',sourceField:'location',kind:'single-country'},retail:{kind:'fiat',currency:'USD',decimals:2,amount:'1234',chain:null,asset:null},priceBasis:'catalogue-entry-not-a-quote',dataType:'1',dataKind:'total-data',volumeBytes:'1073741824',allowancePeriod:'package',duration:7,durationUnit:'DAY',speed:null,fupPolicy:null,supportTopUpType:1,topupEligibilityVerified:false}],complete:false,truncated:false,quote:false,purchaseEnabled:false};}

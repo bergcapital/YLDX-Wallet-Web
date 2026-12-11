@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,writeFile,readdir,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {WEB_STATIC_ASSETS} from '../tool/static-assets.mjs';
 import {createHash} from 'node:crypto';
 import {createWalletWebServer} from '../tool/wallet-web-server.mjs';
 let dist;
 const owner='0:'+'1'.repeat(64);
 const sale={schema:'defiguru.wallet-card-sale.v2',chainId:8453,paymentToken:'0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',recipient:'0xa6e9fe50150c5f51acab892e0089ef49eccb5cd7',launchTarget:200,status:'ready',customArtworkEnabled:true,paidCards:3,uniqueBuyers:3,firstTierRemaining:197,nextPriceUsd:100,finality:'safe'};
 const response=value=>new Response(JSON.stringify(value),{headers:{'Content-Type':'application/json'}});
-before(async()=>{dist=await mkdtemp(path.join(tmpdir(),'yldx-service-read-http-'));const files=[];for(const name of await readdir(new URL('../web/',import.meta.url))){const data=await readFile(new URL('../web/'+name,import.meta.url));await writeFile(path.join(dist,name),data);files.push({path:name,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')});}await writeFile(path.join(dist,'release.json'),JSON.stringify({product:'YLDX Wallet',version:'0.5.4',files}));});
+before(async()=>{dist=await mkdtemp(path.join(tmpdir(),'yldx-service-read-http-'));const files=[];for(const name of WEB_STATIC_ASSETS){const data=await readFile(new URL('../web/'+name,import.meta.url));await mkdir(path.dirname(path.join(dist,name)),{recursive:true});await writeFile(path.join(dist,name),data);files.push({path:name,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')});}await writeFile(path.join(dist,'release.json'),JSON.stringify({product:'YLDX Wallet',version:'0.5.4',files}));});
 after(async()=>{await rm(dist,{recursive:true,force:true});});
 async function local(t,options={}){const server=await createWalletWebServer({distRoot:dist,...options});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));return 'http://127.0.0.1:'+server.address().port;}
 test('new service ports reject financial routes, foreign origins, queries and methods before upstream',async t=>{

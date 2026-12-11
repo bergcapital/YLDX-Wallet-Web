@@ -7,6 +7,25 @@ materials retain their own terms.
 
 ## New web companion
 
+### Local Ethereum vault candidate — 11 December 2026
+
+The dedicated network-free `wallet-vault.html` loads locally bundled
+`@scure/bip39`2.5.0, `@scure/bip32`2.5.0, `@scure/base`2.5.1,
+`@noble/curves`2.5.0 and `@noble/hashes`2.5.0, all MIT. Exact official
+archive pins, source/input locks and complete MIT notices accompany
+`web/vendor-wallet/crypto-bundle.mjs`. The separate local receive QR uses
+`qr`0.7.2 under its upstream MIT-or-Apache2 terms, with both full texts and
+the original ZXing attribution retained. `fake-indexeddb`6.2.7 is Apache2
+and test-only; the test QR decoder and all `test/support` files are excluded
+from static runtime assets. Build-tool esbuild0.28.2 is separately MIT.
+
+See [the exact package inventory](web/vendor-wallet/README.md) and
+[vault integration limits](docs/WEB-LOCAL-VAULT-070-2026-12-11.md).
+Registry signature metadata is recorded but not cryptographically verified.
+Upstream historical audits are not an audit of these exact versions or YLDX's
+composition. No LGPL library is introduced by this web vault. This says
+nothing new about native compiled SDK linkage or store readiness.
+
 ### Isolated Telegram Mini App preview — 10 December 2026
 
 `miniapp.html`, `portfolio.html` and the separate `ton-wallet.html` load the official remote Telegram WebApp SDK. It is not

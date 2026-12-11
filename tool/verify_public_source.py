@@ -89,9 +89,10 @@ def verify(root):
             verify_service_icons(data)
         if row.get('mode') not in ('100644', '100755') or stat.S_IMODE(file.stat().st_mode) != (int(row['mode'], 8) & 0o777):
             raise ValueError('Source mode differs: ' + name)
+        third_party = {'web/vendor-wallet/crypto-bundle.mjs': 'MIT', 'web/vendor-wallet/crypto-bundle.LICENSES.txt': 'MIT', 'web/vendor-wallet/esbuild-LICENSE.md': 'MIT', 'web/vendor-wallet/receive-qr.mjs': 'MIT OR Apache-2.0', 'web/vendor-wallet/receive-qr.LICENSES.txt': 'MIT OR Apache-2.0', 'test/support/qr-decoder-test.mjs': 'MIT OR Apache-2.0', 'test/support/qr-decoder-test.LICENSES.txt': 'MIT OR Apache-2.0', 'test/support/fake-indexeddb.LICENSES.txt': 'Apache-2.0'}
         expected_license = ('LicenseRef-YLDX-Brand' if name in ('web/mark.svg', 'web/wordmark.svg', 'web/ton-icon-180.png', 'web/defiguru-brain.webp', SERVICE_ICONS, STRATEGIST) else
                             'Apache-2.0 AND MIT AND BSD-3-Clause' if name in ('web/ton-codec-0.63.1.mjs', 'web/ton-codec-0.63.1.LICENSES.txt') else
-                            'MIT' if name == 'tool/ton-codec/esbuild-LICENSE.md' else 'Apache-2.0')
+                            'MIT' if name == 'tool/ton-codec/esbuild-LICENSE.md' else third_party.get(name, 'Apache-2.0'))
         if row.get('license') != expected_license:
             raise ValueError('Unknown license classification.')
     actual = set()

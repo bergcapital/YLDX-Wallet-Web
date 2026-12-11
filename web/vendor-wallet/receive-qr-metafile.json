@@ -1,0 +1,38 @@
+{
+  "inputs": {
+    "node_modules/qr/index.js": {
+      "bytes": 43717,
+      "imports": [],
+      "format": "esm"
+    },
+    "receive-qr-entry.mjs": {
+      "bytes": 29,
+      "imports": [
+        {
+          "path": "node_modules/qr/index.js",
+          "kind": "import-statement",
+          "original": "qr"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "output/receive-qr.mjs": {
+      "imports": [],
+      "exports": [
+        "encodeQR"
+      ],
+      "entryPoint": "receive-qr-entry.mjs",
+      "inputs": {
+        "node_modules/qr/index.js": {
+          "bytesInOutput": 14508
+        },
+        "receive-qr-entry.mjs": {
+          "bytesInOutput": 0
+        }
+      },
+      "bytes": 14532
+    }
+  }
+}

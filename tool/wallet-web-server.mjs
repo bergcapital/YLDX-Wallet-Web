@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // One isolated static host and a strictly bounded, credential-free public-read proxy.
 import {createServer} from 'node:http';
-import {readFile,readdir,lstat} from 'node:fs/promises';
+import {readFile,lstat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {WEB_STATIC_ASSETS,assertWebStaticTree} from './static-assets.mjs';
 import {TON_SDK,TON_BRIDGE_ORIGINS} from '../web/ton-config.mjs';
 import {createTonReadProxy,tonReadRequest,TonReadError} from './ton-read-proxy.mjs';
 import {createVpnPublicProxy,vpnPublicReadRequest,VpnPublicReadError} from './vpn-public-proxy.mjs';
@@ -23,7 +24,7 @@ export const APP_CSP=TON_CSP.replace(' https://telegram.org/js/telegram-web-app.
 const ADDRESS=/^0x[0-9a-fA-F]{40}$/;
 const TAG=/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,15})$/;
 const ZERO=/^0x0{40}$/i;
-const ASSETS=new Set(['index.html','defiguru-strategist.webp','defiguru-brain.webp','service-icons-3d.png','sepolia.html','explorer.html','miniapp.html','portfolio.html','miniapp.css','miniapp.mjs','app-profile-domain.mjs','app-profile-view.mjs','app-account-session.mjs','app-portfolio-domain.mjs','app-portfolio-view.mjs','app-valuation-domain.mjs','app-valuation-repository.mjs','app-icon-view.mjs','app-esim-catalogue-view.mjs','app-wallet-view.mjs','app-services-view.mjs','app-service-intents.mjs','app-ecosystem-view.mjs','app-vpn-view.mjs','defi-school-domain.mjs','app-defi-school-view.mjs','app-post-rewards-domain.mjs','app-post-rewards-view.mjs','app-welcome-view.mjs','app-cards-public-view.mjs','app-card-preorder-view.mjs','app-ton-jettons-view.mjs','app-ton-transactions-view.mjs','telegram-app.mjs','privacy.html','styles.css','mark.svg','wordmark.svg','app.mjs','controller.mjs','wallet-repository.mjs','domain.mjs','journal.mjs','watch-app.mjs','watch-controller.mjs','watch-repository.mjs','watch-domain.mjs','services.html','service-catalog.mjs','service-domain.mjs','ton-wallet.html','ton-wallet-app.mjs','ton-config.mjs','ton-connect-port.mjs','ton-domain.mjs','ton-journal.mjs','ton-wallet-repository.mjs','ton-reconciliation.mjs','ton-codec-0.63.1.mjs','ton-codec-0.63.1.LICENSES.txt','tonconnect-manifest.json','ton-icon-180.png']);
+const ASSETS=new Set(WEB_STATIC_ASSETS);
 const NETWORKS=Object.freeze({
   base:{id:8453,rpc:'https://mainnet.base.org',indexer:'https://base.blockscout.com',factory:'0x8909dc15e40173ff4699343b6eb8132c65e18ec6'},
   ethereum:{id:1,rpc:'https://ethereum-rpc.publicnode.com',indexer:'https://api.routescan.io',factory:'0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f'},
@@ -114,7 +115,7 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
   const releaseBytes=await readFile(path.join(distRoot,'release.json')),release=JSON.parse(releaseBytes);
   if(!Array.isArray(release.files)||release.files.length!==ASSETS.size||new Set(release.files.map(f=>f.path)).size!==ASSETS.size||release.files.some(f=>!ASSETS.has(f.path)))throw new Error('Unexpected static release membership.');
   const files=new Map([['release.json',releaseBytes]]);
-  if((await readdir(distRoot)).some(f=>!ASSETS.has(f)&&f!=='release.json'))throw new Error('Unexpected file in static release.');
+  await assertWebStaticTree(distRoot);
   for(const entry of release.files){const p=path.join(distRoot,entry.path),stat=await lstat(p);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>(entry.path==='service-icons-3d.png'?2:1)*1024*1024)throw new Error('Unsafe static release file.');const bytes=await readFile(p);if(bytes.length!==entry.bytes||createHash('sha256').update(bytes).digest('hex')!==entry.sha256)throw new Error('Static release identity mismatch.');files.set(entry.path,bytes);}
   // All TON Center ports share the anonymous upstream budget. Cached reads do
   // not spend it, and rapid balance/token/history reads remain retryable rather than
@@ -132,9 +133,9 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
     function send(status,bytes,type='application/json; charset=utf-8'){res.statusCode=status;res.setHeader('Content-Type',type);res.setHeader('Content-Length',bytes.length);res.end(req.method==='HEAD'?undefined:bytes);}
     try{
       const url=new URL(req.url,'http://localhost');
-      res.setHeader('Content-Security-Policy',['/ton-wallet.html','/miniapp.html'].includes(url.pathname)?TON_CSP:['/','/index.html'].includes(url.pathname)?APP_CSP:url.pathname==='/services.html'?SERVICES_CSP:url.pathname==='/portfolio.html'?MINIAPP_CSP:url.pathname==='/explorer.html'?WATCH_CSP:CSP);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cache-Control','no-store');
+      res.setHeader('Content-Security-Policy',['/ton-wallet.html','/miniapp.html'].includes(url.pathname)?TON_CSP:['/','/index.html'].includes(url.pathname)?APP_CSP:url.pathname==='/wallet-vault.html'?SERVICES_CSP:url.pathname==='/services.html'?SERVICES_CSP:url.pathname==='/portfolio.html'?MINIAPP_CSP:url.pathname==='/explorer.html'?WATCH_CSP:CSP);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cache-Control','no-store');
       if(url.pathname==='/healthz'){
-        if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');query(url,[]);send(200,Buffer.from(JSON.stringify({product:release.product,version:release.version,releaseSha256,mode:'public-read-only-address-explorer-and-TON-mainnet-balance-and-jettons; indicative USD covered-asset estimates, never a complete wallet balance; separate Sepolia and TON testnet external-wallet workspaces; public VPN/card terms/preorder counts; authenticated commercial services not configured'})));return;
+        if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');query(url,[]);send(200,Buffer.from(JSON.stringify({product:release.product,version:release.version,releaseSha256,mode:'public-read-only-address-explorer-and-TON-mainnet-balance-and-jettons; indicative USD covered-asset estimates, never a complete wallet balance; separate Sepolia and TON testnet external-wallet workspaces; public VPN/card terms/preorder counts; separate network-free local Ethereum wallet vault; authenticated service status requires private runtime; paid checkout not configured'})));return;
       }
       if(!url.pathname.startsWith('/api/')){
         if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');const name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!files.has(name))throw new HttpError(404,'Not found.');
