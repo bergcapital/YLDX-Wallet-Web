@@ -435,3 +435,13 @@ test('unknown positive valuations and foreign owner bindings never display an in
  let configuration;const state={selection:{network:'ethereum',address:'0x'+'1'.repeat(40)},result:{network:'ethereum',address:'0x'+'1'.repeat(40),valuation:{fullTotalUsd:null,coveredTotalUsd:null,observedAt:1800000000000,calculatedAt:1800000000000,assets:[],expiresAt:1800000030000}},busy:false,failed:false};
  const f=fixture({portfolioMount:config=>{configuration=config;return {snapshot:()=>state,render(){},dispose(){},openAddress(){}};}});assert.equal(f.by('app-balance-value').textContent,'—');state.result.valuation.coveredTotalUsd='98765';state.result.address='0x'+'2'.repeat(40);configuration.onChange();assert.equal(f.by('app-balance-value').textContent,'—');f.app.dispose();
 });
+test('both home pages open localized service shortcuts in the existing account context',()=>{
+ for(const html of [HTML,INDEX])for(const [locale,card,plans] of [['ru','Предзаказ','Тарифы'],['en','Preorder','View plans'],['es','Reserva','Ver planes'],['it','Preordina','Tariffe']]){
+  const f=fixture({html,locale});
+  for(const [id,note] of [['cards',card],['esim',plans]]){
+   assert.equal(f.by('app-shortcut-'+id+'-note').textContent,note);
+   f.by('app-open-'+id).click();assert.equal(f.calls.services.at(-1),id);f.by('app-sheet-close').click();
+  }
+  f.app.dispose();
+ }
+});

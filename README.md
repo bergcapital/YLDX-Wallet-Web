@@ -1,6 +1,7 @@
-# YLDX Wallet web source — 0.8.1
+# YLDX Wallet web source — 0.8.2
 
-Web 0.8.1 adds local validity filters and pages of six eSIM plans. Only the
+Web 0.8.2 puts cards and eSIM on the home screen. Sort the available plans by
+price or duration and filter by validity, six plans per page. Only the
 first 50 entries for a country are available when the catalogue is truncated.
 Changing filters, pages or language does not request another price. Refresh
 to check the latest catalogue prices. Checkout and native ETH relay remain
@@ -63,7 +64,7 @@ and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval, complete multichain signing or customer transfer
 activation is claimed by this snapshot.
 
-## Integrated Telegram Mini App — 0.8.1 review candidate
+## Integrated Telegram Mini App — 0.8.2 review candidate
 
 `/` is the responsive terminal and `/miniapp.html` opens the wallet home directly, without mandatory registration or a welcome dialog. Graphite/violet surfaces, original 3D service artwork, one ecosystem shelf, six internal product pages and English/Italian/Spanish/Russian remain consistent across screens.
 
@@ -172,7 +173,7 @@ The exact scure/noble/QR dependencies, licences, source pins and reproduction to
 An explicitly loaded eSIM list and selected plan stay visible when the 30-second catalogue observation expires, while refreshing, after cancellation or on refresh failure. Every retained price is labelled Last seen, with the original observation time and pricing policy; it is never a current quote or checkout authority. Refresh is explicit, never polling. A fresh validated response atomically replaces the observation and retains selection only for the same canonical package code. A changed or empty list clears the old selection with an explanatory note. These changes apply in English, Italian, Spanish and Russian; paid orders and installation delivery remain unavailable.
 
 
-## Native ETH transfer in the 0.8.1 review candidate
+## Native ETH transfer in the 0.8.2 review candidate
 
 The new `/ethereum-transfer.html` prepares only native ETH on Ethereum chain1.
 A separate network-free vault document shows the exact sender, recipient,

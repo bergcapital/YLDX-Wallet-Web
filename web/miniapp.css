@@ -445,3 +445,100 @@ html[data-theme=light] .app-profile-identity-art{mix-blend-mode:multiply;opacity
 .app-esim-pages .app-esim-button:disabled{opacity:.42;cursor:default}
 .app-esim-count{color:var(--text);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .app-esim-title{scroll-margin-block:14px}
+
+/* Wallet overview, customer shortcuts and service sheets */
+#app-home>.app-title-row{min-height:0;margin:0;position:relative}
+#app-home .app-network{position:absolute;inset:0 0 auto auto}
+#app-home .app-account-status{min-height:25px;padding-right:88px;margin:0 0 12px;gap:6px;flex-wrap:wrap}
+#app-account-state{overflow-wrap:anywhere}
+#app-home .app-balance-card{
+  min-height:0;padding:7px 16px 13px;border:1px solid #bcaff737;border-radius:26px;
+  background:radial-gradient(ellipse at 95% 30%,#925aff23,transparent 58%),linear-gradient(120deg,#ad95fc17,transparent 75%),var(--bg);
+  box-shadow:inset 0 1px 0 #fff1,0 12px 30px #09061119;isolation:isolate
+}
+#app-home .app-orb{opacity:.52;width:202px;height:202px;right:-31px;top:-2px;z-index:-1;mask-image:linear-gradient(90deg,transparent 4%,#000 55%)}
+#app-home .app-balance{margin:0 0 5px;min-height:0}
+#app-home .app-balance-top{gap:4px}
+#app-balance-context{margin:4px 0 10px;overflow-wrap:anywhere}
+#app-home .app-balance-bottom{margin:0;min-height:38px}
+#app-hide-balance{position:relative;font-size:0;width:42px;height:42px;display:grid;place-items:center}
+#app-hide-balance:before,#app-hide-balance:after{content:'';position:absolute}
+#app-hide-balance:before{width:15px;height:15px;transform:rotate(45deg);border:1.5px solid currentColor;border-radius:80% 6%;background:radial-gradient(currentColor 25%,transparent 31%)}
+#app-hide-balance[aria-pressed=true]:after{background:currentColor;width:23px;height:2px;transform:rotate(-45deg)}
+.app-wallet-entry{display:grid;grid-template-columns:1.85fr 1fr;gap:9px;margin:12px 0 0}
+.app-wallet-entry button{border-radius:16px;min-height:51px;height:auto;padding:9px 10px;margin:0;width:100%;font-size:13px;font-weight:600;line-height:1.28;text-align:center;overflow-wrap:anywhere}
+.app-wallet-entry .app-ton-watch-link{color:var(--text);background:linear-gradient(120deg,#9786fc15,transparent),var(--input);border:1px solid var(--line);font-size:11px;font-weight:500}
+#app-home .app-quick-actions{margin:16px 0;gap:9px}
+.app-feature-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.app-service-shortcut{
+  --tint:#d27efa35;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  gap:8px;min-height:77px;border:1px solid #b899f439;border-radius:21px;padding:10px 12px 10px 7px;
+  background:radial-gradient(ellipse at 0% 50%,var(--tint),transparent 80%),linear-gradient(145deg,#b993ee12,transparent),var(--input);
+  color:var(--text);text-align:left;box-shadow:inset 0 1px 0 #ffffff0f;overflow-wrap:anywhere
+}
+#app-open-esim{--tint:#4196fa34;border-color:#95b3ff39}
+.app-service-shortcut .app-art-icon{width:clamp(39px,12vw,56px);height:clamp(39px,12vw,56px)}
+.app-service-shortcut strong,.app-service-shortcut small{display:block}
+.app-service-shortcut strong{font-size:16px;letter-spacing:-.03em}
+.app-service-shortcut small{margin-top:4px;color:var(--muted);font-size:11px}
+.app-service-shortcut>span:last-child{font-size:22px;color:var(--muted)}
+#app-nav button{position:relative;justify-content:center;align-items:center}
+#app-nav button>span:first-child{width:24px;height:24px;position:relative;font-size:0;line-height:0}
+#app-nav button>span:first-child:before,#app-nav button>span:first-child:after{content:'';position:absolute;border:1.8px solid currentColor;border-radius:5px}
+#app-nav [data-tab=home]>span:first-child:before{inset:4px 1px 2px}
+#app-nav [data-tab=home]>span:first-child:after{inset:10px 1px 7px 14px;border-radius:6px 0 0 6px}
+#app-nav [data-tab=services]>span:first-child:before{inset:2px 13px 13px 2px;background:currentColor;border-radius:3px;box-shadow:11px 0 currentColor,0 11px currentColor,11px 11px currentColor}
+#app-nav [data-tab=services]>span:first-child:after{content:none}
+#app-nav [data-tab=activity]>span:first-child:before{inset:2px;border-radius:50%}
+#app-nav [data-tab=activity]>span:first-child:after{left:11px;top:6px;width:5px;height:6px;border-width:0 0 2px 2px;border-radius:1px;transform:skewY(25deg)}
+#app-nav [data-tab=profile]>span:first-child:before{inset:1px 7px 13px;border-radius:50%}
+#app-nav [data-tab=profile]>span:first-child:after{inset:13px 3px 1px;border-radius:12px 12px 5px 5px}
+#app-nav button[aria-current=page]:before{width:54px;height:30px;top:-3px;border-radius:16px;filter:none;background:#9370ff20}
+.app-services-stack .app-services-detail-hero{background:radial-gradient(ellipse at 90% 56%,#7976ff31,transparent 60%),linear-gradient(120deg,#c779e719,transparent),var(--input);border-color:#b599ff32;min-height:112px}
+.app-services-stack .app-services-card-face{transform:rotate(-7deg);box-shadow:inset 0 1px 3px #fff3,0 18px 32px #0806184a}
+.app-services-card-face:after{content:'';position:absolute;inset:14% 9% auto auto;height:23px;width:19px;border-radius:50%;background:repeating-radial-gradient(circle at -5px 50%,#fff0 0 3px,#fff 3px 4.5px);opacity:.85}
+.app-services-finish-options .app-services-finish-choice[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 1px 0 #fff1;background:#a391ff14}
+.app-sheet .app-services-stack a[data-service-action=open-cards-module],.app-esim-catalogue [data-esim-action=load]{color:#150e2c;font-weight:650;background:linear-gradient(115deg,#c8afff,#9789fb);border:1px solid #c4afff88}
+.app-services-stack .app-services-country-list button{gap:10px;border-radius:16px;min-height:54px}
+.app-country-flag{font-size:21px;line-height:1}
+.app-services-country-list .app-services-country-code{order:1;margin-left:auto;text-align:right}
+.app-services-country-list .app-services-chevron{order:2;margin-left:0}
+.app-services-stack[data-service-screen=esim] label.app-services-label{font-size:0;margin-top:8px}
+.app-services-stack .app-services-search{font-size:16px;margin-top:0}
+.app-services-stack .app-services-tabs{gap:6px}
+.app-esim-sort{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:16px;border:1px solid var(--line);background:var(--input)}
+.app-esim-sort .app-esim-button{font-size:11px;line-height:1.3;letter-spacing:-.015em;overflow-wrap:anywhere;min-width:0;padding:7px 3px;min-height:44px;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:12px}
+.app-esim-sort .app-esim-button[aria-pressed=true]{background:#9984ff29;border-color:#a496fa4f;color:var(--text)}
+[data-plan-view=list] .app-esim-plan{gap:8px;padding:14px;grid-template-columns:minmax(0,1fr) auto}
+[data-plan-view=list] .app-esim-plan>*{grid-column:1/-1}
+[data-plan-view=list] .app-esim-name{grid-column:1;font-size:15px;overflow-wrap:anywhere}
+[data-plan-view=list] .app-esim-price{grid-column:2;font-size:17px;font-variant-numeric:tabular-nums}
+[data-plan-view=list] .app-esim-facts{padding:9px 0;gap:4px 8px}
+.app-esim-plan .app-esim-button{min-height:44px}
+@media (max-width:365px){
+  #app-home .app-balance-card{padding:5px 12px 10px}
+  .app-wallet-entry button{font-size:12px}
+  .app-service-shortcut{gap:5px;padding:7px;min-height:66px}
+  .app-service-shortcut strong{font-size:14px}
+  .app-service-shortcut small{font-size:10px}
+  .app-service-shortcut>span:last-child{display:none}
+  [data-plan-view=list] .app-esim-plan{display:flex;flex-direction:column}
+}
+@media(prefers-reduced-motion:no-preference){
+ .app-service-shortcut,.app-service-shortcut .app-art-icon{transition:transform .2s ease,border-color .2s ease}
+ .app-service-shortcut:active{transform:scale(.97)}
+ .app-service-shortcut:hover,.app-service-shortcut:focus-visible{border-color:var(--accent)}
+ .app-service-shortcut:hover .app-art-icon,.app-service-shortcut:focus-visible .app-art-icon{transform:translateY(-2px) rotate(-5deg)}
+}
+#app-home .app-balance-card #app-balance-context{min-height:0}
+#app-home .app-balance-card .app-balance-bottom{min-height:36px}
+@media (max-height:730px) and (max-width:480px){
+  body .app-header{min-height:0;padding:9px 0}
+  #app-home .app-account-status{margin-bottom:7px}
+  #app-home .app-quick-actions{margin:11px 0}
+  #app-home .app-balance{font-size:clamp(54px,16vw,65px)}
+  #app-home .app-orb{width:168px;height:168px}
+  .app-wallet-entry{margin-top:9px}
+}
+html[data-theme=light] #app-home .app-orb{opacity:.33}
+@media (prefers-color-scheme:light){html[data-theme=system] #app-home .app-orb{opacity:.33}}

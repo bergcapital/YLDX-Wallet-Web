@@ -42,12 +42,12 @@
       "source": "NOTICE"
     },
     {
-      "bytes": 18537,
-      "gitBlob": "285cde606ade566bb359e1dc0f40dc645474aae3",
+      "bytes": 18610,
+      "gitBlob": "edba4f1fe53a16823360a765f3602601cc51caba",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "README.md",
-      "sha256": "fd07cab9c63ceb2c8aa6de203cc494c2541589397cf70405f69f2416283d3883",
+      "sha256": "bc9730d2286e3f577855a078e97ff7e75b0507a2e5a2d3507034b146ae733cd8",
       "source": "publication/WEB-README.md"
     },
     {
@@ -403,20 +403,20 @@
     },
     {
       "bytes": 262,
-      "gitBlob": "1a2a7e0c5a6abc03a47fb04be94805d3c773e66f",
+      "gitBlob": "12ed3a065c372ab88859213d0cae89cdb6ccbf77",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "package.json",
-      "sha256": "7ecbc9426bc557d967634cc0dc2c9aeefc1304f75af738045d074aa8d6716c5f",
+      "sha256": "0f4b1ace771ee27fa9a51f438b26cccdd1a5325fbfad4dcbbd92f109de3c4d32",
       "source": "package.json"
     },
     {
-      "bytes": 18537,
-      "gitBlob": "285cde606ade566bb359e1dc0f40dc645474aae3",
+      "bytes": 18610,
+      "gitBlob": "edba4f1fe53a16823360a765f3602601cc51caba",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "publication/WEB-README.md",
-      "sha256": "fd07cab9c63ceb2c8aa6de203cc494c2541589397cf70405f69f2416283d3883",
+      "sha256": "bc9730d2286e3f577855a078e97ff7e75b0507a2e5a2d3507034b146ae733cd8",
       "source": "publication/WEB-README.md"
     },
     {
@@ -492,12 +492,12 @@
       "source": "test/app-ecosystem-view.test.mjs"
     },
     {
-      "bytes": 26439,
-      "gitBlob": "580796d0a023d76b740a30db83e005292013ba8e",
+      "bytes": 27436,
+      "gitBlob": "33ab7e6bed81f934aee66cdb4e22b157c2e1cd10",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/app-esim-catalogue-view.test.mjs",
-      "sha256": "1b84031bb97da9b45738b5da24bdbcc2b16281181d27bb4d5146b8c0b89407bc",
+      "sha256": "d34c0c177baa72034346b5694af314d3d1716ef7773706e2e69294f6e752e115",
       "source": "test/app-esim-catalogue-view.test.mjs"
     },
     {
@@ -582,12 +582,12 @@
       "source": "test/app-service-workflow-view.test.mjs"
     },
     {
-      "bytes": 31524,
-      "gitBlob": "aaf0b78ca2d309230364bfee573156ff09f96f37",
+      "bytes": 31560,
+      "gitBlob": "d291dd73e99dfc461f1fa96f346fa8a2ee4a510e",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/app-services-view.test.mjs",
-      "sha256": "825d7cb26558016ef247a075e5a81561eb4a1c405510a38aeb9b4e26dd9f62c4",
+      "sha256": "99023d1339de3de50eba078745c13823025eea2e82f2e1a5f0c835f581bd4de8",
       "source": "test/app-services-view.test.mjs"
     },
     {
@@ -825,12 +825,12 @@
       "source": "test/lp-composition.test.mjs"
     },
     {
-      "bytes": 62934,
-      "gitBlob": "2af806d68991d0c1a6e01bae9df6debd908a521a",
+      "bytes": 63527,
+      "gitBlob": "59fd9f33cf6d28d5117c21ce7ca920f88f13696d",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/miniapp-shell.test.mjs",
-      "sha256": "5f3102a15230e49dc48fdcc0de189048970fc44e96c72f0b9dcbd352f2af91e3",
+      "sha256": "ecb7648bd1e03f1097297f8bd4cf235156a23cbb1d499e3a633476bc4555e0de",
       "source": "test/miniapp-shell.test.mjs"
     },
     {
@@ -1545,12 +1545,12 @@
       "source": "web/app-ecosystem-view.mjs"
     },
     {
-      "bytes": 26907,
-      "gitBlob": "fc4ad4386800f5bedbdd94c7680f76c8cb6031bc",
+      "bytes": 28300,
+      "gitBlob": "383261682a312e64258127b6e18c2918f6e0dc6f",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/app-esim-catalogue-view.mjs",
-      "sha256": "5203f1cbc6fbcf8c48036435882bee0a8468d42317d2c884e77c19203e052a4c",
+      "sha256": "88dbec274def616d39dbe639c0090cce69695e038dfaea64d8d7db7a88847f90",
       "source": "web/app-esim-catalogue-view.mjs"
     },
     {
@@ -1626,12 +1626,12 @@
       "source": "web/app-service-intents.mjs"
     },
     {
-      "bytes": 79053,
-      "gitBlob": "c6312ae1511a6bba0a933e5b1a44fb2a175c8ff2",
+      "bytes": 79628,
+      "gitBlob": "aac54ae636c64ddf84334b6f19277f00fe651a3c",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/app-services-view.mjs",
-      "sha256": "b93b153b6bf7fed8860d61299c4009bb6e22fb6e830e122ba876e15f571e58af",
+      "sha256": "6d3ed9ac6a23bef4bf30bde608229f960e7fcbcced1ec3ae462d7a1feef5abbe",
       "source": "web/app-services-view.mjs"
     },
     {
@@ -1887,12 +1887,12 @@
       "source": "web/explorer.html"
     },
     {
-      "bytes": 17201,
-      "gitBlob": "efe20aaf2b61678e49f81a73d7e13e12e6ad030c",
+      "bytes": 17990,
+      "gitBlob": "5ca5f1966d0d1397407d599e8ecc176e48ef75f4",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/index.html",
-      "sha256": "974d6cd8982786d0e681b0bbd6307248a312dc3b00a05d7a276d8f54cf0e3e40",
+      "sha256": "83c09d70ec643cf41fc86ae05cacb13e7ec0943342d9b6e1eb3dd03fd9a00d2a",
       "source": "web/index.html"
     },
     {
@@ -1914,30 +1914,30 @@
       "source": "web/mark.svg"
     },
     {
-      "bytes": 111014,
-      "gitBlob": "5d120fb7a760c24136fd479219ad91dcc01f04f2",
+      "bytes": 119278,
+      "gitBlob": "bf7ed18c152841c27692df17947bf06285204e16",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.css",
-      "sha256": "755dfd4e8fa1e3443d2cf59815dddc0964b984ade3863e432f9711942eec7a5e",
+      "sha256": "03eaa682313daffdf3aeabd95032388b220fcd54e86c249d22ee750d9d1c118d",
       "source": "web/miniapp.css"
     },
     {
-      "bytes": 17128,
-      "gitBlob": "3450e24dbb8804d1d2fc2c453c9eee670756d80d",
+      "bytes": 17917,
+      "gitBlob": "cbe711b9178a441c61c02afd6ec3dfb76406f7ad",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.html",
-      "sha256": "99f2f8989a89567b337e2612f486d39a4f78012d5cac219f8c3ed7171644aefe",
+      "sha256": "125f9c78ff25352e42b5f90ed9387d15d5d3dc111724b2c9f5aac358a5aa09c9",
       "source": "web/miniapp.html"
     },
     {
-      "bytes": 60905,
-      "gitBlob": "ee92481ce40c363b45155b7c16ee7dfdd357f0dc",
+      "bytes": 61580,
+      "gitBlob": "33c96b2616d2c108922d07367e6b30df75346584",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.mjs",
-      "sha256": "cc285169919ed76d9008a6268f2eb5d6a6768db4a832b4ca7a1ccce65c9f0a42",
+      "sha256": "1fb6d70258e3dd9b69fa73484c4bd6c167ca562af245eb8d387c47a0e84181da",
       "source": "web/miniapp.mjs"
     },
     {
@@ -2404,6 +2404,6 @@
   "policySha256": "53f6c99961d63d00a682ed9438fcbc11dc05095b972bb862296ddd7a92cd56f5",
   "schema": "yldx.web-publication.v1",
   "scope": "web source only; native mobile excluded",
-  "sourceCommit": "1ab663d8025087598ad293af92c1adcd6224363c",
-  "sourceTree": "00df34864b3b859d3581153ce83b261b1808a3b5"
+  "sourceCommit": "cf9caf904a977c1772341c7134feff8a12b6772e",
+  "sourceTree": "9bdc92f187a10d15c130f21c189e5ade4446aa48"
 }
