@@ -1,10 +1,11 @@
 # YLDX Wallet scope
 
-> 14 December 2026: current source is **web0.8.0 candidate**; last verified
-> installed web is **0.7.1**. The separate local native-ETH Ethereum transfer
-> implementation has an **OFF-by-default relay**, with physical acceptance and
-> activation still open. Historical checkpoints below are preserved; they do not
-> describe an installed0.8.0 release. [Current contract](WEB-ETHEREUM-SEND-2026-12-14.md).
+> 14 December 2026: **web 0.8.0 is installed as a review candidate**.
+> The local native-ETH transfer implementation has an **OFF-by-default relay**;
+> physical acceptance and valuable-fund activation remain open.
+> [Current public release identity](https://wallet.yldx.ai/release.json) and
+> [transfer contract](WEB-ETHEREUM-SEND-2026-12-14.md).
+> Historical checkpoints below retain their original scope and dates.
 
 > 10 December 2026: the expanded product target is recorded in [the service plan](SERVICE-PLAN-2026-12-10.md). Future partner/dApp/multichain modules are planned scope, not enabled features of the historical mobile candidate or this read-only web release. The evidence below retains its original checkpoint.
 
@@ -95,9 +96,9 @@ boundaries depends on its operations, authority and territories. Token rights
 also matter; exclusion from MiCA does not mean exclusion from other law.
 [MiCA official text](https://eur-lex.europa.eu/eli/reg/2023/1114/oj/eng)
 
-Google excludes non-custodial wallets from its specific Cryptocurrency
-Exchanges and Software Wallets policy; other policies and the financial
-features declaration still apply.
+For the current Google declaration/country-form procedure, use
+[the updated store notes](STORE-REVIEW-NOTES.md) (checked14 December 2026).
+Non-custodial design alone does not establish a licensing exemption.
 [Wallet policy](https://support.google.com/googleplay/android-developer/answer/16329703?hl=en),
 [financial declaration](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en)
 
@@ -113,10 +114,10 @@ No statement here grants a license, regulatory approval or store eligibility.
 The separate network-free `wallet-vault.html` adds user-controlled BIP39 creation/import, fixed Ethereum address derivation, backup challenge and password-encrypted local IndexedDB storage. Main Mini App/explorer and external-wallet transfer scopes above retain their restrictions; this is a distinct reviewed source surface. No server receives words/passwords, no Telegram-based recovery or ownership proof is created, and no web mainnet send/BTC/TON vault is enabled. Independent composition review and physical-device acceptance remain open. See [vault core](WEB-VAULT-CORE-REVIEW-2026-12-11.md) and [threat model](THREAT-MODEL.md).
 
 
-## Web0.8.0 source candidate — native ETH only
+## Web 0.8.0 installed review candidate — native ETH only
 
 A same-tab public preparation screen and network-free password review complete
-the local native-ETH Ethereum chain1 source path: exact fee/recipient review,
+the local native-ETH Ethereum chain 1 source path: exact fee/recipient review,
 offline signing, additive durable journal, one broadcast claim and exact
 transaction/receipt/canonical-finalized reconciliation. Existing encrypted heads
 and capsules are retained by a guarded v1→v2 migration. An unknown signature or

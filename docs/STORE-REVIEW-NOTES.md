@@ -5,6 +5,8 @@ or approved store listing. Use TestFlight/Play internal testing before a public
 release. Publisher/entity details, territories, live privacy/support contacts,
 signed artifacts and account declarations must be verified separately.
 
+Current **private native** artifact checkpoint: [14December Android APK/AAB](https://github.com/bergcapital/YLDX-Wallet/actions/runs/49319897960) and [12 December unsigned iPhone](https://github.com/bergcapital/YLDX-Wallet/blob/main/docs/NATIVE-BUILD-REFRESH-2026-12-12.md), with unchanged 245 mobile source files. Historical runtime paragraphs below remain dated checkpoints, not acceptance of these new binaries on a phone.
+
 ## Distribution and policy scope
 
 Both stores require an **Organization** developer account for cryptocurrency
@@ -19,9 +21,12 @@ security/device/publisher gates. Ethereum support is an explicit immutable build
 profile, not a feature remotely activated after review. Sepolia is a separate
 application and must be labelled testnet truthfully.
 
-Google explicitly excludes noncustodial wallets from its special
-[Cryptocurrency Exchanges and Software Wallets policy](https://support.google.com/googleplay/android-developer/answer/16329703?hl=en).
-That exclusion is not a legal licensing guarantee and does not remove the
+Google's [October 2026 wallet-policy update](https://support.google.com/googleplay/android-developer/answer/16329703?hl=en)
+uses country-specific Financial Features forms and an Additional Options choice
+for a non-custodial software wallet. Complete the applicable forms truthfully,
+retain supporting evidence for the actual custody model and territories, and
+answer the console's requests. Do not treat this choice as a universal exemption
+from local law or the
 [Financial features declaration](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en).
 Declare the actual cryptocurrency-wallet feature; do not select "no financial
 features" merely because keys remain on the device. Closed/open testing and

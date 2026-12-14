@@ -1,8 +1,11 @@
 # Local Ethereum web transfer — 2026-12-14
 
+**Deployment update,14December2026:** web0.8.0 is now installed with its relay OFF;
+[public release identity](https://wallet.yldx.ai/release.json) verified89assets/114publicchecks. The source-review/browser checkpoint below remains historical and does not establish a real transfer or physical acceptance.
+
 ## Scope and release gate
 
-**Source version0.8.0 candidate; last verified installed version0.7.1.** No new
+**At the source-review checkpoint: version0.8.0 candidate; installed version0.7.1.** No new
 production deployment or physical acceptance is claimed by this document.
 
 This change completes a source-level transfer path for **native ETH on Ethereum,
