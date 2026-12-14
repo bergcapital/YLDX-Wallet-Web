@@ -1,13 +1,12 @@
-# YLDX Wallet web source — 0.8.0 installed review candidate
+# YLDX Wallet web source — 0.8.1
 
-**Web 0.8.0 is installed as a review candidate, verified on 14 December 2026.
-The native-ETH Ethereum relay remains OFF pending physical acceptance.** Fresh
-read-only checks verified 89 public assets and 114 anonymous requests against
-static release `11304ee4d49294f50cc4d389acf951215bca91b261d1ca11c54227990ca156bc`,
-with sending disabled and no supplier/RPC requests or financial actions. This
-is current installed-state evidence; the earlier activation and recovery
-attempts retain their historical UNKNOWN outcomes. It does not establish
-customer sending, paid-service fulfilment or physical-device acceptance.
+Web 0.8.1 adds local validity filters and pages of six eSIM plans. Only the
+first 50 entries for a country are available when the catalogue is truncated.
+Changing filters, pages or language does not request another price. Refresh
+to check the latest catalogue prices. Checkout and native ETH relay remain
+disabled for this review. To check the running version, compare the SHA-256
+of [release.json](https://wallet.yldx.ai/release.json) with the build output
+`d0a325bb9529c863725f972e3943459d9c401a5210e1e50b84d9dd013ff2aa8f`.
 
 This snapshot contains the web companion source, its tests and build tools. It
 is prepared for public source review; publication of this archive is separate
@@ -64,7 +63,7 @@ and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval, complete multichain signing or customer transfer
 activation is claimed by this snapshot.
 
-## Integrated Telegram Mini App — 0.8.0 installed review candidate
+## Integrated Telegram Mini App — 0.8.1 review candidate
 
 `/` is the responsive terminal and `/miniapp.html` opens the wallet home directly, without mandatory registration or a welcome dialog. Graphite/violet surfaces, original 3D service artwork, one ecosystem shelf, six internal product pages and English/Italian/Spanish/Russian remain consistent across screens.
 
@@ -164,7 +163,7 @@ The eSIM country screen can explicitly request a dated retail catalogue through 
 
 ## Local Ethereum vault candidate
 
-A separate local document (`wallet-vault.html`) now provides24-word creation, English BIP39 import/restore, offline-backup challenge, fixed Ethereum address/receive QR and encrypted IndexedDB storage. It loads no Telegram SDK/remote scripts and makes no network connections. PBKDF2-SHA256/600000 and AES256GCM bind local profile/network/address metadata. Unlock rederives the public address; an opaque Telegram profile is not server proof of ownership or key recovery. Same words restore the same Ethereum address. Explicit replacement retains old encrypted revisions; there is no history-selector UI. Installed 0.8.0 web sending remains disabled. Its separate native-ETH preparation/signing flow is described below; BTC/TON custody, ERC20/LP sends and commercial paid fulfilment remain unavailable.
+A separate local document (`wallet-vault.html`) now provides24-word creation, English BIP39 import/restore, offline-backup challenge, fixed Ethereum address/receive QR and encrypted IndexedDB storage. It loads no Telegram SDK/remote scripts and makes no network connections. PBKDF2-SHA256/600000 and AES256GCM bind local profile/network/address metadata. Unlock rederives the public address; an opaque Telegram profile is not server proof of ownership or key recovery. Same words restore the same Ethereum address. Explicit replacement retains old encrypted revisions; there is no history-selector UI. Web sending remains disabled. Its separate native-ETH preparation/signing flow is described below; BTC/TON custody, ERC20/LP sends and commercial paid fulfilment remain unavailable.
 
 The exact scure/noble/QR dependencies, licences, source pins and reproduction tool are included. Fake IndexedDB and QR decoder bundles are test-only and are not shipped in the static runtime. Upstream audit history is not independent audit of this new composition. Browser/extension/keyboard/hosted-update compromise and WebView data loss remain risks; JS string erasure is not guaranteed. Physical-device and independent security acceptance remain open before valuable funds. [Threat model](docs/THREAT-MODEL.md).
 
@@ -173,7 +172,7 @@ The exact scure/noble/QR dependencies, licences, source pins and reproduction to
 An explicitly loaded eSIM list and selected plan stay visible when the 30-second catalogue observation expires, while refreshing, after cancellation or on refresh failure. Every retained price is labelled Last seen, with the original observation time and pricing policy; it is never a current quote or checkout authority. Refresh is explicit, never polling. A fresh validated response atomically replaces the observation and retains selection only for the same canonical package code. A changed or empty list clears the old selection with an explanatory note. These changes apply in English, Italian, Spanish and Russian; paid orders and installation delivery remain unavailable.
 
 
-## Native ETH transfer in the installed 0.8.0 review candidate
+## Native ETH transfer in the 0.8.1 review candidate
 
 The new `/ethereum-transfer.html` prepares only native ETH on Ethereum chain1.
 A separate network-free vault document shows the exact sender, recipient,

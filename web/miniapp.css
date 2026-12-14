@@ -434,3 +434,14 @@ html[data-theme=light] .app-profile-identity-art{mix-blend-mode:multiply;opacity
 
 /* Local key operations open a separate network-free document. */
 .app-local-wallet{display:block;width:100%;margin:12px 0 4px;padding:17px 20px;min-height:56px;border:1px solid #bca3ee55;border-radius:20px;background:linear-gradient(115deg,#ab90ee,#8064d0);color:#110e19;font:inherit;font-weight:650;cursor:pointer;box-shadow:0 12px 36px #a76bff18}.app-local-wallet:hover{filter:brightness(1.08)}
+
+/* Compact catalogue navigation, usable at narrow Telegram sheet widths. */
+.app-esim-catalogue,.app-esim-plans{grid-template-columns:minmax(0,1fr)}
+.app-esim-terms{display:flex;gap:7px;overflow-x:auto;min-width:0;scrollbar-width:thin;padding:4px;scroll-padding-inline:5px}
+.app-esim-terms .app-esim-button{flex:none;padding:9px 14px;border-radius:22px;white-space:nowrap;background:var(--panel)}
+.app-esim-terms [aria-pressed=true]{color:#1b1031;background:linear-gradient(115deg,#ece6ff,#b9a2ff);box-shadow:0 3px 16px #9268fa28}
+.app-esim-pages{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;min-width:0}
+.app-esim-pages .app-esim-button{font-size:12px;padding:8px 4px;overflow-wrap:anywhere;min-width:0}
+.app-esim-pages .app-esim-button:disabled{opacity:.42;cursor:default}
+.app-esim-count{color:var(--text);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.app-esim-title{scroll-margin-block:14px}

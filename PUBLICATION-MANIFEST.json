@@ -42,12 +42,12 @@
       "source": "NOTICE"
     },
     {
-      "bytes": 18689,
-      "gitBlob": "a6b52bf6b8d53c339e408250bb78372345f36d39",
+      "bytes": 18537,
+      "gitBlob": "285cde606ade566bb359e1dc0f40dc645474aae3",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "README.md",
-      "sha256": "4334048bbc8599106c919f201d82f011ce251b5cadf2b70ef2864ee5963be8b0",
+      "sha256": "fd07cab9c63ceb2c8aa6de203cc494c2541589397cf70405f69f2416283d3883",
       "source": "publication/WEB-README.md"
     },
     {
@@ -403,20 +403,20 @@
     },
     {
       "bytes": 262,
-      "gitBlob": "594c08f01a079db349e332726621dc129e8e1f19",
+      "gitBlob": "1a2a7e0c5a6abc03a47fb04be94805d3c773e66f",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "package.json",
-      "sha256": "a5efabd0b29ac680384458ec3cbac2069f7e06ce35c8e822905b337997bff746",
+      "sha256": "7ecbc9426bc557d967634cc0dc2c9aeefc1304f75af738045d074aa8d6716c5f",
       "source": "package.json"
     },
     {
-      "bytes": 18689,
-      "gitBlob": "a6b52bf6b8d53c339e408250bb78372345f36d39",
+      "bytes": 18537,
+      "gitBlob": "285cde606ade566bb359e1dc0f40dc645474aae3",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "publication/WEB-README.md",
-      "sha256": "4334048bbc8599106c919f201d82f011ce251b5cadf2b70ef2864ee5963be8b0",
+      "sha256": "fd07cab9c63ceb2c8aa6de203cc494c2541589397cf70405f69f2416283d3883",
       "source": "publication/WEB-README.md"
     },
     {
@@ -492,12 +492,12 @@
       "source": "test/app-ecosystem-view.test.mjs"
     },
     {
-      "bytes": 22416,
-      "gitBlob": "caf9e2a94326487d4056d09321c48b69298d244c",
+      "bytes": 26439,
+      "gitBlob": "580796d0a023d76b740a30db83e005292013ba8e",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/app-esim-catalogue-view.test.mjs",
-      "sha256": "83cb8f6c31f3e243b5890692a8fb8d0522fd7f4c270648e0fb98be41a064278c",
+      "sha256": "1b84031bb97da9b45738b5da24bdbcc2b16281181d27bb4d5146b8c0b89407bc",
       "source": "test/app-esim-catalogue-view.test.mjs"
     },
     {
@@ -1545,12 +1545,12 @@
       "source": "web/app-ecosystem-view.mjs"
     },
     {
-      "bytes": 24157,
-      "gitBlob": "686e7f3c74c6174ffbd6740a9d9c2b5a5d2e08e4",
+      "bytes": 26907,
+      "gitBlob": "fc4ad4386800f5bedbdd94c7680f76c8cb6031bc",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/app-esim-catalogue-view.mjs",
-      "sha256": "d110e7df289692e78b3854234c2dc8bf5f823c78d06509dbbcd1b984e66fca02",
+      "sha256": "5203f1cbc6fbcf8c48036435882bee0a8468d42317d2c884e77c19203e052a4c",
       "source": "web/app-esim-catalogue-view.mjs"
     },
     {
@@ -1888,11 +1888,11 @@
     },
     {
       "bytes": 17201,
-      "gitBlob": "824bf067a7be44edd84212ad03cca4d3b9cf0920",
+      "gitBlob": "efe20aaf2b61678e49f81a73d7e13e12e6ad030c",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/index.html",
-      "sha256": "ecfe226d7c1f48eb3d6d84c05e6eec3030d1e1489cf69ec5f2774000ca6b30d3",
+      "sha256": "974d6cd8982786d0e681b0bbd6307248a312dc3b00a05d7a276d8f54cf0e3e40",
       "source": "web/index.html"
     },
     {
@@ -1914,21 +1914,21 @@
       "source": "web/mark.svg"
     },
     {
-      "bytes": 110043,
-      "gitBlob": "e281fc83be03bf14b038567a5019cd19f044e39e",
+      "bytes": 111014,
+      "gitBlob": "5d120fb7a760c24136fd479219ad91dcc01f04f2",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.css",
-      "sha256": "1c2fab4143706374d693f0117a2aec0a71e7ce77f24c0c6d1c6b0c4fcfc8531b",
+      "sha256": "755dfd4e8fa1e3443d2cf59815dddc0964b984ade3863e432f9711942eec7a5e",
       "source": "web/miniapp.css"
     },
     {
       "bytes": 17128,
-      "gitBlob": "19f875379e438008b838dd31601ac7fdb72c1fa5",
+      "gitBlob": "3450e24dbb8804d1d2fc2c453c9eee670756d80d",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.html",
-      "sha256": "cfaea59f73717c69a06df7feaebac82a105354480d223103c570e7084dca54c8",
+      "sha256": "99f2f8989a89567b337e2612f486d39a4f78012d5cac219f8c3ed7171644aefe",
       "source": "web/miniapp.html"
     },
     {
@@ -2404,6 +2404,6 @@
   "policySha256": "53f6c99961d63d00a682ed9438fcbc11dc05095b972bb862296ddd7a92cd56f5",
   "schema": "yldx.web-publication.v1",
   "scope": "web source only; native mobile excluded",
-  "sourceCommit": "b2228c3de21c12a94f7e6e89094f62927d7e3155",
-  "sourceTree": "ad9d7dafa9ed7e4dbe9868814fdea57a33ab99f8"
+  "sourceCommit": "1ab663d8025087598ad293af92c1adcd6224363c",
+  "sourceTree": "00df34864b3b859d3581153ce83b261b1808a3b5"
 }
