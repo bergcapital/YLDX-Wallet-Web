@@ -717,12 +717,12 @@
       "source": "test/domain.test.mjs"
     },
     {
-      "bytes": 9234,
-      "gitBlob": "4f9dc0a7bdd26027abc14087c9695007e078249f",
+      "bytes": 11889,
+      "gitBlob": "da5b42d3aceff3cf2c234a4f1e981ccc6a0b0c8f",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/esim-catalogue-public-proxy.test.mjs",
-      "sha256": "dc53a0900c8b05a737d82aee4e9fa28ff38528138abebeaf831f23b8e91262f8",
+      "sha256": "c6d6d475194d59641d9aada1ac11ef955c709a6f55b70bd2ce3c7ae2212fa368",
       "source": "test/esim-catalogue-public-proxy.test.mjs"
     },
     {
@@ -1212,12 +1212,12 @@
       "source": "tool/cards-public-proxy.mjs"
     },
     {
-      "bytes": 9578,
-      "gitBlob": "0fe2ea2441e870d91c79b7830ac2306d267bc1d4",
+      "bytes": 11611,
+      "gitBlob": "31e4ada014434833357c2a110d5ab679a6d6a3e9",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "tool/esim-catalogue-public-proxy.mjs",
-      "sha256": "8d7d16117d20543f58b55764c174b4e500c163654d1e297f361797c3514c8017",
+      "sha256": "0b5c48e6f4570c1ef7a1f907f839a9704d272edecb213867d7faa11846c0a40d",
       "source": "tool/esim-catalogue-public-proxy.mjs"
     },
     {
@@ -2404,6 +2404,6 @@
   "policySha256": "53f6c99961d63d00a682ed9438fcbc11dc05095b972bb862296ddd7a92cd56f5",
   "schema": "yldx.web-publication.v1",
   "scope": "web source only; native mobile excluded",
-  "sourceCommit": "3c8bc7e5a9eedfdb740a579b54e1d912a79d5023",
-  "sourceTree": "f82285153e447cc1a4173ed468fefd8b204d2048"
+  "sourceCommit": "b2228c3de21c12a94f7e6e89094f62927d7e3155",
+  "sourceTree": "ad9d7dafa9ed7e4dbe9868814fdea57a33ab99f8"
 }

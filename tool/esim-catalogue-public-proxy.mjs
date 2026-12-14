@@ -43,12 +43,78 @@ async function readJson(fetchImpl,url,signal){
 }
 export function createEsimCataloguePublicProxy({fetchImpl=globalThis.fetch,now=()=>Date.now(),timeoutMs=15000}={}){
   if(typeof fetchImpl!=='function'||typeof now!=='function'||!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>15000)throw new TypeError('Invalid eSIM catalogue adapter.');
-  const cache=new Map();let active=false,lastAttempt=-Infinity;
+  // One upstream call at a time, at least one second between starts. Only
+  // anonymous, validated country codes can share a job. Leave two server
+  // slots for other services even when the small catalogue queue is full.
+  const cache=new Map(),jobs=new Map();
+  let active=null,lastAttempt=-Infinity,wakeup,waiting=0;
+  const busy=()=>new EsimCataloguePublicReadError(429,'ESIM_CATALOGUE_BUSY');
+  const timeout=()=>new EsimCataloguePublicReadError(504,'ESIM_CATALOGUE_TIMEOUT');
+  const cancelled=()=>new EsimCataloguePublicReadError(499,'ESIM_CATALOGUE_CANCELLED');
+  function finish(job,error,value){
+    if(jobs.get(job.country)===job)jobs.delete(job.country);
+    for(const client of job.clients)client.done(error,value);
+  }
+  async function load(job){
+    const url=new URL(INTERNAL);url.searchParams.set('country',job.country);
+    const raw=await readJson(fetchImpl,url,job.controller.signal);
+    job.controller.signal.throwIfAborted();
+    const checked=clock(now()),value=parseEsimRetailCatalogue(raw,job.country,checked);
+    if(!job.clients.size||performance.now()>=job.deadline)throw timeout();
+    if(cache.size>=64)cache.delete(cache.keys().next().value);
+    cache.set(job.country,{at:checked,value});
+    return value;
+  }
+  function pump(){
+    if(active||wakeup||!jobs.size)return;
+    const job=jobs.values().next().value;
+    try{
+      const at=clock(now());
+      if(at<lastAttempt)throw busy();
+      const left=lastAttempt+1000-at;
+      if(left>0){
+        wakeup=setTimeout(()=>{wakeup=undefined;pump();},left);
+        return;
+      }
+      if(performance.now()>=job.deadline)throw timeout();
+      active=job;lastAttempt=at;
+      // Keep capacity occupied until the physical request settles, even if a
+      // transport ignores cancellation. No timeout or status triggers retry.
+      function settle(error,value){
+        active=null;finish(job,error,value);pump();
+      }
+      void load(job).then(value=>settle(null,value),error=>settle(
+        error instanceof EsimCataloguePublicReadError?error:new EsimCataloguePublicReadError(503,'ESIM_CATALOGUE_UNAVAILABLE')
+      ));
+    }catch(error){finish(job,error);pump();}
+  }
   return async function read(input,signal){
-    const target=capability(input);if(signal?.aborted)fail(499,'ESIM_CATALOGUE_CANCELLED');const at=clock(now());for(const [key,row]of cache)if(at<row.at||at>=Date.parse(row.value.expiresAt))cache.delete(key);const hit=cache.get(target);if(hit)return hit.value;
-    if(active||at-lastAttempt<1000)fail(429,'ESIM_CATALOGUE_BUSY');active=true;lastAttempt=at;const controller=new AbortController();let timer,abort;
-    const stopped=new Promise((_,reject)=>{abort=()=>{controller.abort();reject(new EsimCataloguePublicReadError(499,'ESIM_CATALOGUE_CANCELLED'));};signal?.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>{controller.abort();reject(new EsimCataloguePublicReadError(504,'ESIM_CATALOGUE_TIMEOUT'));},timeoutMs);});
-    try{const url=new URL(INTERNAL);url.searchParams.set('country',target);const raw=await Promise.race([readJson(fetchImpl,url,controller.signal),stopped]);if(controller.signal.aborted||signal?.aborted)fail(499,'ESIM_CATALOGUE_CANCELLED');const checked=clock(now()),value=parseEsimRetailCatalogue(raw,target,checked);if(cache.size>=64)cache.delete(cache.keys().next().value);cache.set(target,{at:checked,value});return value;}
-    catch(error){if(error instanceof EsimCataloguePublicReadError)throw error;fail(503,'ESIM_CATALOGUE_UNAVAILABLE');}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);controller.abort();active=false;}
+    const target=capability(input);
+    if(signal?.aborted)throw cancelled();
+    const at=clock(now());
+    for(const [key,row]of cache)if(at<row.at||at>=Date.parse(row.value.expiresAt))cache.delete(key);
+    const hit=cache.get(target);if(hit)return hit.value;
+    if(waiting>=6||active?.controller.signal.aborted)throw busy();
+    let job=jobs.get(target);
+    if(!job){
+      if(jobs.size>=4)throw busy();
+      job={country:target,controller:new AbortController(),clients:new Set(),deadline:performance.now()+timeoutMs};
+      jobs.set(target,job);
+    }
+    return new Promise((resolve,reject)=>{
+      const abort=()=>client.done(cancelled());
+      const timer=setTimeout(()=>client.done(timeout()),Math.max(1,Math.ceil(job.deadline-performance.now())));
+      const client={done(error,value){
+        if(!job.clients.delete(client))return;
+        waiting--;clearTimeout(timer);signal?.removeEventListener('abort',abort);
+        if(!job.clients.size&&jobs.get(target)===job){
+          jobs.delete(target);job.controller.abort();
+          if(!jobs.size){clearTimeout(wakeup);wakeup=undefined;}
+        }
+        if(error)reject(error);else resolve(value);
+      }};
+      job.clients.add(client);waiting++;signal?.addEventListener('abort',abort,{once:true});
+      if(signal?.aborted)abort();else pump();
+    });
   };
 }
