@@ -1,0 +1,24 @@
+FROM node:24-alpine@sha256:44fce696f38ba8c987c4db89954051000bbd05ffd8d8659ba15ed4a8602e937f
+WORKDIR /app
+COPY --chown=10001:10001 dist/ ./dist/
+COPY --chown=10001:10001 tool/wallet-web-server.mjs ./tool/wallet-web-server.mjs
+COPY --chown=10001:10001 tool/static-assets.mjs ./tool/static-assets.mjs
+COPY --chown=10001:10001 tool/ton-read-proxy.mjs ./tool/ton-read-proxy.mjs
+COPY --chown=10001:10001 tool/asset-prices-proxy.mjs ./tool/asset-prices-proxy.mjs
+COPY --chown=10001:10001 tool/vpn-public-proxy.mjs ./tool/vpn-public-proxy.mjs
+COPY --chown=10001:10001 tool/cards-public-proxy.mjs ./tool/cards-public-proxy.mjs
+COPY --chown=10001:10001 tool/ton-jettons-proxy.mjs ./tool/ton-jettons-proxy.mjs
+COPY --chown=10001:10001 tool/ton-transactions-proxy.mjs ./tool/ton-transactions-proxy.mjs
+COPY --chown=10001:10001 tool/card-preorder-public-proxy.mjs ./tool/card-preorder-public-proxy.mjs
+COPY --chown=10001:10001 tool/esim-catalogue-public-proxy.mjs ./tool/esim-catalogue-public-proxy.mjs
+COPY --chown=10001:10001 tool/ethereum-transfer-proxy.mjs ./tool/ethereum-transfer-proxy.mjs
+COPY --chown=10001:10001 web/ethereum-signed-transfer.mjs ./web/ethereum-signed-transfer.mjs
+COPY --chown=10001:10001 web/ethereum-transfer-values.mjs ./web/ethereum-transfer-values.mjs
+COPY --chown=10001:10001 web/ethereum-transfer-domain.mjs ./web/ethereum-transfer-domain.mjs
+COPY --chown=10001:10001 web/vendor-wallet/crypto-bundle.mjs ./web/vendor-wallet/crypto-bundle.mjs
+COPY --chown=10001:10001 web/vendor-wallet/crypto-bundle.LICENSES.txt ./web/vendor-wallet/crypto-bundle.LICENSES.txt
+COPY --chown=10001:10001 web/ton-config.mjs ./web/ton-config.mjs
+USER 10001:10001
+ENV NODE_ENV=production
+EXPOSE 8080
+CMD ["node", "tool/wallet-web-server.mjs"]

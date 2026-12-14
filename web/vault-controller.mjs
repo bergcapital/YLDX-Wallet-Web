@@ -55,5 +55,6 @@ export function createVaultController({crypto,store,profileId,onChange=()=>{}}={
  async function verifyCurrent(){if(disposed||state.phase!=='ready'||state.busy||!record)return false;const n=epoch,original=record;try{const current=await store.load(profileId);if(!active(n)||state.phase!=='ready')return false;if(!current||current.revision!==original.revision||current.text!==original.text){await hydrate();return false;}return true;}catch{if(active(n)){storageVerified=false;lock();}return false;}}
  function lock(){if(disposed)return;epoch++;operation?.abort();clearPending();emit({phase:writing?'settling':!storageVerified?'unavailable':record?'locked':'empty',address:null,error:null,busy:writing,recoveryAvailable:record!==null&&!storageVerified});}
  function dispose(){if(disposed)return;lock();disposed=true;epoch++;operation?.abort();clearPending();record=null;state=Object.freeze({phase:'disposed',address:null,challenge:Object.freeze([]),error:null,busy:false});}
- return Object.freeze({snapshot,hydrate,prepare,backupWords,confirmBackup,unlock,verifyCurrent,lock,dispose});
+ async function receiver(){if(!await verifyCurrent()||!record||state.phase!=='ready'||state.busy)return null;return Object.freeze({version:1,profileId,revision:record.revision,chainId:1,address:state.address});}
+ return Object.freeze({snapshot,hydrate,prepare,backupWords,confirmBackup,unlock,verifyCurrent,receiver,lock,dispose});
 }

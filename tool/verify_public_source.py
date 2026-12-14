@@ -10,6 +10,8 @@ import sys
 import zlib
 
 MANIFEST = 'PUBLICATION-MANIFEST.json'
+MAX_FILES = 384
+PUBLIC_CONTAINER_RECIPES = {'deploy/Dockerfile.wallet', 'deploy/Dockerfile.wallet.dockerignore'}
 SERVICE_ICONS = 'web/service-icons-3d.png'
 SERVICE_ICONS_SHA256 = '4a409f6823370ea2f052bf0c0f7c66ab33f1b9e6e36f50e3881a409ab8dbe875'
 MAX_SERVICE_ICONS_FILE = 2 * 1024 * 1024
@@ -54,7 +56,7 @@ def verify(root):
     if any(not isinstance(manifest.get(field), str) or not re.fullmatch(r'[0-9a-f]{40}', manifest[field]) for field in ('sourceCommit', 'sourceTree')):
         raise ValueError('Invalid source identity.')
     rows = manifest.get('files')
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 256:
+    if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_FILES:
         raise ValueError('Invalid membership.')
     expected, total = {MANIFEST}, 0
     for row in rows:
@@ -63,12 +65,18 @@ def verify(root):
         name = row.get('path')
         if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9._/-]{1,180}', name) or any(x in ('', '.', '..') for x in name.split('/')) or name in expected:
             raise ValueError('Invalid or duplicate path.')
+        if name.startswith('deploy/') and name not in PUBLIC_CONTAINER_RECIPES:
+            raise ValueError('Private deployment recipe in public snapshot.')
         if name.startswith(('mobile/', '.git/')) or name.startswith('/') or any(part.startswith('.env') for part in name.split('/')):
             raise ValueError('Private source in public snapshot.')
         if type(row['bytes']) is not int or not 0 <= row['bytes'] <= file_limit(name) or not isinstance(row['sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', row['sha256']):
             raise ValueError('Invalid file identity.')
         if not isinstance(row['gitBlob'], str) or not re.fullmatch(r'[0-9a-f]{40}', row['gitBlob']) or not isinstance(row['source'], str) or not re.fullmatch(r'[A-Za-z0-9._/-]{1,180}', row['source']):
             raise ValueError('Invalid source entry.')
+        if row['source'].startswith('deploy/') and row['source'] not in PUBLIC_CONTAINER_RECIPES:
+            raise ValueError('Private deployment recipe in public snapshot.')
+        if (row['source'] in PUBLIC_CONTAINER_RECIPES or name in PUBLIC_CONTAINER_RECIPES) and row['source'] != name:
+            raise ValueError('Public container recipe paths cannot be renamed.')
         if any(p in (row['source'], name) and row['source'] != name for p in (SERVICE_ICONS, STRATEGIST)):
             raise ValueError('The reviewed service atlas PNG path cannot be renamed.')
         expected.add(name)

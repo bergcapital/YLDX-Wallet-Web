@@ -7,10 +7,12 @@ artifacts intact. Never fund public fixtures. Profile/handshake/storage rules:
 [MAINNET-PROFILE-CONTRACT.md](MAINNET-PROFILE-CONTRACT.md). Exact candidate
 checks/build limits: [MAINNET-RELEASE-2026-10-18.md](MAINNET-RELEASE-2026-10-18.md).
 
-Default host suite: 275 pass and one historical opt-in iOS skip; Ethereum profile
-controls: 17 pass; analyzer passes. These do not establish new native runtime
-acceptance or publisher signing. The [submission checklist](STORE-SUBMISSION-CHECKLIST.md)
-and offline inventory distinguish engineering, testing and production gates.
+On 12 December 2026, analyzer and both full compiled-profile host suites passed:
+319 tests per profile, 0 failures / 0 skips, with explicit iOS native opt-in.
+See the [dated native ETH finality checks and limitations](NATIVE-ETH-FINALITY-2026-12-12.md).
+These do not establish a fresh native build, runtime/physical acceptance or
+publisher signing. The [submission checklist](STORE-SUBMISSION-CHECKLIST.md) and
+offline inventory distinguish engineering, testing and production gates.
 
 ## Reproduce source checks
 

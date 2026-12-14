@@ -7,7 +7,7 @@ import path from 'node:path';
 import {WEB_STATIC_ASSETS} from '../tool/static-assets.mjs';
 import {createHash} from 'node:crypto';
 import {request as httpRequest} from 'node:http';
-import {createWalletWebServer,validateRpc,indexerUrl,normalizeYieldFeed,projectYieldRows,MINIAPP_CSP,TON_CSP,APP_CSP,SERVICES_CSP} from '../tool/wallet-web-server.mjs';
+import {createWalletWebServer,validateRpc,indexerUrl,normalizeYieldFeed,projectYieldRows,MINIAPP_CSP,TON_CSP,APP_CSP,SERVICES_CSP,TRANSFER_CSP} from '../tool/wallet-web-server.mjs';
 import {NETWORKS,abiAddress} from '../web/watch-domain.mjs';
 const A='0x1111111111111111111111111111111111111111',B='0x2222222222222222222222222222222222222222';
 const YIELD_QUERY='/api/watch/yields?network=ethereum&token0='+A+'&token1='+B;
@@ -167,4 +167,32 @@ test('local vault HTTP document has no remote or network authority and only exac
  assert.doesNotMatch(await r.text(),/https?:|telegram|miniapp\.mjs|iframe/i);
  for(const name of ['crypto-bundle.mjs','receive-qr.mjs','crypto-bundle.LICENSES.txt','receive-qr.LICENSES.txt'])assert.equal((await fetch(url+'/vendor-wallet/'+name)).status,200);
  for(const name of ['/test/support/fake-indexeddb.mjs','/vendor-wallet/source-lock.json','/vendor-wallet/unknown.mjs','/wallet-vault.html?profile=other'])assert.equal((await fetch(url+name)).status,404);
+});
+
+
+// All new relay HTTP tests inject an upstream. No public fixtures reach a real RPC.
+const transferPost=(value,headers={})=>post(value,{Origin:'https://wallet.yldx.ai','Sec-Fetch-Site':'same-origin',...headers});
+test('native ETH relay is explicitly OFF by default and its public page does not widen secret-page CSP',async t=>{
+ let calls=0;const url=await local(t,{ethereumSendEnabled:false,fetchImpl:()=>{calls++;assert.fail('OFF relay contacted upstream');}});
+ const cap=await fetch(url+'/api/ethereum-transfer/capabilities');assert.equal(cap.status,200);assert.deepEqual(await cap.json(),{schema:'yldx.ethereum-transfer-capabilities.v1',chainId:1,asset:'ETH',sendEnabled:false});
+ assert.equal((await fetch(url+'/api/ethereum-transfer/rpc',transferPost(rpc('eth_chainId')))).status,503);assert.equal(calls,0);
+ const page=await fetch(url+'/ethereum-transfer.html'),vault=await fetch(url+'/wallet-vault.html');assert.equal(page.status,200);assert.equal(page.headers.get('content-security-policy'),TRANSFER_CSP);assert.match(TRANSFER_CSP,/connect-src 'self'/);assert.match(TRANSFER_CSP,/frame-ancestors https:\/\/web\.telegram\.org/);assert.doesNotMatch(TRANSFER_CSP,/telegram-web-app|unsafe-inline|unsafe-eval/);assert.equal(vault.headers.get('content-security-policy'),SERVICES_CSP);assert.match(SERVICES_CSP,/connect-src 'none'/);
+ for(const path of ['/ethereum-transfer.html?wallet=browser-v1','/api/ethereum-transfer/capabilities?enabled=true'])assert.ok([400,404].includes((await fetch(url+path)).status));
+});
+test('native ETH relay demands same-origin POST, bounded strict JSON and fixed native-only method policy',async t=>{
+ let calls=0;const url=await local(t,{ethereumSendEnabled:true,fetchImpl:()=>{calls++;assert.fail('Invalid request contacted upstream');}}),route=url+'/api/ethereum-transfer/rpc';
+ for(const headers of [{},{Origin:'https://evil.example'},{Origin:'https://wallet.yldx.ai','Sec-Fetch-Site':'same-site'}])assert.equal((await fetch(route,post(rpc('eth_chainId'),headers))).status,403);
+ assert.equal((await fetch(route)).status,405);assert.equal((await fetch(route,transferPost(rpc('eth_chainId'),{'Content-Type':'text/plain'}))).status,415);
+ for(const body of ['{"jsonrpc":"2.0","id":1,"id":1,"method":"eth_chainId","params":[]}',JSON.stringify(rpc('eth_sendTransaction',[{}])),JSON.stringify(rpc('eth_sendRawTransaction',['0x02c0'])),JSON.stringify(rpc('eth_call',[{to:A,data:'0xa9059cbb'},'0x64'])),JSON.stringify({...rpc('eth_chainId'),url:'http://169.254.169.254'})])assert.equal((await fetch(route,{...transferPost({}),body})).status,400);
+ assert.equal((await fetch(route,{...transferPost({}),body:'x'.repeat(4097)})).status,413);assert.equal(calls,0);
+});
+test('enabled relay forwards one fixed public request with no client credentials and exact response identity',async t=>{
+ const calls=[];const url=await local(t,{ethereumSendEnabled:true,fetchImpl:async(u,options)=>{calls.push({url:String(u),options});return new Response('{"jsonrpc":"2.0","id":1,"result":"0x1"}',{headers:{'Content-Type':'application/json'}});}});
+ const health=await(await fetch(url+'/healthz')).json();assert.equal(health.ethereumSendEnabled,true);assert.match(health.mode,/explicitly gated/);
+ const response=await fetch(url+'/api/ethereum-transfer/rpc',transferPost(rpc('eth_chainId'),{Cookie:'private',Authorization:'Bearer private','X-Forwarded-For':'1.2.3.4'}));assert.equal(response.status,200);assert.deepEqual(await response.json(),{jsonrpc:'2.0',id:1,result:'0x1'});assert.equal(response.headers.get('access-control-allow-origin'),null);assert.equal(calls.length,1);assert.equal(calls[0].url,'https://ethereum-rpc.publicnode.com');assert.deepEqual(Object.keys(calls[0].options.headers).sort(),['Accept','Content-Type']);assert.equal(calls[0].options.credentials,'omit');assert.equal(calls[0].options.redirect,'error');assert.equal(calls[0].options.body,JSON.stringify(rpc('eth_chainId')));
+});
+test('native ETH relay keeps its global physical slot until upstream body cancellation finishes',async t=>{
+ let release,cancelled,entered=false;const cancelling=new Promise(r=>cancelled=r),gate=new Promise(r=>release=r),bytes=new TextEncoder().encode('{"jsonrpc":"2.0","id":1,"result":"0x1"}');let seen=false;
+ const url=await local(t,{ethereumSendEnabled:true,maxActive:1,fetchImpl:async()=>({status:200,redirected:false,headers:new Headers({'Content-Type':'application/json'}),body:{getReader:()=>({read:async()=>seen?{done:true}:(seen=true,{done:false,value:bytes}),cancel:()=>{entered=true;cancelled();return gate;},releaseLock(){}})}})});t.after(()=>release());
+ const first=fetch(url+'/api/ethereum-transfer/rpc',transferPost(rpc('eth_chainId')));await cancelling;assert.equal(entered,true);assert.equal((await fetch(url+'/api/ethereum-transfer/rpc',transferPost(rpc('eth_chainId')))).status,429);release();assert.equal((await first).status,200);
 });

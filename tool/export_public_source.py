@@ -15,9 +15,10 @@ import zlib
 
 POLICY = 'publication/web-source-files.json'
 MANIFEST = 'PUBLICATION-MANIFEST.json'
-MAX_FILES, MAX_FILE, MAX_TOTAL = 256, 1024 * 1024, 16 * 1024 * 1024
+MAX_FILES, MAX_FILE, MAX_TOTAL = 384, 1024 * 1024, 16 * 1024 * 1024
 SERVICE_ICONS = 'web/service-icons-3d.png'
 MAX_SERVICE_ICONS_FILE = 2 * 1024 * 1024
+PUBLIC_CONTAINER_RECIPES = {'deploy/Dockerfile.wallet', 'deploy/Dockerfile.wallet.dockerignore'}
 ROOT_FILES = {'LICENSE', 'NOTICE', 'SECURITY.md', 'THIRD_PARTY.md',
               'package.json', '.gitignore', 'README.md'}
 ROOTS = {'web', 'test', 'tool', 'docs', 'publication', '.github'}
@@ -72,7 +73,7 @@ def safe_path(value):
         raise ValueError('Invalid publication path.')
     if any(p.startswith('.env') or p in FORBIDDEN_NAMES for p in parts):
         raise ValueError('Private configuration cannot be published.')
-    if value not in ROOT_FILES and (parts[0] not in ROOTS or Path(value).suffix not in EXTENSIONS and value not in BRAND and value not in THIRD_PARTY):
+    if value not in ROOT_FILES and value not in PUBLIC_CONTAINER_RECIPES and (parts[0] not in ROOTS or Path(value).suffix not in EXTENSIONS and value not in BRAND and value not in THIRD_PARTY):
         raise ValueError('Path outside the web publication boundary.')
     return value
 
@@ -138,6 +139,8 @@ def policy_rows(data):
         if not isinstance(row, dict) or set(row) != {'source', 'path', 'license'}:
             raise ValueError('Invalid publication entry.')
         safe_path(row['source']); safe_path(row['path'])
+        if (row['source'] in PUBLIC_CONTAINER_RECIPES or row['path'] in PUBLIC_CONTAINER_RECIPES) and row['source'] != row['path']:
+            raise ValueError('Public container recipe paths cannot be renamed.')
         if SERVICE_ICONS in (row['source'], row['path']) and row['path'] != row['source']:
             raise ValueError('The reviewed service atlas PNG path cannot be renamed.')
         if any(name in (row['source'], row['path']) and row['path'] != row['source'] for name in ('web/defiguru-brain.webp', STRATEGIST)):

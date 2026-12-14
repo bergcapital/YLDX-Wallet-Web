@@ -146,6 +146,50 @@ class PublicSourceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     export.policy_rows(json.dumps({'schema': 'yldx.web-publication-policy.v1', 'files': rows}).encode())
 
+    def test_explicit_384_file_boundary_is_shared_without_weakening_byte_limits(self):
+        self.assertEqual(export.MAX_FILES, 384)
+        self.assertEqual(verify.MAX_FILES, 384)
+        self.assertEqual(export.MAX_TOTAL, 16 * 1024 * 1024)
+        while len(self.rows) < 384:
+            name = 'docs/boundary-' + str(len(self.rows)) + '.md'
+            self.rows.append({'source': name, 'path': name, 'license': 'Apache-2.0'})
+            self.put(name, b'public boundary fixture\n')
+        self.write_policy()
+        self.commit()
+        self.assertEqual(len(export.policy_rows((self.repo / export.POLICY).read_bytes())), 384)
+        folder, manifest = self.extracted()
+        self.assertEqual(verify.verify(folder)['files'], 384)
+        excessive = self.rows + [{'source': 'docs/one-too-many.md', 'path': 'docs/one-too-many.md', 'license': 'Apache-2.0'}]
+        with self.assertRaisesRegex(ValueError, 'membership'):
+            export.policy_rows(json.dumps({'schema': 'yldx.web-publication-policy.v1', 'files': excessive}).encode())
+        manifest['files'].append(dict(manifest['files'][0]))
+        (folder / verify.MANIFEST).write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'membership'):
+            verify.verify(folder)
+
+    def test_only_exact_public_container_recipes_cross_deploy_boundary(self):
+        for name in ['deploy/Dockerfile.wallet', 'deploy/Dockerfile.wallet.dockerignore']:
+            self.assertEqual(export.safe_path(name), name)
+            self.put(name, b'public container recipe fixture\n')
+            self.rows.append({'source': name, 'path': name, 'license': 'Apache-2.0'})
+        for name in ['deploy/compose.yml', 'deploy/Dockerfile.telegram-account',
+                     'deploy/.env', 'deploy/Dockerfile.private', 'deploy/wallet.env']:
+            with self.assertRaises(ValueError):
+                export.safe_path(name)
+        renamed = copy.deepcopy(self.rows)
+        next(row for row in renamed if row['path'] == 'deploy/Dockerfile.wallet')['path'] = 'docs/renamed-recipe.md'
+        with self.assertRaisesRegex(ValueError, 'renamed'):
+            export.policy_rows(json.dumps({'schema': 'yldx.web-publication-policy.v1', 'files': renamed}).encode())
+        self.write_policy()
+        self.commit()
+        folder, manifest = self.extracted()
+        self.assertEqual(verify.verify(folder)['status'], 'INTEGRITY_VERIFIED')
+        original = next(row for row in manifest['files'] if row['path'] == 'deploy/Dockerfile.wallet')
+        original['path'] = 'deploy/Dockerfile.telegram-account'
+        (folder / verify.MANIFEST).write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'deployment recipe'):
+            verify.verify(folder)
+
     def test_committed_symlink_is_not_followed(self):
         path = self.repo / 'web/app.mjs'
         path.unlink()

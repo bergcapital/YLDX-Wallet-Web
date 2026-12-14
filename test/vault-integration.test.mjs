@@ -8,6 +8,7 @@ import {IDBFactory,IDBKeyRange} from './support/fake-indexeddb.mjs';
 import * as crypto from '../web/vault-crypto.mjs';
 import {createVaultController} from '../web/vault-controller.mjs';
 import {createVaultStore} from '../web/vault-store.mjs';
+import {VAULT_DB_VERSION} from '../web/vault-database.mjs';
 Object.defineProperty(globalThis,'isSecureContext',{value:true,configurable:true});
 Object.defineProperty(globalThis,'crypto',{value:webcrypto,configurable:true});
 Object.defineProperty(globalThis,'IDBKeyRange',{value:IDBKeyRange,configurable:true});
@@ -19,7 +20,7 @@ const password='public fixture password, NEVER FUND',nextPassword='second public
 const context=profileId=>({profileId,network:'ethereum',chainId:1});
 const flags=Object.freeze({addressConfirmed:true,backupConfirmed:true,replacementConfirmed:true});
 const req=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
-async function allRecords(factory,name='capsules'){const db=await req(factory.open(DB,1));try{return await req(db.transaction(name).objectStore(name).getAll());}finally{db.close();}}
+async function allRecords(factory,name='capsules'){const db=await req(factory.open(DB,VAULT_DB_VERSION));try{return await req(db.transaction(name).objectStore(name).getAll());}finally{db.close();}}
 function fixture(t,profileId='browser-v1',factory=new IDBFactory()){
  const store=createVaultStore(factory),states=[],controller=createVaultController({crypto,store,profileId,onChange:s=>states.push(s)});
  t.after(async()=>{controller.dispose();await store.close();});return {factory,store,states,controller,profileId};
@@ -94,7 +95,7 @@ test('lock during actual WebCrypto encryption prevents pending backup from writi
 
 test('actual store revision RNG failure after encryption never reports a saved wallet or partial head',async t=>{
  const f=fixture(t);await f.controller.hydrate();await f.controller.prepare({password,mnemonic:phrase});let revisionAttempts=0;
- const db=await req(f.factory.open(DB,1)),proto=Object.getPrototypeOf(db.transaction('capsules').objectStore('capsules')),original=proto.count;
+ const db=await req(f.factory.open(DB,VAULT_DB_VERSION)),proto=Object.getPrototypeOf(db.transaction('capsules').objectStore('capsules')),original=proto.count;
  // Let the real mnemonic derivation, salt/IV and KDF/encryption complete first.
  // Inject the outage only when the actual database count request succeeds,
  // immediately before revision generation in this real write transaction.
