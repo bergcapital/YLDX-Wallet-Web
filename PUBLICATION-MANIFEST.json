@@ -42,12 +42,12 @@
       "source": "NOTICE"
     },
     {
-      "bytes": 18288,
-      "gitBlob": "534ea7a6488d7942f476f0d7a27713154441880a",
+      "bytes": 18689,
+      "gitBlob": "a6b52bf6b8d53c339e408250bb78372345f36d39",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "README.md",
-      "sha256": "905609517a9beaaad458d64cdc5d2702c0c5c34ef5d367542121acc78adb657b",
+      "sha256": "4334048bbc8599106c919f201d82f011ce251b5cadf2b70ef2864ee5963be8b0",
       "source": "publication/WEB-README.md"
     },
     {
@@ -159,12 +159,12 @@
       "source": "docs/MAINNET-RELEASE-2026-10-18.md"
     },
     {
-      "bytes": 10950,
-      "gitBlob": "1209e511bad9f7a2ceb0d603d4dbd00713b13279",
+      "bytes": 11594,
+      "gitBlob": "380b4958adacb10e423a0a670bf07af703007cf3",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "docs/MOBILE-RELEASE.md",
-      "sha256": "88aa68dae4895e6c19ce281e52ea43027c2b8accc267a26bbf5d87ee4abfc867",
+      "sha256": "066c539a9bc2e71fbcf950b2ee538ea445e75eebe00a4d7150d06151d52744c2",
       "source": "docs/MOBILE-RELEASE.md"
     },
     {
@@ -195,12 +195,12 @@
       "source": "docs/RELEASE-PLAN.md"
     },
     {
-      "bytes": 10399,
-      "gitBlob": "53a7ba01c6101c6b4e8a52d6fb5ce156149c84c1",
+      "bytes": 10454,
+      "gitBlob": "9d52da5dae81c076e69669df8d9509a0c4665caa",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "docs/SCOPE.md",
-      "sha256": "75d16ec20b8479da382dbb4402e7b94bba1304f4c21144ab53f096d54bf8e9ab",
+      "sha256": "4b4809d00f876953d4c2395f793aab152dbe04a77534b9ce62e0b835df88e26e",
       "source": "docs/SCOPE.md"
     },
     {
@@ -240,12 +240,12 @@
       "source": "docs/SERVICE-WORKSPACE.md"
     },
     {
-      "bytes": 7417,
-      "gitBlob": "0f7cbc95dbcdb9404c14b843f2a4fb15340b57c4",
+      "bytes": 8033,
+      "gitBlob": "80769f1b960219d148c1bc28b24f0384441062f7",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "docs/STORE-REVIEW-NOTES.md",
-      "sha256": "17588392fbbcacc27f925b393061f783bfb175af1227cf644836195e08b9fb78",
+      "sha256": "7052d31723c89a3ea1c8708c3520b2d9d84164f4a97980f80b0cf74b1b22cdd7",
       "source": "docs/STORE-REVIEW-NOTES.md"
     },
     {
@@ -366,12 +366,12 @@
       "source": "docs/WEB-0.6.2-RELEASE-2026-12-11.md"
     },
     {
-      "bytes": 14634,
-      "gitBlob": "8619f6004650d0cea5575a0aa31788600afabc55",
+      "bytes": 14953,
+      "gitBlob": "7545a4d02098a661a83eaf14a12b170a3bafee02",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "docs/WEB-ETHEREUM-SEND-2026-12-14.md",
-      "sha256": "113cb5454ec2ca2fbed1fc3333c176c6cd9dc065942709619c1eb207ec85395a",
+      "sha256": "4fb2ae13ef57ca408cb77f26abc83af6e660162f098cf7607df23240b27e35f4",
       "source": "docs/WEB-ETHEREUM-SEND-2026-12-14.md"
     },
     {
@@ -411,12 +411,12 @@
       "source": "package.json"
     },
     {
-      "bytes": 18288,
-      "gitBlob": "534ea7a6488d7942f476f0d7a27713154441880a",
+      "bytes": 18689,
+      "gitBlob": "a6b52bf6b8d53c339e408250bb78372345f36d39",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "publication/WEB-README.md",
-      "sha256": "905609517a9beaaad458d64cdc5d2702c0c5c34ef5d367542121acc78adb657b",
+      "sha256": "4334048bbc8599106c919f201d82f011ce251b5cadf2b70ef2864ee5963be8b0",
       "source": "publication/WEB-README.md"
     },
     {
@@ -2404,6 +2404,6 @@
   "policySha256": "53f6c99961d63d00a682ed9438fcbc11dc05095b972bb862296ddd7a92cd56f5",
   "schema": "yldx.web-publication.v1",
   "scope": "web source only; native mobile excluded",
-  "sourceCommit": "a7f429e945560c69c701d2bfbc38673ae9f7c49a",
-  "sourceTree": "372eaf06569f940f0355b4b8fd6f005b557c3a98"
+  "sourceCommit": "3c8bc7e5a9eedfdb740a579b54e1d912a79d5023",
+  "sourceTree": "f82285153e447cc1a4173ed468fefd8b204d2048"
 }

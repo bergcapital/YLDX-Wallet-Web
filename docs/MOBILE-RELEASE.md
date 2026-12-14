@@ -14,6 +14,8 @@ These do not establish a fresh native build, runtime/physical acceptance or
 publisher signing. The [submission checklist](STORE-SUBMISSION-CHECKLIST.md) and
 offline inventory distinguish engineering, testing and production gates.
 
+The private native audit repository records a [fresh Android APK/AAB build passed on14 December 2026](https://github.com/bergcapital/YLDX-Wallet/actions/runs/49319897960) with a verification-only signer. The [12 December unsigned iPhone app](https://github.com/bergcapital/YLDX-Wallet/blob/main/docs/NATIVE-BUILD-REFRESH-2026-12-12.md) uses the same 245 mobile-source inventory. Neither is physical/publisher acceptance; the exact current hashes and16KiBdiagnostic limits are in those dated records.
+
 ## Reproduce source checks
 
 Use Flutter 3.47.7 / Dart 3.13.5 and the committed dependency lockfile:
@@ -175,9 +177,10 @@ and [Google Play](https://support.google.com/googleplay/android-developer/answer
 Apple's [beta distribution rule](https://developer.apple.com/app-store/review/guidelines/#beta-testing)
 directs this review candidate to TestFlight; public suitability of a finished
 Sepolia-only app is a separate review question, not a reason to expand mainnet
-scope. Google excludes noncustodial wallets from its special
-[wallet licensing policy](https://support.google.com/googleplay/android-developer/answer/16329703?hl=en),
-but this is not a legal guarantee and does not remove the
+scope. Under the [October 2026 Google wallet-policy update](https://support.google.com/googleplay/android-developer/answer/16329703?hl=en),
+complete the applicable country-specific forms and the Additional Options choice
+for the actual non-custodial software-wallet model. Retain supporting evidence;
+this is not a blanket local-law exemption and does not replace the
 [Financial features declaration](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en).
 Declare the real wallet feature rather than "no financial features". Do not
 apply the personal-account 12-testers/14-days requirement automatically to an
