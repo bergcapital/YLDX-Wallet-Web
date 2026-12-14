@@ -78,3 +78,64 @@ test('an explicit response cannot revive an expired observation after local cloc
 test('every locale keeps the plan and friendly refresh copy at TTL without an expired or error screen',async()=>{
  for(const locale of ['en','it','es','ru']){const f=fixture({locale}),c=APP_ESIM_CATALOGUE_COPY[locale];action(f.container,'load').click();await tick();f.advance(30000);f.runExpiry();assert.ok(f.container.textContent.includes(c.stale));assert.ok(f.container.textContent.includes(c.lastPrice+': 12.34 USD'));assert.ok(f.container.textContent.includes(c.lastObserved));assert.equal(all(f.container).some(n=>n.getAttribute('role')==='alert'),false);assert.equal(/expired|scaduti|caducado|ист[её]к/i.test(f.container.textContent),false);assert.equal(action(f.container,'load').textContent,c.refresh);f.view.dispose();}
 });
+
+function termFixture(days,locale='en'){
+ const raw=catalogue(),sample=raw.plans[0];
+ raw.plans=days.map((duration,index)=>({...sample,duration,packageCode:'IT_'+index,name:'Travel '+index}));
+ const f=fixture({locale,fetchImpl:async()=>new Response(JSON.stringify(raw),{headers:{'Content-Type':'application/json'}})});
+ return {...f,raw};
+}
+const cards=root=>all(root).map(n=>n.getAttribute('data-esim-plan')).filter(Boolean);
+test('all 50 plans are reachable without another request and selection returns to its page',async()=>{
+ const f=termFixture(Array(50).fill(7));
+ action(f.container,'load').click();await tick();
+ const seen=[];
+ assert.equal(action(f.container,'prev').disabled,true);
+ for(let page=0;page<9;page++){
+  seen.push(...cards(f.container));
+  assert.equal(cards(f.container).length,page===8?2:6);
+  if(page!==8)action(f.container,'next').click();
+ }
+ assert.deepEqual(seen,f.raw.plans.map(p=>p.packageCode));
+ assert.equal(action(f.container,'next').disabled,true);
+ action(f.container,'select-49').click();assert.deepEqual(cards(f.container),['IT_49']);
+ assert.ok(f.view.handleBack());assert.deepEqual(cards(f.container),['IT_48','IT_49']);
+ action(f.container,'prev').click();assert.equal(cards(f.container)[0],'IT_42');
+ assert.equal(f.calls.length,1);f.view.dispose();
+});
+test('duration filter survives expiry without presenting old prices as fresh or crossing country changes',async()=>{
+ const f=termFixture([1,7,1,7,1,7,1,7,1,7,1,7,1,7]);
+ action(f.container,'load').click();await tick();
+ action(f.container,'term-7').click();action(f.container,'next').click();
+ assert.deepEqual(cards(f.container),['IT_13']);
+ f.advance(30000);f.runExpiry();
+ assert.equal(action(f.container,'term-7').getAttribute('aria-pressed'),'true');
+ assert.deepEqual(cards(f.container),['IT_13']);
+ assert.equal(all(f.container).some(n=>n.getAttribute('data-esim-price-current')==='true'),false);
+ action(f.container,'term-all').click();assert.equal(cards(f.container)[0],'IT_0');
+ action(f.container,'term-1').click();f.setCountry('DE');f.view.contextChanged();
+ assert.deepEqual(cards(f.container),[]);assert.equal(action(f.container,'term-1'),undefined);
+ Object.assign(f.raw,{observedAt:new Date(T+30000).toISOString(),expiresAt:new Date(T+60000).toISOString()});
+ f.setCountry('IT');f.view.contextChanged();action(f.container,'load').click();await tick();
+ assert.equal(action(f.container,'term-all').getAttribute('aria-pressed'),'true');assert.equal(f.calls.length,2);
+ f.view.dispose();
+});
+test('day labels use singular and plural forms in every supported language',async()=>{
+ const f=termFixture([1,2,5,11,12,14,21,22,101]);
+ action(f.container,'load').click();await tick();
+ for(const [language,labels] of Object.entries({en:['1 day','2 days','21 days'],it:['1 giorno','2 giorni','21 giorni'],es:['1 día','2 días','21 días'],ru:['1 день','2 дня','5 дней','11 дней','12 дней','14 дней','21 день','22 дня','101 день']})){
+  f.setLocale(language);f.view.refresh();
+  for(const label of labels)assert.equal(action(f.container,'term-'+label.split(' ')[0]).textContent,label);
+  const validity=all(f.container).find(n=>n.tagName==='DD');assert.equal(validity.textContent,labels[0]);
+ }
+ assert.equal(f.calls.length,1);f.view.dispose();
+});
+test('a refresh with updated validity and changed order keeps selection by package code and shows its new page on back',async()=>{
+ const f=termFixture([1,2,3,7,7,7,7,7,7,7]);
+ action(f.container,'load').click();await tick();action(f.container,'term-7').click();action(f.container,'select-3').click();
+ const [chosen]=f.raw.plans.splice(3,1);chosen.duration=5;f.raw.plans.push(chosen);
+ action(f.container,'load').click();await tick();assert.deepEqual(cards(f.container),['IT_3']);
+ action(f.container,'back-selection').click();assert.deepEqual(cards(f.container),['IT_7','IT_8','IT_9','IT_3']);
+ assert.equal(action(f.container,'term-all').getAttribute('aria-pressed'),'true');
+ assert.equal(f.calls.length,2);f.view.dispose();
+});
