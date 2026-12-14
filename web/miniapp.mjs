@@ -130,7 +130,19 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
     renderTools();portfolioView?.render();updateWallet();
     if(tab==='services')renderServices();notifyBackState();
   }
-  function renderTools(){const host=by('app-tools');for(const tile of host.children)spriteCleanup.get(tile.children[0])?.();host.replaceChildren();for(const [id,icon]of TOOLS){const b=node('button',undefined,'app-tool');b.type='button';b.setAttribute('data-service-id',id);const symbol=node('span',undefined,'app-tool-icon');sprite(symbol,id,icon);b.append(symbol,node('strong',c().toolNames[id]));b.addEventListener('click',()=>openService(id));host.append(b);}}
+  function renderTools(){
+    const notes={
+      en:{cards:'Preorder',esim:'View plans'},
+      it:{cards:'Preordina',esim:'Tariffe'},
+      es:{cards:'Reserva',esim:'Ver planes'},
+      ru:{cards:'Предзаказ',esim:'Тарифы'}
+    };
+    for(const id of ['cards','esim']){
+      const label=by('app-shortcut-'+id+'-name'),note=by('app-shortcut-'+id+'-note');
+      if(label)label.textContent=c().toolNames[id];
+      if(note)note.textContent=(notes[prefs.locale]??notes.en)[id];
+    }
+    const host=by('app-tools');for(const tile of host.children)spriteCleanup.get(tile.children[0])?.();host.replaceChildren();for(const [id,icon]of TOOLS){const b=node('button',undefined,'app-tool');b.type='button';b.setAttribute('data-service-id',id);const symbol=node('span',undefined,'app-tool-icon');sprite(symbol,id,icon);b.append(symbol,node('strong',c().toolNames[id]));b.addEventListener('click',()=>openService(id));host.append(b);}}
   function renderHomeHistory(state){
     const host=by('app-home-history-content'),history=Array.isArray(state.history)?state.history:Array.isArray(state.history?.records)?state.history.records:[];host.replaceChildren();
     if(!history.length){const empty=node('div',undefined,'app-home-history-empty'),icon=node('span','↔');icon.setAttribute('aria-hidden','true');empty.append(icon,node('p',c().empty));host.append(empty);return;}
@@ -232,6 +244,11 @@ export function mountMiniApp({document:doc,window:win,profileStore,walletFactory
   listen(by('app-promo-play'),'click',()=>openService('play'));listen(by('app-promo-steam'),'click',()=>openService('steam'));listen(by('app-promo-install'),'click',showInstall);
   const welcomeDialog=by('app-welcome');
   listen(welcomeDialog,'cancel',event=>{event.preventDefault();if(welcomeDialog.open)welcomeDialog.close();welcomeView?.dispose();});
+  for(const id of ['cards','esim']){
+    const frame=by('app-shortcut-'+id+'-icon');
+    if(frame)sprite(frame,id,frame.textContent);
+    listen(by('app-open-'+id),'click',()=>openService(id));
+  }
   for(const frame of doc.querySelectorAll?.('[data-icon-sprite]')??[])sprite(frame,frame.getAttribute('data-icon-sprite'),frame.textContent);
   const dispose=()=>{if(disposed)return;disposed=true;activityArtStop?.();for(const stop of [...spriteCleanup.values()])stop();if(welcomeDialog?.open)welcomeDialog.close();welcomeView?.dispose();sheetClose?.();wallet?.dispose();portfolioView?.dispose();accountSession.dispose();services?.dispose();ecosystem?.dispose();profileStop?.();for(const off of cleanup.splice(0))off();};
   listen(win,'focus',()=>{if(accountSession.changed())void accountSession.refresh();});listen(doc,'visibilitychange',()=>{if(doc.visibilityState!=='hidden'&&accountSession.changed())void accountSession.refresh();});

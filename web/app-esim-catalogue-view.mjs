@@ -36,6 +36,12 @@ const COPY={
 const LOCALES={en:'en-GB',it:'it-IT',es:'es-ES',ru:'ru-RU'};
 export function formatEsimBytes(value){const bytes=BigInt(value);for(const [unit,label]of [[1099511627776n,'TiB'],[1073741824n,'GiB'],[1048576n,'MiB'],[1024n,'KiB']])if(bytes>=unit){const scaled=bytes*1000n/unit,whole=scaled/1000n,fraction=(scaled%1000n).toString().padStart(3,'0').replace(/0+$/,'');return (bytes*1000n%unit?'≈ ':'')+whole+(fraction?'.'+fraction:'')+' '+label;}return bytes.toString()+' B';}
 const PAGE_SIZE=6;
+const SORT_COPY={
+ en:['Sort plans','Default','Lowest price','Longest stay'],
+ it:['Ordina offerte','Originale','Prezzo minore','Più giorni'],
+ es:['Ordenar planes','Original','Menor precio','Más días'],
+ ru:['Сортировка тарифов','По умолчанию','Дешевле','Дольше']
+};
 function validity(days,c){
   const mod=days%10,teens=days%100>=11&&days%100<=14;
   const unit=c===COPY.ru&&!teens
@@ -51,7 +57,17 @@ async function body(response,signal){
 export function mountAppEsimCatalogue({document:doc,window:win,container,getLocale=()=> 'en',getCountry=()=>null,now=()=>Date.now()}={}){
  if(!doc||!container)throw new TypeError('An eSIM catalogue surface is required.');
  let term=null,page=0;
- function resetPicker(){term=null;page=0;}
+ let order='default';
+ function resetPicker(){term=null;page=0;order='default';}
+ function orderedPlans(plans){
+  const list=plans.filter(plan=>term===null||term===plan.duration);
+  if(order==='duration')list.sort((a,b)=>b.duration-a.duration);
+  if(order==='price')list.sort((a,b)=>{
+    const x=BigInt(a.retail.amount),y=BigInt(b.retail.amount);
+    return x===y?0:x<y?-1:1;
+  });
+  return list;
+ }
  function showHeading(){
   const title=container.querySelector?.('.app-esim-title');
   title?.focus?.({preventScroll:true});
@@ -94,7 +110,20 @@ export function mountAppEsimCatalogue({document:doc,window:win,container,getLoca
       }
       root.append(options);
     }
-    const available=term===null?data.plans:data.plans.filter(plan=>plan.duration===term);
+    const available=orderedPlans(data.plans);
+    if(!selected&&available.length>1){
+      const sorts=node('div','app-esim-sort'),[title,...labels]=SORT_COPY[lang()];
+      sorts.setAttribute('role','group');sorts.setAttribute('aria-label',title);
+      for(const [index,key] of ['default','price','duration'].entries()){
+        const chip=button(labels[index],'sort-'+key,()=>{
+          if(order===key)return;
+          order=key;page=0;render();
+          container.querySelector?.('.app-esim-sort [aria-pressed=true]')?.focus?.({preventScroll:true});
+        });
+        chip.setAttribute('aria-pressed',String(order===key));sorts.append(chip);
+      }
+      root.append(sorts);
+    }
     const pages=Math.ceil(available.length/PAGE_SIZE);
     page=Math.max(0,Math.min(page,pages-1));
     const start=page*PAGE_SIZE;
@@ -109,10 +138,11 @@ export function mountAppEsimCatalogue({document:doc,window:win,container,getLoca
       prev.disabled=page===0;next.disabled=page===pages-1;
       pagesBar.append(prev,indicator,next);root.append(pagesBar);
     }
-    const grid=node('div','app-esim-plans');
+    const grid=node('div','app-esim-plans');grid.setAttribute('data-plan-view',selected?'detail':'list');
     for(const plan of plans){const card=node('article','app-esim-plan');card.setAttribute('data-esim-plan',plan.packageCode);const price=node(stale?'span':'strong',stale?'app-esim-note':'app-esim-price',(stale?c.lastPrice+': ':'')+money(plan.retail.amount));price.setAttribute('data-esim-price-current',String(!stale));card.append(node('h4','app-esim-name',plan.name),price,node('p','app-esim-kind',c[{'total-data':'total','daily-speed-reduced':'reduced','daily-service-cutoff':'cutoff','daily-unlimited':'unlimited'}[plan.dataKind]]));
      const facts=node('dl','app-esim-facts');for(const [label,value]of [[c.duration,validity(plan.duration,c)],[plan.allowancePeriod==='day'?c.daily:c.volume,plan.dataType==='4'?c.unlimitedAmount:formatEsimBytes(plan.volumeBytes)],[c.coverage,plan.coverage.kind==='single-country'?context:context+' · '+c.multi]])facts.append(node('dt','',label),node('dd','',value));card.append(facts);
-     if(plan.speed!==null)card.append(node('p','app-esim-note',c.speed+': '+plan.speed));const detail=node('details','app-esim-conditions');detail.open=Boolean(selected);detail.append(node('summary','',c.fairUse),node('p','app-esim-policy',plan.fupPolicy??c.fairUseMissing),node('p','app-esim-note',c.topup));if(plan.dataType==='4'&&plan.volumeBytes!=='0')detail.append(node('p','app-esim-note',c.reportedVolume+': '+formatEsimBytes(plan.volumeBytes)));card.append(detail,node('p','app-esim-note',c.notQuote));if(!selected)card.append(button(c.select,'select-'+data.plans.indexOf(plan),()=>{selected=plan.packageCode;render();showHeading();}));grid.append(card);}
+     if(plan.speed!==null)card.append(node('p','app-esim-note',c.speed+': '+plan.speed));const detail=node('details','app-esim-conditions');detail.open=Boolean(selected);detail.append(node('summary','',c.fairUse),node('p','app-esim-policy',plan.fupPolicy??c.fairUseMissing),node('p','app-esim-note',c.topup));if(plan.dataType==='4'&&plan.volumeBytes!=='0')detail.append(node('p','app-esim-note',c.reportedVolume+': '+formatEsimBytes(plan.volumeBytes)));card.append(detail);if(selected)card.append(node('p','app-esim-note',c.notQuote));if(!selected)card.append(button(c.select,'select-'+data.plans.indexOf(plan),()=>{selected=plan.packageCode;render();showHeading();}));grid.append(card);}
+    if(!selected&&plans.length)root.append(node('p','app-esim-note',c.notQuote));
     root.append(grid);root.append(node('small','app-esim-source',c.source+': '+ESIM_CATALOGUE_SOURCE));
     if(selected)root.append(button(c.back,'back-selection',returnToList));
    }
@@ -125,7 +155,7 @@ export function mountAppEsimCatalogue({document:doc,window:win,container,getLoca
    if(selected){
     const current=result.plans.find(plan=>plan.packageCode===selected);
     if(term!==null&&current.duration!==term)term=null;
-    const list=term===null?result.plans:result.plans.filter(plan=>plan.duration===term);
+    const list=orderedPlans(result.plans);
     page=Math.floor(list.indexOf(current)/PAGE_SIZE);
    }
    data=result;stale=false;phase='ready';message=selectionMissing?'selectionChanged':'';render();container.querySelector?.('.app-esim-title')?.focus?.({preventScroll:true});}

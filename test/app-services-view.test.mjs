@@ -141,13 +141,13 @@ test('cards preserve the existing fixed YLDX module link without auto-opening, b
   const f=fixture(),expected='https://defiguru.ai/services/wallet?brand=yldx#wallet-card-design';
   f.view.open('cards');const host=f.last().host;
   const assertLink=(label)=>{const link=action(host,'open-cards-module');assert.equal(link.tagName,'A');assert.equal(link.textContent,label);assert.equal(link.href,expected);assert.equal(link.target,'_blank');assert.equal(link.getAttribute('rel'),'noopener noreferrer');assert.equal(handlers(link),0,'navigation uses a plain explicit link, no scripted opening or checkout');assert.equal(inputs(host).length,0);assert.equal(action(host,'prepare-draft').disabled,false);return link;};
-  let link=assertLink('Выбрать свою карту');
+  let link=assertLink('Предзаказ на DeFiGuru ↗');
   assert.match(host.textContent,/Доступность, цена и условия проверяются там; этот Mini App не принимает платёж и не подтверждает выпуск карты/);
   assert.match(host.textContent,/актуальная доступность предложений здесь не проверена/);
   link.fire('click');assert.deepEqual(f.walletActions,[]);assert.deepEqual(f.copied,[]);
-  action(host,'card-lilac').fire('click');assertLink('Выбрать свою карту');
+  action(host,'card-lilac').fire('click');assertLink('Предзаказ на DeFiGuru ↗');
   f.setLocale('en');f.view.open('cards');
-  const english=f.last().host,englishLink=action(english,'open-cards-module');assert.equal(englishLink.textContent,'Choose your card');assert.equal(englishLink.href,expected);assert.equal(englishLink.getAttribute('rel'),'noopener noreferrer');assert.match(english.textContent,/does not accept payment or confirm card issuance/);assert.match(english.textContent,/current offer availability has not been verified here/);
+  const english=f.last().host,englishLink=action(english,'open-cards-module');assert.equal(englishLink.textContent,'Preorder on DeFiGuru ↗');assert.equal(englishLink.href,expected);assert.equal(englishLink.getAttribute('rel'),'noopener noreferrer');assert.match(english.textContent,/does not accept payment or confirm card issuance/);assert.match(english.textContent,/current offer availability has not been verified here/);
   assert.equal(inputs(english).length,0);assert.equal(action(english,'prepare-draft').disabled,false);assert.deepEqual(f.walletActions,[]);assert.equal(f.timers.size,0);f.view.dispose();
 });
 
@@ -230,7 +230,7 @@ test('Italian and Spanish country search matches localized names and retains exa
 });
 
 test('four locales translate all reachable screens, digital durations, card terms and Steam regions',()=>{
-  const expected={en:['Services','Choose your card','Terms & limitations','12 months','Kazakhstan'],it:['Servizi','Scegli la tua carta','Condizioni e limitazioni','12 mesi','Kazakistan'],es:['Servicios','Elige tu tarjeta','Condiciones y limitaciones','12 meses','Kazajistán'],ru:['Сервисы','Выбрать свою карту','Условия и ограничения','12 мес.','Казахстан']};
+  const expected={en:['Services','Preorder on DeFiGuru ↗','Terms & limitations','12 months','Kazakhstan'],it:['Servizi','Preordina su DeFiGuru ↗','Condizioni e limitazioni','12 mesi','Kazakistan'],es:['Servicios','Reservar en DeFiGuru ↗','Condiciones y limitaciones','12 meses','Kazajistán'],ru:['Сервисы','Предзаказ на DeFiGuru ↗','Условия и ограничения','12 мес.','Казахстан']};
   for(const [locale,labels]of Object.entries(expected)){
     const f=fixture(locale);assert.equal(all(f.container,node=>node.tagName==='H2')[0].textContent,labels[0]);
     for(const entry of APP_SERVICE_SCREENS){f.view.open(entry.id);const fiat=['sbp','bank-topup','qr','bank-withdraw'].includes(entry.id);assert.equal(f.last().options.title,fiat?APP_SERVICE_COPY[locale].payments:entry.title[locale]);assert.equal(f.last().host.textContent.includes('undefined'),false);if(locale!=='ru')assert.equal(/[А-Яа-яЁё]/.test(f.last().host.textContent),false,entry.id+' '+locale);}

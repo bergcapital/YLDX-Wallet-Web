@@ -139,3 +139,16 @@ test('a refresh with updated validity and changed order keeps selection by packa
  assert.equal(action(f.container,'term-all').getAttribute('aria-pressed'),'true');
  assert.equal(f.calls.length,2);f.view.dispose();
 });
+test('price and stay sorts are local and keep the provider index across pages, updates and details',async()=>{
+ const f=termFixture([1,7,30,1,7,30,1,7]);
+ f.raw.plans.forEach((plan,i)=>{plan.retail={...plan.retail,amount:String([1000,900,730,999,720,750,920,710][i])};});
+ const click=id=>action(f.container,id).click();
+ click('load');await tick();click('sort-price');
+ assert.deepEqual(cards(f.container),['IT_7','IT_4','IT_2','IT_5','IT_1','IT_6']);
+ click('next');click('select-0');assert.deepEqual(cards(f.container),['IT_0']);
+ click('load');await tick();f.view.handleBack();assert.deepEqual(cards(f.container),['IT_3','IT_0']);
+ click('term-7');assert.deepEqual(cards(f.container),['IT_7','IT_4','IT_1']);
+ click('term-all');click('sort-duration');assert.deepEqual(cards(f.container),['IT_2','IT_5','IT_1','IT_4','IT_7','IT_0']);
+ click('sort-default');assert.deepEqual(cards(f.container),f.raw.plans.slice(0,6).map(p=>p.packageCode));
+ assert.equal(f.calls.length,2);f.view.dispose();
+});
