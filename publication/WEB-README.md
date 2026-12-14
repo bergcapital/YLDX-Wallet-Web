@@ -1,4 +1,9 @@
-# YLDX Wallet web source
+# YLDX Wallet web source — 0.8.0 candidate
+
+**Source 0.8.0 is a release candidate. The last verified installed release is
+0.7.1.** A new native-ETH Ethereum sending path exists in source, with its relay
+OFF by default pending physical acceptance. This source snapshot is not evidence
+that 0.8.0 is deployed or that customer sending is activated.
 
 This snapshot contains the web companion source, its tests and build tools. It
 is prepared for public source review; publication of this archive is separate
@@ -52,9 +57,10 @@ documents describe that separate product and refer to paths not included here.
 Read docs/WEB-EXPLORER-RELEASE.md, docs/THREAT-MODEL.md and SECURITY.md for trust
 boundaries. Indexed coverage is incomplete, Base discovery may be unavailable,
 and pool APY is not the account's realized profit. No audit completion, license
-exemption, publisher approval or mainnet signing is claimed by this snapshot.
+exemption, publisher approval, complete multichain signing or production
+activation is claimed by this snapshot.
 
-## Integrated Telegram Mini App 0.7.1
+## Integrated Telegram Mini App — 0.8.0 source, 0.7.1 installed
 
 `/` is the responsive terminal and `/miniapp.html` opens the wallet home directly, without mandatory registration or a welcome dialog. Graphite/violet surfaces, original 3D service artwork, one ecosystem shelf, six internal product pages and English/Italian/Spanish/Russian remain consistent across screens.
 
@@ -154,10 +160,43 @@ The eSIM country screen can explicitly request a dated retail catalogue through 
 
 ## Local Ethereum vault candidate
 
-A separate local document (`wallet-vault.html`) now provides24-word creation, English BIP39 import/restore, offline-backup challenge, fixed Ethereum address/receive QR and encrypted IndexedDB storage. It loads no Telegram SDK/remote scripts and makes no network connections. PBKDF2-SHA256/600000 and AES256GCM bind local profile/network/address metadata. Unlock rederives the public address; an opaque Telegram profile is not server proof of ownership or key recovery. Same words restore the same Ethereum address. Explicit replacement retains old encrypted revisions; there is no history-selector UI. Web mainnet sends, BTC/TON custody and commercial paid fulfilment remain unavailable.
+A separate local document (`wallet-vault.html`) now provides24-word creation, English BIP39 import/restore, offline-backup challenge, fixed Ethereum address/receive QR and encrypted IndexedDB storage. It loads no Telegram SDK/remote scripts and makes no network connections. PBKDF2-SHA256/600000 and AES256GCM bind local profile/network/address metadata. Unlock rederives the public address; an opaque Telegram profile is not server proof of ownership or key recovery. Same words restore the same Ethereum address. Explicit replacement retains old encrypted revisions; there is no history-selector UI. Installed 0.7.1 web sends remain off. The separate 0.8.0 source flow below adds native ETH preparation/signing and an OFF-by-default relay; BTC/TON custody, ERC20/LP sends and commercial paid fulfilment remain unavailable.
 
 The exact scure/noble/QR dependencies, licences, source pins and reproduction tool are included. Fake IndexedDB and QR decoder bundles are test-only and are not shipped in the static runtime. Upstream audit history is not independent audit of this new composition. Browser/extension/keyboard/hosted-update compromise and WebView data loss remain risks; JS string erasure is not guaranteed. Physical-device and independent security acceptance remain open before valuable funds. [Threat model](docs/THREAT-MODEL.md).
 
 ## Catalogue continuity in 0.7.1
 
 An explicitly loaded eSIM list and selected plan stay visible when the 30-second catalogue observation expires, while refreshing, after cancellation or on refresh failure. Every retained price is labelled Last seen, with the original observation time and pricing policy; it is never a current quote or checkout authority. Refresh is explicit, never polling. A fresh validated response atomically replaces the observation and retains selection only for the same canonical package code. A changed or empty list clears the old selection with an explanatory note. These changes apply in English, Italian, Spanish and Russian; paid orders and installation delivery remain unavailable.
+
+
+## Native ETH transfer source in 0.8.0
+
+The new `/ethereum-transfer.html` prepares only native ETH on Ethereum chain1.
+A separate network-free vault document shows the exact sender, recipient,
+amount, network and maximum fee and requires a fresh password and checked human
+consent. Durable sender+nonce exclusion spans local profiles and recovery
+revisions. One explicit action claims and relays the exact signed bytes once;
+missing acknowledgement or lost session remains unresolved. Manual checks bind
+transaction, receipt, inclusion, gas/fee identity and covering finalized block
+under the fixed RPC provider trust model. Recent-transfer statuses come from
+verified durable writes; signing or provider acknowledgement is not payment.
+
+`WALLET_ETHEREUM_SEND_ENABLED` is OFF by default. Server health and capabilities
+report its actual boolean value. The local password document keeps
+`connect-src 'none'`; passwords and recovery words are not sent to the relay.
+The public transfer page intentionally receives the authorized signed
+transaction. Both pages share origin authority, and browser-local reservations
+do not survive erased site storage or restore onto another device. Neither
+separation nor encryption promises safety from a compromised hosted update,
+browser, OS or Telegram platform. Local expiry cannot revoke a signature.
+
+The exact public Docker runtime projection and adjacent cryptographic notices
+are included. A fresh temporary COPY-only test imports the server and checks its
+default-OFF capability without external calls; Docker daemon execution is not
+claimed. Publication stays allowlisted and capped at384files /16MiB; backend,
+native source/SDKs, credentials and customer records remain excluded.
+
+See [the full transfer contract and acceptance gates](docs/WEB-ETHEREUM-SEND-2026-12-14.md).
+Physical iPhone/Android acceptance and independent security review remain open
+before valuable funds. No complete multichain signer, paid eSIM delivery, card
+issuance, provider contract or store publication follows from this source.

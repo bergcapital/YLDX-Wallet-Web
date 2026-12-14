@@ -1,5 +1,11 @@
 # YLDX Wallet scope
 
+> 14 December 2026: current source is **web0.8.0 candidate**; last verified
+> installed web is **0.7.1**. The separate local native-ETH Ethereum transfer
+> implementation has an **OFF-by-default relay**, with physical acceptance and
+> activation still open. Historical checkpoints below are preserved; they do not
+> describe an installed0.8.0 release. [Current contract](WEB-ETHEREUM-SEND-2026-12-14.md).
+
 > 10 December 2026: the expanded product target is recorded in [the service plan](SERVICE-PLAN-2026-12-10.md). Future partner/dApp/multichain modules are planned scope, not enabled features of the historical mobile candidate or this read-only web release. The evidence below retains its original checkpoint.
 
 Status: private audit preparation, 18 October 2026. This document defines the
@@ -105,3 +111,30 @@ No statement here grants a license, regulatory approval or store eligibility.
 ## Web0.7.0 local wallet candidate
 
 The separate network-free `wallet-vault.html` adds user-controlled BIP39 creation/import, fixed Ethereum address derivation, backup challenge and password-encrypted local IndexedDB storage. Main Mini App/explorer and external-wallet transfer scopes above retain their restrictions; this is a distinct reviewed source surface. No server receives words/passwords, no Telegram-based recovery or ownership proof is created, and no web mainnet send/BTC/TON vault is enabled. Independent composition review and physical-device acceptance remain open. See [vault core](WEB-VAULT-CORE-REVIEW-2026-12-11.md) and [threat model](THREAT-MODEL.md).
+
+
+## Web0.8.0 source candidate — native ETH only
+
+A same-tab public preparation screen and network-free password review complete
+the local native-ETH Ethereum chain1 source path: exact fee/recipient review,
+offline signing, additive durable journal, one broadcast claim and exact
+transaction/receipt/canonical-finalized reconciliation. Existing encrypted heads
+and capsules are retained by a guarded v1→v2 migration. An unknown signature or
+send cannot release its sender+nonce reservation or authorize automatic retry.
+The recent-transfer list follows verified durable states, including pending,
+finalized success, revert, cancellation and unresolved outcomes.
+
+The server reports the actual `ethereumSendEnabled` capability. It defaults OFF;
+public address reads remain separate from this narrow signed-byte relay. No
+ERC20/LP/BTC/TON local signing, paid card/eSIM checkout, backend custody,
+independent audit completion or store acceptance is added. The existing external
+Sepolia/TON test workspaces keep their own explicit networks and restrictions.
+
+RPC finality is a consistent observation from one configured provider, not an
+independent light-client proof. The two documents share an origin; CSP and
+at-rest handoff encryption cannot isolate against malicious same-origin code.
+Nonce reservations are browser-local and do not provide cross-device
+exactly-once after site data loss or recovery elsewhere. Physical iPhone and
+Android backup/recovery/consent/lifecycle tests remain separate gates before
+valuable customer funds. Source/build/publication identity is not deployment,
+customer credit or financial settlement evidence.

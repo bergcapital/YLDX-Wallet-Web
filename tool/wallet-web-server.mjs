@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// One isolated static host and a strictly bounded, credential-free public-read proxy.
+// One isolated static host, bounded public reads and an explicitly gated native-ETH signed-byte relay.
 import {createServer} from 'node:http';
 import {readFile,lstat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -15,8 +15,11 @@ import {createTonTransactionsProxy,tonTransactionsReadRequest,TonTransactionsRea
 import {createCardPreorderPublicProxy,cardPreorderPublicReadRequest,CardPreorderPublicReadError} from './card-preorder-public-proxy.mjs';
 import {createEsimCataloguePublicProxy,esimCataloguePublicReadRequest,EsimCataloguePublicReadError} from './esim-catalogue-public-proxy.mjs';
 import {createAssetPricesProxy,assetPriceReadRequest,AssetPricesError} from './asset-prices-proxy.mjs';
+import {createEthereumTransferProxy,TransferProxyError} from './ethereum-transfer-proxy.mjs';
+import {strictTransferJson} from '../web/ethereum-transfer-values.mjs';
 export const CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 export const WATCH_CSP=CSP.replace("connect-src 'none'","connect-src 'self'");
+export const TRANSFER_CSP=WATCH_CSP.replace("frame-ancestors 'none'","frame-ancestors https://web.telegram.org");
 export const MINIAPP_CSP=WATCH_CSP.replace("script-src 'self'","script-src 'self' https://telegram.org/js/telegram-web-app.js").replace("frame-ancestors 'none'","frame-ancestors https://web.telegram.org");
 export const SERVICES_CSP=CSP.replace("frame-ancestors 'none'","frame-ancestors https://web.telegram.org");
 export const TON_CSP=MINIAPP_CSP.replace("script-src 'self'","script-src 'self' "+TON_SDK.url).replace("connect-src 'self'","connect-src 'self' https://raw.githubusercontent.com https://config.ton.org "+TON_BRIDGE_ORIGINS.join(' '));
@@ -111,7 +114,9 @@ export function projectYieldRows(cache,target,timestamp){
   const matches=cache.rows.filter(p=>p.chain===target.chain&&p.underlyingTokens[0]===target.token0&&p.underlyingTokens[1]===target.token1);
   return Buffer.from(JSON.stringify({status:'success',data:matches.slice(0,2),ambiguous:matches.length>1,providerFetchedAt:new Date(cache.at).toISOString(),cacheAgeSeconds:Math.max(0,Math.floor((timestamp-cache.at)/1000))}));
 }
-export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||fileURLToPath(new URL('../dist/',import.meta.url)),fetchImpl=globalThis.fetch,publicOrigin=process.env.WALLET_PUBLIC_ORIGIN||'https://wallet.yldx.ai',timeoutMs=12000,maxActive=8,requestsPerMinute=240,now=()=>Date.now()}={}){
+export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||fileURLToPath(new URL('../dist/',import.meta.url)),fetchImpl=globalThis.fetch,publicOrigin=process.env.WALLET_PUBLIC_ORIGIN||'https://wallet.yldx.ai',timeoutMs=12000,maxActive=8,requestsPerMinute=240,now=()=>Date.now(),ethereumSendEnabled=process.env.WALLET_ETHEREUM_SEND_ENABLED==='true'}={}){
+  if(typeof ethereumSendEnabled!=='boolean')throw new Error('Invalid Ethereum transfer configuration.');
+  const ethereumTransfer=createEthereumTransferProxy({fetchImpl,enabled:ethereumSendEnabled});
   const releaseBytes=await readFile(path.join(distRoot,'release.json')),release=JSON.parse(releaseBytes);
   if(!Array.isArray(release.files)||release.files.length!==ASSETS.size||new Set(release.files.map(f=>f.path)).size!==ASSETS.size||release.files.some(f=>!ASSETS.has(f.path)))throw new Error('Unexpected static release membership.');
   const files=new Map([['release.json',releaseBytes]]);
@@ -133,9 +138,9 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
     function send(status,bytes,type='application/json; charset=utf-8'){res.statusCode=status;res.setHeader('Content-Type',type);res.setHeader('Content-Length',bytes.length);res.end(req.method==='HEAD'?undefined:bytes);}
     try{
       const url=new URL(req.url,'http://localhost');
-      res.setHeader('Content-Security-Policy',['/ton-wallet.html','/miniapp.html'].includes(url.pathname)?TON_CSP:['/','/index.html'].includes(url.pathname)?APP_CSP:url.pathname==='/wallet-vault.html'?SERVICES_CSP:url.pathname==='/services.html'?SERVICES_CSP:url.pathname==='/portfolio.html'?MINIAPP_CSP:url.pathname==='/explorer.html'?WATCH_CSP:CSP);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cache-Control','no-store');
+      res.setHeader('Content-Security-Policy',['/ton-wallet.html','/miniapp.html'].includes(url.pathname)?TON_CSP:['/','/index.html'].includes(url.pathname)?APP_CSP:url.pathname==='/wallet-vault.html'?SERVICES_CSP:url.pathname==='/services.html'?SERVICES_CSP:url.pathname==='/portfolio.html'?MINIAPP_CSP:url.pathname==='/ethereum-transfer.html'?TRANSFER_CSP:url.pathname==='/explorer.html'?WATCH_CSP:CSP);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cache-Control','no-store');
       if(url.pathname==='/healthz'){
-        if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');query(url,[]);send(200,Buffer.from(JSON.stringify({product:release.product,version:release.version,releaseSha256,mode:'public-read-only-address-explorer-and-TON-mainnet-balance-and-jettons; indicative USD covered-asset estimates, never a complete wallet balance; separate Sepolia and TON testnet external-wallet workspaces; public VPN/card terms/preorder counts; separate network-free local Ethereum wallet vault; authenticated service status requires private runtime; paid checkout not configured'})));return;
+        if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');query(url,[]);send(200,Buffer.from(JSON.stringify({product:release.product,version:release.version,releaseSha256,ethereumSendEnabled,mode:'public-address-observation-and-local-Ethereum-wallet; indicative USD covered-asset estimates, never a complete wallet balance; separate external-wallet test workspaces; native ETH Ethereum transfer relay explicitly gated by ethereumSendEnabled; vault secret document stays network-free; no other local multichain/token signing or commercial checkout; private account/provider runtimes remain separate'})));return;
       }
       if(!url.pathname.startsWith('/api/')){
         if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');const name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!files.has(name))throw new HttpError(404,'Not found.');
@@ -147,6 +152,19 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
       if(req.headers.origin&&req.headers.origin!==publicOrigin||req.headers['sec-fetch-site']==='cross-site')throw new HttpError(403,'Same-origin requests only.');
       const timestamp=now(),client=req.socket.remoteAddress||'unknown';for(const [k,v]of clients)if(timestamp-v.start>=60000)clients.delete(k);
       let bucket=clients.get(client);if(!bucket){if(clients.size>=512)throw new HttpError(429,'The read service is busy. Try again later.');bucket={start:timestamp,count:0};clients.set(client,bucket);}if(++bucket.count>requestsPerMinute||active>=maxActive)throw new HttpError(429,'The read service is busy. Try again later.');
+      if(url.pathname==='/api/ethereum-transfer/capabilities'){
+        if(req.method!=='GET')throw new HttpError(405,'Method not allowed.');query(url,[]);
+        send(200,Buffer.from(JSON.stringify({schema:'yldx.ethereum-transfer-capabilities.v1',chainId:1,asset:'ETH',sendEnabled:ethereumSendEnabled})));return;
+      }
+      if(url.pathname==='/api/ethereum-transfer/rpc'){
+        if(req.method!=='POST')throw new HttpError(405,'Method not allowed.');query(url,[]);
+        if(req.headers.origin!==publicOrigin||req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin')throw new HttpError(403,'Same-origin requests only.');
+        if(req.headers['content-type']?.split(';')[0]!=='application/json')throw new HttpError(415,'JSON requests only.');
+        const length=req.headers['content-length'];if(length&&(!/^\d+$/.test(length)||Number(length)>4096))throw new HttpError(413,'Request exceeds supported limits.');
+        let body;try{let size=0;const parts=[];for await(const p of req){size+=p.length;if(size>4096)throw 0;parts.push(p);}body=strictTransferJson(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(parts)),4096);}catch{throw new HttpError(400,'Invalid transfer request.');}
+        if(active>=maxActive)throw new HttpError(429,'Transfer service is busy.');
+        active++;try{const result=await ethereumTransfer(body,AbortSignal.any([closeAbort.signal,AbortSignal.timeout(timeoutMs)]));if(!res.destroyed)send(200,Buffer.from(JSON.stringify(result)));}finally{active--;}return;
+      }
       if(url.pathname==='/api/prices/current'){
         const request=assetPriceReadRequest(url,req.method);
         active++;try{const data=await pricesRead(request,AbortSignal.any([closeAbort.signal,AbortSignal.timeout(9000)]));if(!res.destroyed)send(200,Buffer.from(JSON.stringify(data)));}finally{active--;}return;
@@ -203,7 +221,7 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
         if(isYield){const payload=await upstreamJson(fetchImpl,upstream,options,limit,signal,true);yieldCache={rows:normalizeYieldFeed(payload),at:now()};if(!res.destroyed)send(200,projectYieldRows(yieldCache,yieldTarget,now()));}
         else{const bytes=await upstreamJson(fetchImpl,upstream,options,limit,signal);if(!res.destroyed)send(200,bytes);}
       }finally{active--;if(isYield)yieldActive=false;}
-    }catch(e){const known=e instanceof HttpError||e instanceof TonReadError||e instanceof VpnPublicReadError||e instanceof CardsPublicReadError||e instanceof TonJettonsReadError||e instanceof TonTransactionsReadError||e instanceof CardPreorderPublicReadError||e instanceof EsimCataloguePublicReadError||e instanceof AssetPricesError;if(!res.destroyed&&!res.headersSent)send(known?e.status:502,Buffer.from(JSON.stringify({error:known?e.message:'The public data request could not complete. Try again later.'})));else if(!res.destroyed)res.end();}
+    }catch(e){const known=e instanceof HttpError||e instanceof TonReadError||e instanceof VpnPublicReadError||e instanceof CardsPublicReadError||e instanceof TonJettonsReadError||e instanceof TonTransactionsReadError||e instanceof CardPreorderPublicReadError||e instanceof EsimCataloguePublicReadError||e instanceof AssetPricesError||e instanceof TransferProxyError;if(!res.destroyed&&!res.headersSent)send(known?e.status:502,Buffer.from(JSON.stringify({error:known?e.message:'The public data request could not complete. Try again later.'})));else if(!res.destroyed)res.end();}
   });
   server.requestTimeout=20000;server.headersTimeout=10000;server.maxHeadersCount=32;server.keepAliveTimeout=5000;server.maxConnections=128;server.maxRequestsPerSocket=64;return server;
 }

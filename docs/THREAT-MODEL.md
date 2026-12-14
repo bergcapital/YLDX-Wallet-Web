@@ -1,5 +1,12 @@
 # YLDX Wallet threat model
 
+> 14 December2026 source update: web0.8.0 adds a separate native-ETH Ethereum
+> review/sign/single-relay/reconciliation candidate. Relay defaults OFF and the
+> last verified installed web remains0.7.1. The original observation and external
+> testnet boundaries below remain scoped to those components. The new flow's
+> complete origin, provider, session, nonce and upgrade threat contract is in
+> [WEB-ETHEREUM-SEND-2026-12-14.md](WEB-ETHEREUM-SEND-2026-12-14.md).
+
 Status: audit specification, 18 October 2026. Controls below are requirements
 to inspect and test. Their presence in this document does not mark them passed.
 See [SCOPE.md](SCOPE.md) for current platform evidence boundaries.

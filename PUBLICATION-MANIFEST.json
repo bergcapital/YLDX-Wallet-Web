@@ -42,12 +42,12 @@
       "source": "NOTICE"
     },
     {
-      "bytes": 15712,
-      "gitBlob": "cd0e93f9d56b0f8e508847b9ffe109db3b52cdc5",
+      "bytes": 18288,
+      "gitBlob": "534ea7a6488d7942f476f0d7a27713154441880a",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "README.md",
-      "sha256": "11dcb18d3256df78cb3f88c40abf85ac9e49fd6c2ce667c7e9ab1cb932229e67",
+      "sha256": "905609517a9beaaad458d64cdc5d2702c0c5c34ef5d367542121acc78adb657b",
       "source": "publication/WEB-README.md"
     },
     {
@@ -67,6 +67,24 @@
       "path": "THIRD_PARTY.md",
       "sha256": "c7520fc8c6ece334bdc2e0f58283d3e73ca5d9f7a500795a98c688d153400278",
       "source": "THIRD_PARTY.md"
+    },
+    {
+      "bytes": 1739,
+      "gitBlob": "bc8f0a6cde1b75876724a91a211cc38a1800eff5",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "deploy/Dockerfile.wallet",
+      "sha256": "45f14d129d026e2e5df01e73a27b425756d41e52c8701be6bd819478ac1f0603",
+      "source": "deploy/Dockerfile.wallet"
+    },
+    {
+      "bytes": 625,
+      "gitBlob": "c9b3bfde85f8a5702f610efe4fbd0fbd4476eba2",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "deploy/Dockerfile.wallet.dockerignore",
+      "sha256": "401945b666b2237cd9ed0038bf546babb04a7fd57b64cd063f8e5b7aa281d0ea",
+      "source": "deploy/Dockerfile.wallet.dockerignore"
     },
     {
       "bytes": 16671,
@@ -105,6 +123,15 @@
       "source": "docs/BUILD-REPORT.md"
     },
     {
+      "bytes": 8563,
+      "gitBlob": "42d609d4b92977820e9682312c062c7a84cf37a0",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/ETHEREUM-TRANSFER-FOUNDATION-2026-12-12.md",
+      "sha256": "824d98a29b4f314b738e32af0bfeda082ad7c445b7b220eeb8112a2dda0d4ed8",
+      "source": "docs/ETHEREUM-TRANSFER-FOUNDATION-2026-12-12.md"
+    },
+    {
       "bytes": 18381,
       "gitBlob": "36749ec51635ab47ed4e89a4f9711ae2cb51580c",
       "license": "Apache-2.0",
@@ -132,12 +159,12 @@
       "source": "docs/MAINNET-RELEASE-2026-10-18.md"
     },
     {
-      "bytes": 10794,
-      "gitBlob": "5be27b6b062f85bc91ae58a1b1885aca6b72e5a7",
+      "bytes": 10950,
+      "gitBlob": "1209e511bad9f7a2ceb0d603d4dbd00713b13279",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "docs/MOBILE-RELEASE.md",
-      "sha256": "1cec04f70612cd5a6998213447d40e07878838bc8812b48cc959c010f9adc4df",
+      "sha256": "88aa68dae4895e6c19ce281e52ea43027c2b8accc267a26bbf5d87ee4abfc867",
       "source": "docs/MOBILE-RELEASE.md"
     },
     {
@@ -168,12 +195,12 @@
       "source": "docs/RELEASE-PLAN.md"
     },
     {
-      "bytes": 8352,
-      "gitBlob": "7bd6fc6882d4cbe075b587ae3c8115580dc6ff51",
+      "bytes": 10399,
+      "gitBlob": "53a7ba01c6101c6b4e8a52d6fb5ce156149c84c1",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "docs/SCOPE.md",
-      "sha256": "de85f14f4b9041aa1e503b3a2c0dd7cb0e1dc351dc475b34ddfa19ff1acfa490",
+      "sha256": "75d16ec20b8479da382dbb4402e7b94bba1304f4c21144ab53f096d54bf8e9ab",
       "source": "docs/SCOPE.md"
     },
     {
@@ -258,12 +285,12 @@
       "source": "docs/TELEGRAM-TON-TESTNET-2026-12-10.md"
     },
     {
-      "bytes": 12153,
-      "gitBlob": "2357efea68d6eb249eec819d6fb28c2092e9451b",
+      "bytes": 12619,
+      "gitBlob": "3fe7fb3fd5ab5b5ee214cf54a0b7713cb6365f5b",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "docs/THREAT-MODEL.md",
-      "sha256": "ebbaa39732a8d0697f41b21f1363540a6236e098e5ba9b87dc6ac0f226085760",
+      "sha256": "034ec485aa41b90bee525795da68399d37d5db186f62b6719ed24aef91333343",
       "source": "docs/THREAT-MODEL.md"
     },
     {
@@ -339,6 +366,15 @@
       "source": "docs/WEB-0.6.2-RELEASE-2026-12-11.md"
     },
     {
+      "bytes": 14634,
+      "gitBlob": "8619f6004650d0cea5575a0aa31788600afabc55",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "docs/WEB-ETHEREUM-SEND-2026-12-14.md",
+      "sha256": "113cb5454ec2ca2fbed1fc3333c176c6cd9dc065942709619c1eb207ec85395a",
+      "source": "docs/WEB-ETHEREUM-SEND-2026-12-14.md"
+    },
+    {
       "bytes": 6982,
       "gitBlob": "4d368691672bb5e7c8c37fe5c130e01cd720d591",
       "license": "Apache-2.0",
@@ -367,20 +403,20 @@
     },
     {
       "bytes": 262,
-      "gitBlob": "79753c26716128afee11e0e24db2e4b716e0e45e",
+      "gitBlob": "594c08f01a079db349e332726621dc129e8e1f19",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "package.json",
-      "sha256": "5d34bb9cf9f5255c0c4207bb45dadd22f6c0639eff4a6ccd16cc2bac19864c69",
+      "sha256": "a5efabd0b29ac680384458ec3cbac2069f7e06ce35c8e822905b337997bff746",
       "source": "package.json"
     },
     {
-      "bytes": 15712,
-      "gitBlob": "cd0e93f9d56b0f8e508847b9ffe109db3b52cdc5",
+      "bytes": 18288,
+      "gitBlob": "534ea7a6488d7942f476f0d7a27713154441880a",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "publication/WEB-README.md",
-      "sha256": "11dcb18d3256df78cb3f88c40abf85ac9e49fd6c2ce667c7e9ab1cb932229e67",
+      "sha256": "905609517a9beaaad458d64cdc5d2702c0c5c34ef5d367542121acc78adb657b",
       "source": "publication/WEB-README.md"
     },
     {
@@ -393,12 +429,12 @@
       "source": "publication/web-ci.yml"
     },
     {
-      "bytes": 32660,
-      "gitBlob": "934c9ea0160098c8924234487842dca9d6d01790",
+      "bytes": 37114,
+      "gitBlob": "b741c928c8a58d4ba868038e917c23c7d97d552a",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "publication/web-source-files.json",
-      "sha256": "ac6de1205480255b771dc6ed8a466219c6808bfe3bc1883a25d10b18fdd0164a",
+      "sha256": "53f6c99961d63d00a682ed9438fcbc11dc05095b972bb862296ddd7a92cd56f5",
       "source": "publication/web-source-files.json"
     },
     {
@@ -699,6 +735,78 @@
       "source": "test/esim-catalogue-server.test.mjs"
     },
     {
+      "bytes": 2004,
+      "gitBlob": "2b0d1ccfffccb5629d7ad1e51a9bfb4d5a8a47ac",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/ethereum-signed-transfer.test.mjs",
+      "sha256": "e6294a95a3e944cc178dc5126ee7979506bd066a22f9fa7664b976cb137c501a",
+      "source": "test/ethereum-signed-transfer.test.mjs"
+    },
+    {
+      "bytes": 13522,
+      "gitBlob": "e4264f310c79c6ff837874c583d2b4597b5a9d4d",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/ethereum-transfer-domain.test.mjs",
+      "sha256": "c92652e90fa6e940210bb4ea8aac43727e840c18919e8f14d76262c0749c1140",
+      "source": "test/ethereum-transfer-domain.test.mjs"
+    },
+    {
+      "bytes": 12088,
+      "gitBlob": "705efb9383d4368cbe28edc17c53b44df5fa6fc3",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/ethereum-transfer-flow.test.mjs",
+      "sha256": "82ff5549509f0630c25cd22b47d6c1d454b270eb8c263b9263bd4896ab85188b",
+      "source": "test/ethereum-transfer-flow.test.mjs"
+    },
+    {
+      "bytes": 7628,
+      "gitBlob": "169dcde147588789d214b2239403f1730d807468",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/ethereum-transfer-page.test.mjs",
+      "sha256": "06ea49253d383595ac4fd5e28235a109acee26195b5f3bcd32873760bb7d63f8",
+      "source": "test/ethereum-transfer-page.test.mjs"
+    },
+    {
+      "bytes": 4024,
+      "gitBlob": "51758aa21c1b59225a3d28703b3558662e50e449",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/ethereum-transfer-proxy.test.mjs",
+      "sha256": "5b6732f00d6066d85f49eabe8e13806b3b43c6d34988b2e7102e40bc7b185b0b",
+      "source": "test/ethereum-transfer-proxy.test.mjs"
+    },
+    {
+      "bytes": 5052,
+      "gitBlob": "de3296fac9bb6836b6a39fa297b6d75bbd5d9f51",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/ethereum-transfer-rpc.test.mjs",
+      "sha256": "fffdc4f21529170a7718b0bb8e71b891512884bf90e817fb3a2a9e76b2c84390",
+      "source": "test/ethereum-transfer-rpc.test.mjs"
+    },
+    {
+      "bytes": 24851,
+      "gitBlob": "05e8b5d857bdb8fae787e0c649abd019be7eccfc",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/ethereum-transfer-signing.test.mjs",
+      "sha256": "771628dfcf5cf3470d34c460f4c06978c2b18880fde089a580cfcafea9e8ec16",
+      "source": "test/ethereum-transfer-signing.test.mjs"
+    },
+    {
+      "bytes": 11772,
+      "gitBlob": "83f678efc1980c71d950dfa914a0c2138e146f2b",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/ethereum-transfer-store.test.mjs",
+      "sha256": "c9534d4714b68009c611431b054d96d93ed0e238c98e47efb43be8fe187da272",
+      "source": "test/ethereum-transfer-store.test.mjs"
+    },
+    {
       "bytes": 3715,
       "gitBlob": "e086e93cb5d4fe2ec92589c3ee721cc91e8e0abe",
       "license": "Apache-2.0",
@@ -717,12 +825,12 @@
       "source": "test/lp-composition.test.mjs"
     },
     {
-      "bytes": 62825,
-      "gitBlob": "8138e8ddcca6ba0850b5d2d5f483d0db47adc966",
+      "bytes": 62934,
+      "gitBlob": "2af806d68991d0c1a6e01bae9df6debd908a521a",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/miniapp-shell.test.mjs",
-      "sha256": "250be171c8252e2da73c84bf8e0d683f4f067d5962609a26036fe689ee3e365c",
+      "sha256": "5f3102a15230e49dc48fdcc0de189048970fc44e96c72f0b9dcbd352f2af91e3",
       "source": "test/miniapp-shell.test.mjs"
     },
     {
@@ -778,6 +886,15 @@
       "path": "test/support/README.md",
       "sha256": "1bfac5b42aa32ca6c46a7b3c84e0e30ec39715a5caff8c5e0223e019e4a666e2",
       "source": "test/support/README.md"
+    },
+    {
+      "bytes": 3530,
+      "gitBlob": "76bf9f8d7e0efe8d0be1c770da21dc0c4d88509d",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/support/ethereum-transfer-fixtures.mjs",
+      "sha256": "9b0dcdd4fe8a726d0889100db444843e5f7cfcd2f1d4176d922eea1dc198a2e4",
+      "source": "test/support/ethereum-transfer-fixtures.mjs"
     },
     {
       "bytes": 32603,
@@ -960,12 +1077,12 @@
       "source": "test/vault-crypto.test.mjs"
     },
     {
-      "bytes": 11636,
-      "gitBlob": "a755d3163de5ab0554f6f7018fcb242cef02af72",
+      "bytes": 11726,
+      "gitBlob": "8cba514c550693b510b9995c3123fafce28fb1ad",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/vault-integration.test.mjs",
-      "sha256": "b15f736446f648d198733372c0eadd70abab81e9fd9f8d04f804592dba29e84a",
+      "sha256": "81d89e53a5166f9cb2fc3f52b804112386445bbcf73548b88416933d17b7b812",
       "source": "test/vault-integration.test.mjs"
     },
     {
@@ -979,11 +1096,11 @@
     },
     {
       "bytes": 9687,
-      "gitBlob": "4f442dec401f469f47bea8a78f965a86bd80dae3",
+      "gitBlob": "567d514b6248c559e5ea8323da52219aea7cf764",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/vault-store.test.mjs",
-      "sha256": "6dc1aeb10a2b0a76ea73ada5c4fd3233c68e0504cbadad0cbe29eea11ec3f9bb",
+      "sha256": "8efb7039f89cdce7a3d2cc9efa0fe08a262fd978a0b86052b3b78ecbc00e2c65",
       "source": "test/vault-store.test.mjs"
     },
     {
@@ -1003,6 +1120,15 @@
       "path": "test/vpn-server.test.mjs",
       "sha256": "192ebce1b7ca977fdce76035b7cccd44b53676be69ebdc0453c7b2f41ad00b6f",
       "source": "test/vpn-server.test.mjs"
+    },
+    {
+      "bytes": 5589,
+      "gitBlob": "03aa92165d2313fb50082c337b97f66965b7ce7e",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "test/wallet-container-closure.test.mjs",
+      "sha256": "b863972c60e96df332b646cafb4fb2d4218cc6fcd041416f9f1d5166782b24d2",
+      "source": "test/wallet-container-closure.test.mjs"
     },
     {
       "bytes": 20442,
@@ -1041,12 +1167,12 @@
       "source": "test/watch-repository.test.mjs"
     },
     {
-      "bytes": 23932,
-      "gitBlob": "aef0e9f2ecb158222f02dd5290dfa9b5f85660a9",
+      "bytes": 28826,
+      "gitBlob": "6a36849df6c73fdb18c823ff64b6c88676af1d33",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "test/watch-server.test.mjs",
-      "sha256": "bf145899172f6a64581a4d03762c2dbfeae751ada9ca8ce388e3d98e6256e62e",
+      "sha256": "f14d14f75174601327fba0ff5b76a501ac5e878f0a9028562a45b30c7c14dd52",
       "source": "test/watch-server.test.mjs"
     },
     {
@@ -1059,12 +1185,12 @@
       "source": "tool/asset-prices-proxy.mjs"
     },
     {
-      "bytes": 2553,
-      "gitBlob": "ffef8e5277c2cabe864a43dd437576832fe5202e",
+      "bytes": 2757,
+      "gitBlob": "89f2d8fa6ce897ac8b99c064abb8b6ce18b6d973",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "tool/build.mjs",
-      "sha256": "5e370cd96b05dc2224d73a2562d96bb96f3d44fece015ad8774f9dc3f63bd67a",
+      "sha256": "6c38da90da9b6e6130b3824670a3790b3ea31599ad15a8de02b3714454a7a2b4",
       "source": "tool/build.mjs"
     },
     {
@@ -1095,12 +1221,21 @@
       "source": "tool/esim-catalogue-public-proxy.mjs"
     },
     {
-      "bytes": 13587,
-      "gitBlob": "838098db384f285c6816bd1a2297e10d0b675ad3",
+      "bytes": 4783,
+      "gitBlob": "eaf19b4371d8bfd49df02fa04c308c5a00716a0f",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "tool/ethereum-transfer-proxy.mjs",
+      "sha256": "f94e2013f2e3b2e92b26cef9f12f5bbc24419f1b33afaad313fda672e2744d94",
+      "source": "tool/ethereum-transfer-proxy.mjs"
+    },
+    {
+      "bytes": 13939,
+      "gitBlob": "9270956fc2bb296ddbfcc3bfb08ef622a89ef405",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "tool/export_public_source.py",
-      "sha256": "7cc61b3c3e20da9166dfa33ba6348e93495532338085206ae7662e9c50608578",
+      "sha256": "0b37d9c1930cc4a17a0efc02a0afea873bfa369c3e759f3ec6261427fdd4f841",
       "source": "tool/export_public_source.py"
     },
     {
@@ -1122,21 +1257,21 @@
       "source": "tool/serve.mjs"
     },
     {
-      "bytes": 3275,
-      "gitBlob": "1ef83c2019cac0621780542e608198a288c3d8c8",
+      "bytes": 3764,
+      "gitBlob": "76e0237c65650a9fb93196a4fefe0503601ce6bf",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "tool/static-assets.mjs",
-      "sha256": "acb17e6e521016bacc880814a3ac4084abc07e4b54aaebee8fdc6b3d74920519",
+      "sha256": "5e4db796ad16b04ebb80bdc6ba692b44319b5f289459097cd2d68917c2940d4a",
       "source": "tool/static-assets.mjs"
     },
     {
-      "bytes": 29972,
-      "gitBlob": "926c01d9ebe88731df6c1a309df0789daf30176a",
+      "bytes": 32732,
+      "gitBlob": "6daff544fa8176aea832a5317e05bcfdf6b047a7",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "tool/tests/test_public_source.py",
-      "sha256": "ea39bad39974660a854184bd2035696dde01dc143fdf70496f12b980f6c5028b",
+      "sha256": "e755315f8551fbd2922dd512704e744413515366c65cf5f4f08dd2578b98f927",
       "source": "tool/tests/test_public_source.py"
     },
     {
@@ -1329,12 +1464,12 @@
       "source": "tool/ton-transactions-proxy.mjs"
     },
     {
-      "bytes": 7027,
-      "gitBlob": "219f6597e23853fedea624f6f1f7cb8b47a3ff37",
+      "bytes": 7679,
+      "gitBlob": "1574caad69110f48c32e64f4094966809152af51",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "tool/verify_public_source.py",
-      "sha256": "9ef23a94719abf59ca6cfed1134424cd5efd5b2572413cbcca0b586cf23a15ec",
+      "sha256": "e940a9789646703b53aaa976a9786d0dd656f86aaa1a0136d16ba05182fb6c17",
       "source": "tool/verify_public_source.py"
     },
     {
@@ -1347,12 +1482,12 @@
       "source": "tool/vpn-public-proxy.mjs"
     },
     {
-      "bytes": 22251,
-      "gitBlob": "aaf7c81393aa399d3df46f587858bce818aec9ff",
+      "bytes": 24484,
+      "gitBlob": "420626d9ef890b3ccbcf16e35bfe275624017415",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "tool/wallet-web-server.mjs",
-      "sha256": "94661903eb2fde5c865ca3c721bc2a9411835f347f6de17a473bfbc34b93ba98",
+      "sha256": "bf1cb65d7366beb80bb3e130a868b59168d4a11504bfaf04876d1a16de4ab46b",
       "source": "tool/wallet-web-server.mjs"
     },
     {
@@ -1617,6 +1752,132 @@
       "source": "web/domain.mjs"
     },
     {
+      "bytes": 5754,
+      "gitBlob": "2219749e7eb96beb3592661b308363642fdab113",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-signed-transfer.mjs",
+      "sha256": "877545fc4f718e71379976881ff1497cd6096269c56856ce7407a24cbe20a914",
+      "source": "web/ethereum-signed-transfer.mjs"
+    },
+    {
+      "bytes": 3553,
+      "gitBlob": "2c56f7dcbb3b4d636831d2d45d5c826920e23980",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-authorizer.mjs",
+      "sha256": "cf3ea92ec6bc087cb4aaecce2a7f4730ac012735a09db974c1ccb3b626788d0b",
+      "source": "web/ethereum-transfer-authorizer.mjs"
+    },
+    {
+      "bytes": 8365,
+      "gitBlob": "8d73282b5a3224a3a2ca1eee880ed1502be4d98d",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-controller.mjs",
+      "sha256": "00bb7837200c0d22448e19a5ce920736efb9cc6f7b804bdf42020ad3f33c02c9",
+      "source": "web/ethereum-transfer-controller.mjs"
+    },
+    {
+      "bytes": 9005,
+      "gitBlob": "8bede8c2caaf1bb9e1c7bd0423745262590e644b",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-copy.mjs",
+      "sha256": "e23f47cb48b3ddf0fb2cbc0f6d55ab2bac3e885a7884e91a5f7aaafcd43956fe",
+      "source": "web/ethereum-transfer-copy.mjs"
+    },
+    {
+      "bytes": 8800,
+      "gitBlob": "3b53c27c6a961adea781c3acac96a1a020bce784",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-domain.mjs",
+      "sha256": "b8069de57aabfe685f20d8fe97bf8c21a68dd94bf9d9a6680cfaf548f4eb1e98",
+      "source": "web/ethereum-transfer-domain.mjs"
+    },
+    {
+      "bytes": 3985,
+      "gitBlob": "825986f5bbedfb9afa980740966b5678d263a020",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-handoff.mjs",
+      "sha256": "9899868ea85a3cec572342fda81c8428ed68f181978db26da0d01e7ea0ff2587",
+      "source": "web/ethereum-transfer-handoff.mjs"
+    },
+    {
+      "bytes": 1900,
+      "gitBlob": "e119f6946dba8c7e023fb5fad60527dfc6215ab4",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-launch.mjs",
+      "sha256": "c9df9572aef781009142591a1bb9877725bf2383cfe611f517c55d8fbf94abd2",
+      "source": "web/ethereum-transfer-launch.mjs"
+    },
+    {
+      "bytes": 8949,
+      "gitBlob": "3a9e33b86f3bb88308610f57d23927391cdc21c8",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-page.mjs",
+      "sha256": "552ce5fbf4368f0cfd2013d1ac1dfb1020e26785cb4cadf85a80fe890ad6a06a",
+      "source": "web/ethereum-transfer-page.mjs"
+    },
+    {
+      "bytes": 15931,
+      "gitBlob": "e45ca2e47ed152e072756135ae8a7557f3d5ac02",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-rpc.mjs",
+      "sha256": "0e4db9dad211a75019d0eb9294a133cc23275161990ec22f70ee85eb1f8bb9ae",
+      "source": "web/ethereum-transfer-rpc.mjs"
+    },
+    {
+      "bytes": 7658,
+      "gitBlob": "bbbf465332bc74005fddfd4e7323c84eedd345ea",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-signing.mjs",
+      "sha256": "0d088b8ff6738ff182011c2b04b1164159b1d03eebfdb5bc6d29c7b510ca01d6",
+      "source": "web/ethereum-transfer-signing.mjs"
+    },
+    {
+      "bytes": 14885,
+      "gitBlob": "93c3e18c4f7262f9bc371cdbf08222192bbf049c",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-store.mjs",
+      "sha256": "d69120ef56d1430388109260303f4e31f38e5da1108016c7374142632325b8e8",
+      "source": "web/ethereum-transfer-store.mjs"
+    },
+    {
+      "bytes": 5651,
+      "gitBlob": "28843b34d1c0da6b3360720438e16822edaffdac",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer-values.mjs",
+      "sha256": "23d775282e2d99723b321d253f629e41ad22016cfcdf4de2faaae327bbf20fbe",
+      "source": "web/ethereum-transfer-values.mjs"
+    },
+    {
+      "bytes": 1212,
+      "gitBlob": "0264e5a7d27af0d0728de50e6faa7af1bb455682",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer.css",
+      "sha256": "440192875aa97174ceeabddaff5f7e96ea8e559ebd346c5e09580388f92d6510",
+      "source": "web/ethereum-transfer.css"
+    },
+    {
+      "bytes": 673,
+      "gitBlob": "12bd3b8b3ef4a341528192ce9c423144896004dd",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/ethereum-transfer.html",
+      "sha256": "9a4d6833c298f088eac111310d7895c20c785b3bb1965de7a9ed8d558f2c4915",
+      "source": "web/ethereum-transfer.html"
+    },
+    {
       "bytes": 11262,
       "gitBlob": "7f8c5846e2b3b8128d838284efce115d5709ab5c",
       "license": "Apache-2.0",
@@ -1627,11 +1888,11 @@
     },
     {
       "bytes": 17201,
-      "gitBlob": "285f3ff2b2f24e03eb2a189df3a2ea6bcc419d7c",
+      "gitBlob": "824bf067a7be44edd84212ad03cca4d3b9cf0920",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/index.html",
-      "sha256": "248e2fb79c13e024741ae0760ad7a293fca5820d776a00d70c932024c0ab248b",
+      "sha256": "ecfe226d7c1f48eb3d6d84c05e6eec3030d1e1489cf69ec5f2774000ca6b30d3",
       "source": "web/index.html"
     },
     {
@@ -1663,20 +1924,20 @@
     },
     {
       "bytes": 17128,
-      "gitBlob": "95d94088393fe2c2645f5c44bc9953a4c226ec80",
+      "gitBlob": "19f875379e438008b838dd31601ac7fdb72c1fa5",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.html",
-      "sha256": "9fce5a073d35eb06dc96bbf3e8463f3d2557d5f4638153a51c1ddce551db1a5a",
+      "sha256": "cfaea59f73717c69a06df7feaebac82a105354480d223103c570e7084dca54c8",
       "source": "web/miniapp.html"
     },
     {
-      "bytes": 60441,
-      "gitBlob": "ca547c5a2a80ce4ba8bc156455ae89e75c2d7db4",
+      "bytes": 60905,
+      "gitBlob": "ee92481ce40c363b45155b7c16ee7dfdd357f0dc",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/miniapp.mjs",
-      "sha256": "c41f47b6f703357a3f3b583abd6d99bbbee2e947a4d6eaa547fea78e15e1796c",
+      "sha256": "cc285169919ed76d9008a6268f2eb5d6a6768db4a832b4ca7a1ccce65c9f0a42",
       "source": "web/miniapp.mjs"
     },
     {
@@ -1869,12 +2130,12 @@
       "source": "web/tonconnect-manifest.json"
     },
     {
-      "bytes": 7441,
-      "gitBlob": "f2bb62ff66db4c4431c97fdcb9a07c992dc2d597",
+      "bytes": 7662,
+      "gitBlob": "036f2b7264adce01b1a8aa34a815f4b26388d5a3",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/vault-controller.mjs",
-      "sha256": "08e8d34a0064d3412f2580d507c9d7baae7b295bb57e6e802310e64ebe5ab924",
+      "sha256": "1691cdad0f9c054c22f1f032f8878ff439776cd2fa78577e4f917828fb0cd70a",
       "source": "web/vault-controller.mjs"
     },
     {
@@ -1885,6 +2146,15 @@
       "path": "web/vault-crypto.mjs",
       "sha256": "aa78692b20dd15ef9ac4cbc66e796dcfe9cf9ee7334befb2dbaca8295ad38396",
       "source": "web/vault-crypto.mjs"
+    },
+    {
+      "bytes": 1134,
+      "gitBlob": "0e7164858e35e99d727267b8035d5e8bd0e51cda",
+      "license": "Apache-2.0",
+      "mode": "100644",
+      "path": "web/vault-database.mjs",
+      "sha256": "fd20ccee945277b5a7473fe17bed5d63dd5b0aa4d5d68beb598bbc5f35ae11bb",
+      "source": "web/vault-database.mjs"
     },
     {
       "bytes": 1571,
@@ -1905,21 +2175,21 @@
       "source": "web/vault-page.css"
     },
     {
-      "bytes": 22308,
-      "gitBlob": "5a83f9fd82be6fcc70ecf0b0625bbbc2e9ab0dda",
+      "bytes": 26735,
+      "gitBlob": "7411e21e589b66f7d086ac55145d74e8a0d33720",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/vault-page.mjs",
-      "sha256": "cbe0121da6feb787fb717e7e9e3fc1618262d2ce8b1c43a32e23ed88e5cf1f6b",
+      "sha256": "cbd6cba21b6eb87b1f2849aaa9afc625bbb8becc384d0a854c0589e5c9d55b42",
       "source": "web/vault-page.mjs"
     },
     {
-      "bytes": 5835,
-      "gitBlob": "b5325b354881f90b100402073d5b5332d2ee5f5b",
+      "bytes": 6245,
+      "gitBlob": "ff8066365b466d68d954066e85cdcabf31456cfa",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/vault-store.mjs",
-      "sha256": "d6ef8a0006b54da578c7ab1c69c30663732dcc25fbb689e289aafca31229eb06",
+      "sha256": "caf8d242bf67c236d8f3054bdb5d40e8fe7f6a15c89161ed17f857bdb14a0d5e",
       "source": "web/vault-store.mjs"
     },
     {
@@ -2076,12 +2346,12 @@
       "source": "web/wallet-repository.mjs"
     },
     {
-      "bytes": 623,
-      "gitBlob": "f096471413cd9a1eaf68bf14d2cf8760836fce79",
+      "bytes": 676,
+      "gitBlob": "b1a3db8cc24a8ec8cd881bc1d976f3e8f727de95",
       "license": "Apache-2.0",
       "mode": "100644",
       "path": "web/wallet-vault.html",
-      "sha256": "78bb3986f23eae7b33a96b89af83b0b9597e7c7e1db1135e44b8795e90b9a1e0",
+      "sha256": "279a16f03c98d4976d442ef9684906744f0c0e046c0d841ad877482372ae2aca",
       "source": "web/wallet-vault.html"
     },
     {
@@ -2131,9 +2401,9 @@
     }
   ],
   "integrityOnly": true,
-  "policySha256": "ac6de1205480255b771dc6ed8a466219c6808bfe3bc1883a25d10b18fdd0164a",
+  "policySha256": "53f6c99961d63d00a682ed9438fcbc11dc05095b972bb862296ddd7a92cd56f5",
   "schema": "yldx.web-publication.v1",
   "scope": "web source only; native mobile excluded",
-  "sourceCommit": "a53f956abd59f706af8c4907ea940e6b449eacbf",
-  "sourceTree": "92918e51121072dd2b3df6c277e72e7b71f0721d"
+  "sourceCommit": "a7f429e945560c69c701d2bfbc38673ae9f7c49a",
+  "sourceTree": "372eaf06569f940f0355b4b8fd6f005b557c3a98"
 }

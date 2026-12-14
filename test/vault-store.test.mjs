@@ -11,7 +11,7 @@ const DB='yldx-local-wallet-v1',A='wa_'+'A'.repeat(32),B='wa_'+'B'.repeat(32);
 const text=n=>JSON.stringify({ciphertext:'SYNTHETIC-ENCRYPTED-TEST-RECORD-'+n});
 const code=c=>e=>e?.code===c&&e.message===c;
 const req=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
-async function open(factory,version=1){return req(factory.open(DB,version));}
+async function open(factory,version=2){return req(factory.open(DB,version));}
 async function rows(factory,name){const db=await open(factory);try{return await req(db.transaction(name).objectStore(name).getAll());}finally{db.close();}}
 async function rawWrite(factory,store,value,key){const db=await open(factory);try{const tx=db.transaction(store,'readwrite');const done=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);});tx.objectStore(store).put(value,key);await done;}finally{db.close();}}
 
@@ -79,16 +79,16 @@ test('revision collision cannot overwrite an existing encrypted record',async t=
 
 test('unavailable, closed and incompatible-version IndexedDB never become an empty wallet',async()=>{
  const absent=createVaultStore(null);await assert.rejects(absent.load(A),code('VAULT_STORAGE_UNAVAILABLE'));await absent.close();
- const factory=new IDBFactory();const newer=await open(factory,2);newer.close();const incompatible=createVaultStore(factory);
+ const factory=new IDBFactory();const newer=await open(factory,3);newer.close();const incompatible=createVaultStore(factory);
  await assert.rejects(incompatible.load(A),code('VAULT_STORAGE_UNAVAILABLE'));await incompatible.close();
  const closed=createVaultStore(new IDBFactory());await closed.close();await assert.rejects(closed.load(A),code('VAULT_STORAGE_UNAVAILABLE'));
 });
 
 test('actual engine upgrade block rejects and late success cannot revive the failed store',async()=>{
- const factory=new IDBFactory();const held=await open(factory,1);held.onversionchange=()=>{};
+ const factory=new IDBFactory();const held=await open(factory,2);held.onversionchange=()=>{};
  // Adaptor requests a real upgrade to exercise the browser's real blocked event;
  // the IDB engine and request/transaction implementation are not mocked.
- const blocked=createVaultStore({open:name=>factory.open(name,2)});
+ const blocked=createVaultStore({open:name=>factory.open(name,3)});
  try{await assert.rejects(blocked.load(A),code('VAULT_STORAGE_UNAVAILABLE'));}
  finally{held.close();}
  await new Promise(resolve=>setImmediate(resolve));await assert.rejects(blocked.load(A),code('VAULT_STORAGE_UNAVAILABLE'));await blocked.close();
