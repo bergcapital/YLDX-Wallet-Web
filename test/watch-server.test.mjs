@@ -143,14 +143,21 @@ test('TON workspace alone permits pinned SDK/bridges while public manifest and i
   const icon=await fetch(url+'/ton-icon-180.png');assert.equal(icon.headers.get('content-type'),'image/png');assert.equal(icon.headers.get('access-control-allow-origin'),'*');assert.equal((await icon.arrayBuffer()).byteLength,2335);
   assert.equal((await fetch(url+'/ton-wallet.html?account=x')).status,400);
 });
-test('TON proxy HTTP boundary is GET-only fixed testnet and forwards no incoming credentials or arbitrary destinations',async t=>{
+test('TON proxy HTTP boundary is GET-only with fixed networks and forwards no incoming credentials or arbitrary destinations',async t=>{
   const calls=[];const url=await local(t,{fetchImpl:async(u,options)=>{calls.push({url:String(u),options});return new Response(JSON.stringify({ok:true,result:'0'}),{headers:{'Content-Type':'application/json'}});}});
   const owner='0:'+'1'.repeat(64),response=await fetch(url+'/api/ton/testnet/balance?address='+encodeURIComponent(owner),{headers:{Cookie:'ignored',Authorization:'ignored'}});
   assert.equal(response.status,200);assert.deepEqual(await response.json(),{network:'-3',address:owner,nanoTon:'0'});assert.equal(response.headers.get('access-control-allow-origin'),null);assert.equal(calls.length,1);assert.equal(new URL(calls[0].url).hostname,'testnet.toncenter.com');assert.deepEqual(calls[0].options.headers,{Accept:'application/json'});
   const count=calls.length;
-  for(const path of ['/api/ton/mainnet/send','/api/ton/mainnet/trace?messageHash='+'3'.repeat(64),'/api/ton/testnet/send','/api/ton/testnet/trace?boc=AAAA','/api/ton/testnet/balance?address='+owner+'&url=https://example.com','/api/ton/testnet/balance?address='+owner+'&address='+owner])assert.ok([400,404].includes((await fetch(url+path)).status));
+  for(const path of ['/api/ton/mainnet/send','/api/ton/mainnet/trace?messageHash='+'3'.repeat(64)+'&network=-3','/api/ton/testnet/send','/api/ton/testnet/trace?boc=AAAA','/api/ton/testnet/balance?address='+owner+'&url=https://example.com','/api/ton/testnet/balance?address='+owner+'&address='+owner])assert.ok([400,404].includes((await fetch(url+path)).status));
   assert.equal((await fetch(url+'/api/ton/testnet/balance?address='+owner,{method:'POST',body:'{}'})).status,405);
   assert.equal((await fetch(url+'/api/ton/testnet/balance?address='+owner,{headers:{Origin:'https://example.com'}})).status,403);assert.equal(calls.length,count);
+  const trace='/api/ton/mainnet/trace?messageHash='+'3'.repeat(64);
+  assert.equal((await fetch(url+trace,{method:'POST'})).status,405);
+  const unavailable=await fetch(url+trace,{headers:{Cookie:'ignored',Authorization:'ignored'}});
+  assert.equal(unavailable.ok,false);
+  assert.equal(calls.length,count+1);
+  assert.equal(calls.at(-1).url,'https://tonapi.io/v2/traces/'+'3'.repeat(64));
+  assert.deepEqual(calls.at(-1).options.headers,{Accept:'application/json'});
 });
 
 test('mainnet TON HTTP capability exposes only a consent-driven anonymous native balance read',async t=>{

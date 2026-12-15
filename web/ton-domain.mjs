@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Pure TON testnet native-value intent rules. No provider, network or secret APIs.
+// Pure TON native-value intent rules. No provider, network or secret APIs.
 // TEP-2 addresses: https://github.com/ton-blockchain/TEPs/blob/master/text/0002-address.md
 // TON Connect: https://docs.ton.org/applications/ton-connect/how-to/send-transaction
+export const TON_MAINNET_NETWORK='-239';
 export const TON_TESTNET_NETWORK='-3';
 export const TON_NANOTON=1000000000n;
 export const TON_MAX_NANOTON=(1n<<64n)-1n;
@@ -96,22 +97,25 @@ export function parseTonAddress(text,options={}){
 }
 
 /** SDK account metadata is public context, never proof of ownership or login. */
-export function parseTonAccount(account){
-  if(!account||typeof account!=='object'||Array.isArray(account))throw new Error('Connect a TON testnet account first.');
+function parseAccount(account,network){
+  if(!account||typeof account!=='object'||Array.isArray(account))throw new Error('Connect a TON account first.');
   // SDKs also supply publicKey/walletStateInit; do not copy or interpret them.
   const chain=Object.getOwnPropertyDescriptor(account,'chain'),address=Object.getOwnPropertyDescriptor(account,'address');
-  if(!chain||!('value' in chain)||chain.value!==TON_TESTNET_NETWORK||!address||!('value' in address))throw new Error('Only the exact TON testnet network -3 is supported.');
+  if(!chain||!('value' in chain)||chain.value!==network||!address||!('value' in address))throw new Error(network===TON_MAINNET_NETWORK?'Only TON mainnet is supported.':'Only the exact TON testnet network -3 is supported.');
   const parsed=parseTonAddress(address.value,{allowRaw:true});
-  if(parsed.testOnly===false)throw new Error('The connected friendly address must be marked testnet-only.');
-  return Object.freeze({chain:TON_TESTNET_NETWORK,address:parsed.raw,friendly:friendly(parsed.hash,0xd1)});
+  if(parsed.testOnly!==null&&parsed.testOnly!==(network===TON_TESTNET_NETWORK))throw new Error(network===TON_TESTNET_NETWORK?'The connected friendly address must be marked testnet-only.':'Testnet addresses cannot be used on mainnet.');
+  return Object.freeze({chain:network,address:parsed.raw,friendly:friendly(parsed.hash,network===TON_TESTNET_NETWORK?0xd1:0x51)});
 }
+
+export function parseTonAccount(account){return parseAccount(account,TON_TESTNET_NETWORK);}
+export function parseMainnetTonAccount(account){return parseAccount(account,TON_MAINNET_NETWORK);}
 
 /** Exact positive TON decimal amount, up to 9 places and uint64 nanoTON. */
 export function parseNanoTon(text){
   if(typeof text!=='string'||text.length>30||!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,9})?$/.test(text))throw new Error('Enter an exact positive TON amount with up to 9 decimal places.');
   const [whole,fraction='']=text.split('.');
   const units=BigInt(whole)*TON_NANOTON+BigInt(fraction.padEnd(9,'0'));
-  if(units<=0n||units>TON_MAX_NANOTON)throw new Error('TON amount is outside this testnet profile’s uint64 range.');
+  if(units<=0n||units>TON_MAX_NANOTON)throw new Error('TON amount is outside the uint64 range.');
   return units;
 }
 export function formatNanoTon(units){
@@ -124,56 +128,63 @@ function nanoQuantity(text){
   if(typeof text!=='string'||!/^[1-9][0-9]{0,19}$/.test(text)||BigInt(text)>TON_MAX_NANOTON)throw new Error('Invalid exact positive nanoTON quantity.');
   return text;
 }
-function transferRecipient(text,from){
-  const parsed=parseTonAddress(text);
-  if(parsed.testOnly!==true||parsed.bounceable!==false)throw new Error('Use a testnet-only non-bounceable wallet receiving address.');
-  if(parsed.raw===from)throw new Error('Choose a recipient different from the connected account.');
-  return parsed.friendly;
-}
-function request(from,recipient,amount,validUntil){
-  return Object.freeze({network:TON_TESTNET_NETWORK,from,validUntil,messages:Object.freeze([Object.freeze({address:recipient,amount})])});
-}
-// Stable public intent serialization, NOT a signature, hash, ownership or chain proof.
-function intent(createdAt,prepared){
-  return JSON.stringify([REVIEW_SCHEMA,createdAt,prepared.network,prepared.from,prepared.validUntil,prepared.messages[0].address,prepared.messages[0].amount]);
-}
+// Two closed profiles. A caller cannot choose a network in the transfer payload.
+function intentRules(network,parseTonAccount){
+  function transferRecipient(text,from){
+    const parsed=parseTonAddress(text);
+    if(parsed.testOnly!==(network===TON_TESTNET_NETWORK)||parsed.bounceable!==false)throw new Error(network===TON_TESTNET_NETWORK?'Use a testnet-only non-bounceable wallet receiving address.':'Use a mainnet non-bounceable wallet receiving address.');
+    if(parsed.raw===from)throw new Error('Choose a recipient different from the connected account.');
+    return parsed.friendly;
+  }
+  function request(from,recipient,amount,validUntil){
+    return Object.freeze({network:network,from,validUntil,messages:Object.freeze([Object.freeze({address:recipient,amount})])});
+  }
+  // Stable public intent serialization, NOT a signature, hash, ownership or chain proof.
+  function intent(createdAt,prepared){
+    return JSON.stringify([REVIEW_SCHEMA,createdAt,prepared.network,prepared.from,prepared.validUntil,prepared.messages[0].address,prepared.messages[0].amount]);
+  }
 
-/**
- * One plain native-value message only. Non-bounceable is an explicit wallet-
- * receiving profile, not contract-type/initialization proof or a delivery guarantee.
- * No payload, stateInit, sendMode, extra currency, Jetton or arbitrary batch path.
- * This prepares data only; it does not reserve funds, sign, send or estimate fees.
- */
-export function prepareTonTransfer(input){
-  fields(input,['account','recipient','amount','nowSeconds'],['validForSeconds']);
-  const account=parseTonAccount(input.account),createdAt=clock(input.nowSeconds),duration=Object.hasOwn(input,'validForSeconds')?input.validForSeconds:TON_REVIEW_SECONDS;
-  if(!Number.isSafeInteger(duration)||duration<1||duration>TON_REVIEW_SECONDS)throw new Error('TON review validity must be 1–60 seconds.');
-  const recipient=transferRecipient(input.recipient,account.address),amount=parseNanoTon(input.amount).toString();
-  const prepared=request(account.address,recipient,amount,createdAt+duration);
-  return Object.freeze({schema:REVIEW_SCHEMA,createdAt,request:prepared,intent:intent(createdAt,prepared)});
-}
+  /**
+   * One plain native-value message only. Non-bounceable is an explicit wallet-
+   * receiving profile, not contract-type/initialization proof or a delivery guarantee.
+   * No payload, stateInit, sendMode, extra currency, Jetton or arbitrary batch path.
+   * This prepares data only; it does not reserve funds, sign, send or estimate fees.
+   */
+  function prepareTonTransfer(input){
+    fields(input,['account','recipient','amount','nowSeconds'],['validForSeconds']);
+    const account=parseTonAccount(input.account),createdAt=clock(input.nowSeconds),duration=Object.hasOwn(input,'validForSeconds')?input.validForSeconds:TON_REVIEW_SECONDS;
+    if(!Number.isSafeInteger(duration)||duration<1||duration>TON_REVIEW_SECONDS)throw new Error('TON review validity must be 1–60 seconds.');
+    const recipient=transferRecipient(input.recipient,account.address),amount=parseNanoTon(input.amount).toString();
+    const prepared=request(account.address,recipient,amount,createdAt+duration);
+    return Object.freeze({schema:REVIEW_SCHEMA,createdAt,request:prepared,intent:intent(createdAt,prepared)});
+  }
 
-/** Revalidate the exact allowlisted review against fresh caller-supplied context. */
-export function validateTonReview(review,context){
-  fields(review,['schema','createdAt','request','intent']);
-  fields(context,['account','nowSeconds'],['expectedIntent']);
-  if(review.schema!==REVIEW_SCHEMA)throw new Error('Unsupported TON review schema.');
-  const current=parseTonAccount(context.account),now=clock(context.nowSeconds),createdAt=clock(review.createdAt);
-  fields(review.request,['network','from','validUntil','messages']);
-  const p=review.request;
-  if(p.network!==TON_TESTNET_NETWORK||p.from!==current.address)throw new Error('TON account or network changed; prepare a new review.');
-  if(!Number.isSafeInteger(p.validUntil)||p.validUntil-createdAt<1||p.validUntil-createdAt>TON_REVIEW_SECONDS||now<createdAt||now>=p.validUntil)throw new Error('TON review expired or the clock changed.');
-  if(!Array.isArray(p.messages)||p.messages.length!==1||Reflect.ownKeys(p.messages).length!==2||!Object.hasOwn(p.messages,'0'))throw new Error('Only one native TON message is supported.');
-  const descriptor=Object.getOwnPropertyDescriptor(p.messages,'0');
-  if(!descriptor||!('value' in descriptor))throw new Error('Invalid TON message.');
-  const message=descriptor.value;fields(message,['address','amount']);
-  const recipient=transferRecipient(message.address,current.address);
-  if(recipient!==message.address)throw new Error('The reviewed recipient must use canonical base64url.');
-  const prepared=request(current.address,recipient,nanoQuantity(message.amount),p.validUntil);
-  const canonical=intent(createdAt,prepared);
-  if(review.intent!==canonical||(Object.hasOwn(context,'expectedIntent')&&context.expectedIntent!==canonical))throw new Error('TON transfer intent changed; prepare a new review.');
-  return prepared;
+  /** Revalidate the exact allowlisted review against fresh caller-supplied context. */
+  function validateTonReview(review,context){
+    fields(review,['schema','createdAt','request','intent']);
+    fields(context,['account','nowSeconds'],['expectedIntent']);
+    if(review.schema!==REVIEW_SCHEMA)throw new Error('Unsupported TON review schema.');
+    const current=parseTonAccount(context.account),now=clock(context.nowSeconds),createdAt=clock(review.createdAt);
+    fields(review.request,['network','from','validUntil','messages']);
+    const p=review.request;
+    if(p.network!==network||p.from!==current.address)throw new Error('TON account or network changed; prepare a new review.');
+    if(!Number.isSafeInteger(p.validUntil)||p.validUntil-createdAt<1||p.validUntil-createdAt>TON_REVIEW_SECONDS||now<createdAt||now>=p.validUntil)throw new Error('TON review expired or the clock changed.');
+    if(!Array.isArray(p.messages)||p.messages.length!==1||Reflect.ownKeys(p.messages).length!==2||!Object.hasOwn(p.messages,'0'))throw new Error('Only one native TON message is supported.');
+    const descriptor=Object.getOwnPropertyDescriptor(p.messages,'0');
+    if(!descriptor||!('value' in descriptor))throw new Error('Invalid TON message.');
+    const message=descriptor.value;fields(message,['address','amount']);
+    const recipient=transferRecipient(message.address,current.address);
+    if(recipient!==message.address)throw new Error('The reviewed recipient must use canonical base64url.');
+    const prepared=request(current.address,recipient,nanoQuantity(message.amount),p.validUntil);
+    const canonical=intent(createdAt,prepared);
+    if(review.intent!==canonical||(Object.hasOwn(context,'expectedIntent')&&context.expectedIntent!==canonical))throw new Error('TON transfer intent changed; prepare a new review.');
+    return prepared;
+  }
+  return Object.freeze({prepareTonTransfer,validateTonReview});
 }
+export const {prepareTonTransfer,validateTonReview}=intentRules(TON_TESTNET_NETWORK,parseTonAccount);
+export const {prepareTonTransfer:prepareMainnetTonTransfer,validateTonReview:validateMainnetTonReview}=
+  intentRules(TON_MAINNET_NETWORK,parseMainnetTonAccount);
 
 /**
  * Check only bounded canonical standard-base64 transport and generic BOC magic.

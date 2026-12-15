@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Provider-observed TON testnet native-message receipt, never account credit or
+// Provider-observed TON native-message receipt, never account credit or
 // proof of a commercial payment. The injected codec parses official @ton/core
 // cells locally; this module has no network, signing or persistence APIs.
-import {prepareTonTransfer,formatNanoTon,parseTonAddress,TON_TESTNET_NETWORK} from './ton-domain.mjs';
+import {prepareMainnetTonTransfer,TON_MAINNET_NETWORK,prepareTonTransfer,formatNanoTon,parseTonAddress,TON_TESTNET_NETWORK} from './ton-domain.mjs';
 
 export const TON_RECEIPT_STATUS='OBSERVED_TESTNET_RECEIPT';
 export const TON_RECEIPT_VERIFICATION='RAW_TRANSACTION_LINKED_NATIVE_RECEIPT_V1';
@@ -25,7 +25,7 @@ function object(value,required,allowed=required,reason='INVALID_OBSERVATION'){
   for(const key of required)requireProof(Object.hasOwn(value,key),reason);
   return value;
 }
-function recordObject(value){
+function recordObject(value,network,prepare){
   requireProof(value!==null&&typeof value==='object'&&!Array.isArray(value)&&[Object.prototype,null].includes(Object.getPrototypeOf(value)),'INVALID_RECORD');
   const keys=Reflect.ownKeys(value);
   requireProof(keys.length<=32,'INVALID_RECORD');
@@ -34,12 +34,12 @@ function recordObject(value){
     requireProof(typeof key==='string'&&descriptor&&'value' in descriptor&&descriptor.enumerable===true,'INVALID_RECORD');
   }
   for(const key of ['id','createdAt','network','owner','recipient','amount','validUntil','intent','messageHash'])requireProof(Object.hasOwn(value,key),'INVALID_RECORD');
-  requireProof(typeof value.id==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(value.id)&&value.network===TON_TESTNET_NETWORK,'INVALID_RECORD');
+  requireProof(typeof value.id==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(value.id)&&value.network===network,'INVALID_RECORD');
   requireProof(typeof value.amount==='string'&&/^[1-9][0-9]{0,19}$/.test(value.amount)&&typeof value.intent==='string'&&value.intent.length<=1024,'INVALID_RECORD');
   timestamp(value.createdAt,'INVALID_RECORD');timestamp(value.validUntil,'INVALID_RECORD');
   requireProof(typeof value.messageHash==='string'&&HASH.test(value.messageHash),'MISSING_MESSAGE_IDENTITY');
   try{
-    const prepared=prepareTonTransfer({account:{chain:value.network,address:value.owner},recipient:value.recipient,amount:formatNanoTon(BigInt(value.amount)),nowSeconds:value.createdAt,validForSeconds:value.validUntil-value.createdAt});
+    const prepared=prepare({account:{chain:value.network,address:value.owner},recipient:value.recipient,amount:formatNanoTon(BigInt(value.amount)),nowSeconds:value.createdAt,validForSeconds:value.validUntil-value.createdAt});
     requireProof(prepared.request.from===value.owner&&prepared.request.messages[0].address===value.recipient&&prepared.request.messages[0].amount===value.amount&&prepared.intent===value.intent,'INVALID_RECORD');
   }catch(error){if(error instanceof Unconfirmed)throw error;throw new Unconfirmed('INVALID_RECORD');}
   return value;
@@ -122,11 +122,11 @@ function plainNativeMessage(value,owner,recipient,amount){
  * remain UNCONFIRMED. The caller retains its reservation and never auto-retries.
  * Only a hash is uploaded for lookup; no wallet response BOC is accepted here.
  */
-export function verifyTonNativeReceipt(input){
+function verify(input,network,prepare){
   try{
     object(input,['record','observation','codec'],undefined,'INVALID_ARGUMENTS');
-    const record=recordObject(input.record),observation=object(input.observation,['network','messageHash','trace','blockHeaders','fetchedAt']);
-    requireProof(observation.network===TON_TESTNET_NETWORK,'NETWORK_MISMATCH');
+    const record=recordObject(input.record,network,prepare),observation=object(input.observation,['network','messageHash','trace','blockHeaders','fetchedAt']);
+    requireProof(observation.network===network,'NETWORK_MISMATCH');
     requireProof(hash(observation.messageHash,'MESSAGE_IDENTITY_MISMATCH')===record.messageHash,'MESSAGE_IDENTITY_MISMATCH');
     requireProof(typeof observation.fetchedAt==='string'&&observation.fetchedAt.length===24&&Number.isFinite(Date.parse(observation.fetchedAt))&&new Date(observation.fetchedAt).toISOString()===observation.fetchedAt,'INVALID_OBSERVATION');
     requireProof(Date.parse(observation.fetchedAt)>=record.createdAt*1000,'TIMING_UNCONFIRMED');
@@ -141,7 +141,7 @@ export function verifyTonNativeReceipt(input){
     for(const header of headers){
       object(header,['id','global_id']);
       const key=blockKey(block(header.id));
-      requireProof(!headerMap.has(key)&&header.global_id===-3,'BLOCK_NETWORK_UNCONFIRMED');
+      requireProof(!headerMap.has(key)&&header.global_id===Number(network),'BLOCK_NETWORK_UNCONFIRMED');
       headerMap.set(key,header);
     }
     const usedBlocks=new Set([blockKey(root.transaction.block),blockKey(child.transaction.block)]);
@@ -156,8 +156,11 @@ export function verifyTonNativeReceipt(input){
     const outgoing=plainNativeMessage(senderTx.outMessages[0],record.owner,recipient.raw,record.amount);
     const incoming=plainNativeMessage(recipientTx.inMessage,record.owner,recipient.raw,record.amount);
     requireProof(outgoing.hash===incoming.hash,'MESSAGE_IDENTITY_MISMATCH');
-    return Object.freeze({status:TON_RECEIPT_STATUS,recordId:record.id,intent:record.intent,network:TON_TESTNET_NETWORK,owner:record.owner,recipient:record.recipient,amount:record.amount,messageHash:record.messageHash,transactionHash:senderTx.hash,recipientTransactionHash:recipientTx.hash,messageCellHash:outgoing.hash,fetchedAt:observation.fetchedAt,provider:'tonapi-testnet',verification:TON_RECEIPT_VERIFICATION});
+    return Object.freeze({status:network===TON_TESTNET_NETWORK?TON_RECEIPT_STATUS:'OBSERVED_MAINNET_RECEIPT',recordId:record.id,intent:record.intent,network,owner:record.owner,recipient:record.recipient,amount:record.amount,messageHash:record.messageHash,transactionHash:senderTx.hash,recipientTransactionHash:recipientTx.hash,messageCellHash:outgoing.hash,fetchedAt:observation.fetchedAt,provider:network===TON_TESTNET_NETWORK?'tonapi-testnet':'tonapi-mainnet',verification:TON_RECEIPT_VERIFICATION});
   }catch(error){
     return Object.freeze({status:'UNCONFIRMED',reason:error instanceof Unconfirmed?error.reason:'VERIFICATION_UNAVAILABLE'});
   }
 }
+
+export function verifyTonNativeReceipt(input){return verify(input,TON_TESTNET_NETWORK,prepareTonTransfer);}
+export function verifyMainnetTonNativeReceipt(input){return verify(input,TON_MAINNET_NETWORK,prepareMainnetTonTransfer);}

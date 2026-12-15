@@ -1,6 +1,14 @@
-# YLDX Wallet web source — 0.8.2
+# YLDX Wallet web source — 0.8.3
 
-Web 0.8.2 puts cards and eSIM on the home screen. Sort the available plans by
+Web 0.8.3 adds a **Send → TON** mainnet path with an external TON Connect wallet.
+Choose a wallet after consent, enter a personal UQ recipient and a positive amount,
+review both addresses and confirm separately in that wallet. No memo, exchange
+deposit, Jetton or contract calls. A local reservation blocks another attempt
+while the result is unknown. A linked recipient transaction is only evidence of a chain observation.
+Merchant payments and physical-device acceptance require separate checks.
+The ETH relay, card issuing and eSIM ordering are separate release decisions.
+
+Web 0.8.2 put cards and eSIM on the home screen. Sort the available plans by
 price or duration and filter by validity, six plans per page. Only the
 first 50 entries for a country are available when the catalogue is truncated.
 Changing filters, pages or language does not request another price. Refresh
@@ -15,7 +23,7 @@ from the visibility of the private mobile audit repository.
 
 The address explorer observes public Ethereum, Base and Sepolia addresses
 without connecting a wallet. The separate transfer workspace delegates signing
-to an explicitly selected external wallet and supports Sepolia only. The separate TON Connect signing workspace is fixed to TON testnet −3. A separate mainnet native-balance viewer reads a validated public address through a fixed Toncenter endpoint only after explicit consent, without connection or signing authority. These explorer/external-wallet pages never accept recovery material. The separate network-free local vault document adds BIP39 creation/import and a password-encrypted local Ethereum wallet; see the scope below.
+to an explicitly selected external wallet and supports Sepolia only. The developer page ton-wallet.html is fixed to TON testnet −3. The Send → TON route in the main app uses mainnet −239 with its own journal and manifest. A separate mainnet native-balance viewer reads a validated public address through a fixed Toncenter endpoint only after explicit consent, without connection or signing authority. These explorer/external-wallet pages never accept recovery material. The separate network-free local vault document adds BIP39 creation/import and a password-encrypted local Ethereum wallet; see the scope below.
 
 Verified canonical Uniswap v2 LP observations include exact pool-share ratios and
 proportional stored-reserve quantities at one rechecked block. Optional token
@@ -64,7 +72,7 @@ and pool APY is not the account's realized profit. No audit completion, license
 exemption, publisher approval, complete multichain signing or customer transfer
 activation is claimed by this snapshot.
 
-## Integrated Telegram Mini App — 0.8.2 review candidate
+## Integrated Telegram Mini App — 0.8.3 review candidate
 
 `/` is the responsive terminal and `/miniapp.html` opens the wallet home directly, without mandatory registration or a welcome dialog. Graphite/violet surfaces, original 3D service artwork, one ecosystem shelf, six internal product pages and English/Italian/Spanish/Russian remain consistent across screens.
 
@@ -173,7 +181,7 @@ The exact scure/noble/QR dependencies, licences, source pins and reproduction to
 An explicitly loaded eSIM list and selected plan stay visible when the 30-second catalogue observation expires, while refreshing, after cancellation or on refresh failure. Every retained price is labelled Last seen, with the original observation time and pricing policy; it is never a current quote or checkout authority. Refresh is explicit, never polling. A fresh validated response atomically replaces the observation and retains selection only for the same canonical package code. A changed or empty list clears the old selection with an explanatory note. These changes apply in English, Italian, Spanish and Russian; paid orders and installation delivery remain unavailable.
 
 
-## Native ETH transfer in the 0.8.2 review candidate
+## Native ETH transfer in the 0.8.3 review candidate
 
 The new `/ethereum-transfer.html` prepares only native ETH on Ethereum chain1.
 A separate network-free vault document shows the exact sender, recipient,
