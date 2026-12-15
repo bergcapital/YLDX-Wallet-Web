@@ -912,6 +912,11 @@
       "license": "Apache-2.0"
     },
     {
+      "source": "web/app-ton-send-view.mjs",
+      "path": "web/app-ton-send-view.mjs",
+      "license": "Apache-2.0"
+    },
+    {
       "source": "web/app-ton-transactions-view.mjs",
       "path": "web/app-ton-transactions-view.mjs",
       "license": "Apache-2.0"
@@ -1174,6 +1179,11 @@
     {
       "source": "web/ton-wallet.html",
       "path": "web/ton-wallet.html",
+      "license": "Apache-2.0"
+    },
+    {
+      "source": "web/tonconnect-mainnet.json",
+      "path": "web/tonconnect-mainnet.json",
       "license": "Apache-2.0"
     },
     {

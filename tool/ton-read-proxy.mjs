@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Fixed-host public balances (mainnet/testnet) and testnet-only trace reads. No send endpoint.
+// Fixed-host public balances (mainnet/testnet) and chain-bound trace reads. No send endpoint.
 import {setTimeout as delay} from 'node:timers/promises';
 const RAW=/^0:[0-9a-f]{64}$/;
 const HASH=/^[0-9a-f]{64}$/;
 export class TonReadError extends Error{constructor(status,message){super(message);this.status=status;}}
-const unavailable=()=>{throw new TonReadError(502,'TON testnet data is unavailable. No receipt is confirmed.');};
-const invalid=()=>{throw new TonReadError(400,'Unsupported TON testnet read.');};
+const unavailable=()=>{throw new TonReadError(502,'TON data is unavailable. No receipt is confirmed.');};
+const invalid=()=>{throw new TonReadError(400,'Unsupported TON read.');};
 function exactQuery(url,keys){if([...url.searchParams.keys()].some(k=>!keys.includes(k))||keys.some(k=>url.searchParams.getAll(k).length!==1))invalid();}
 export function tonReadRequest(url){
   if(url.pathname==='/api/ton/testnet/balance'||url.pathname==='/api/ton/mainnet/balance'){
     exactQuery(url,['address']);const address=url.searchParams.get('address');if(!RAW.test(address)||address==='0:'+'0'.repeat(64))invalid();return {kind:url.pathname.includes('/mainnet/')?'mainnet-balance':'balance',address};
   }
-  if(url.pathname==='/api/ton/testnet/trace'){
-    exactQuery(url,['messageHash']);const messageHash=url.searchParams.get('messageHash');if(!HASH.test(messageHash))invalid();return {kind:'trace',messageHash};
+  if(url.pathname==='/api/ton/testnet/trace'||url.pathname==='/api/ton/mainnet/trace'){
+    exactQuery(url,['messageHash']);const messageHash=url.searchParams.get('messageHash');if(!HASH.test(messageHash))invalid();return {kind:url.pathname.includes('/mainnet/')?'mainnet-trace':'trace',messageHash};
   }
   throw new TonReadError(404,'Not found.');
 }
@@ -44,10 +44,10 @@ export function sanitizeTonTrace(value){
   }
   const trace=node(value,0);return {trace,blocks:[...blocks.values()]};
 }
-export function sanitizeTonHeader(value,expected){
-  if(!value||value.workchain_id!==0||typeof value.shard!=='string'||! /^[0-9a-fA-F]{16}$/.test(value.shard)||!Number.isSafeInteger(value.seqno)||value.seqno<1||value.global_id!==-3)unavailable();
+export function sanitizeTonHeader(value,expected,chain=-3){
+  if(!value||value.workchain_id!==0||typeof value.shard!=='string'||! /^[0-9a-fA-F]{16}$/.test(value.shard)||!Number.isSafeInteger(value.seqno)||value.seqno<1||![-3,-239].includes(chain)||value.global_id!==chain)unavailable();
   const id={workchain:value.workchain_id,shard:value.shard.toLowerCase(),seqno:value.seqno};if(blockKey(id)!==blockKey(expected))unavailable();
-  return {id,global_id:-3};
+  return {id,global_id:chain};
 }
 export function createTonReadProxy({fetchImpl=globalThis.fetch,now=()=>Date.now(),wait=(ms,signal)=>delay(ms,undefined,{signal})}={}){
   const balances=new Map();let balanceAt=-Infinity,balanceActive=false,traceAt=-Infinity,traceActive=false;
@@ -55,9 +55,9 @@ export function createTonReadProxy({fetchImpl=globalThis.fetch,now=()=>Date.now(
   return async function read(request,signal){
     if(!request||typeof request!=='object'||Array.isArray(request)||![Object.prototype,null].includes(Object.getPrototypeOf(request)))invalid();
     const descriptors=Object.getOwnPropertyDescriptors(request);
-    if(Reflect.ownKeys(request).length!==2||Object.values(descriptors).some(d=>!('value' in d)||!d.enumerable)||!descriptors.kind||!['balance','mainnet-balance','trace'].includes(descriptors.kind.value))invalid();
+    if(Reflect.ownKeys(request).length!==2||Object.values(descriptors).some(d=>!('value' in d)||!d.enumerable)||!descriptors.kind||!['balance','mainnet-balance','trace','mainnet-trace'].includes(descriptors.kind.value))invalid();
     const balanceKind=request.kind==='balance'||request.kind==='mainnet-balance';const key=balanceKind?'address':'messageHash';if(!descriptors[key])invalid();
-    if(balanceKind&&(!RAW.test(request.address)||request.address==='0:'+'0'.repeat(64))||request.kind==='trace'&&!HASH.test(request.messageHash))invalid();
+    if(balanceKind&&(!RAW.test(request.address)||request.address==='0:'+'0'.repeat(64))||!balanceKind&&(typeof request.messageHash!=='string'||!HASH.test(request.messageHash)))invalid();
     const timestamp=now();
     if(balanceKind){
       const cacheKey=request.kind+':'+request.address;
@@ -72,17 +72,18 @@ export function createTonReadProxy({fetchImpl=globalThis.fetch,now=()=>Date.now(
         const value={network:request.kind==='mainnet-balance'?'-239':'-3',address:request.address,nanoTon:data.result};if(balances.size>=64)balances.delete(balances.keys().next().value);balances.set(cacheKey,{at:now(),value});return value;
       }finally{balanceActive=false;}
     }
-    if(request.kind!=='trace')invalid();
+    const main=request.kind==='mainnet-trace',chain=main?-239:-3;
+    const api=main?'https://tonapi.io':'https://testnet.tonapi.io';
     if(traceActive||timestamp-traceAt<4200)throw new TonReadError(429,'A TON trace lookup is already in progress or was requested recently. Try again later.');
     traceActive=true;
     try{
-      const raw=await tonApi(new URL('https://testnet.tonapi.io/v2/traces/'+request.messageHash),signal,1024*1024);
+      const raw=await tonApi(new URL(api+'/v2/traces/'+request.messageHash),signal,1024*1024);
       const {trace,blocks}=sanitizeTonTrace(raw);const blockHeaders=[];
       // Narrow verifier supports a sender plus direct recipient only. Reject a
       // complex trace before multiplying public-provider requests.
       if(trace.children.length!==1||trace.children[0].children.length!==0||blocks.length>2)unavailable();
-      for(const id of blocks){const header=await tonApi(new URL('https://testnet.tonapi.io/v2/blockchain/blocks/'+encodeURIComponent(blockKey(id))),signal,65536);blockHeaders.push(sanitizeTonHeader(header,id));}
-      return {network:'-3',messageHash:request.messageHash,trace,blockHeaders,fetchedAt:new Date(now()).toISOString()};
+      for(const id of blocks){const header=await tonApi(new URL(api+'/v2/blockchain/blocks/'+encodeURIComponent(blockKey(id))),signal,65536);blockHeaders.push(sanitizeTonHeader(header,id,chain));}
+      return {network:String(chain),messageHash:request.messageHash,trace,blockHeaders,fetchedAt:new Date(now()).toISOString()};
     }finally{traceActive=false;}
   };
 }

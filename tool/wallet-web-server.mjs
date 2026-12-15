@@ -146,7 +146,7 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
         if(!['GET','HEAD'].includes(req.method))throw new HttpError(405,'Method not allowed.');const name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!files.has(name))throw new HttpError(404,'Not found.');
         if(['miniapp.html','portfolio.html','ton-wallet.html'].includes(name)){query(url,['tgWebAppStartParam']);const start=url.searchParams.get('tgWebAppStartParam');if(start!==null&&!/^[A-Za-z0-9_-]{1,512}$/.test(start))throw new HttpError(400,'Unsupported launch parameter.');}
         else if(url.search)throw new HttpError(404,'Not found.');
-        if(['tonconnect-manifest.json','ton-icon-180.png'].includes(name))res.setHeader('Access-Control-Allow-Origin','*');
+        if(['tonconnect-manifest.json','tonconnect-mainnet.json','ton-icon-180.png'].includes(name))res.setHeader('Access-Control-Allow-Origin','*');
         send(200,files.get(name),TYPES[name.split('.').pop()]);return;
       }
       if(req.headers.origin&&req.headers.origin!==publicOrigin||req.headers['sec-fetch-site']==='cross-site')throw new HttpError(403,'Same-origin requests only.');
@@ -195,7 +195,7 @@ export async function createWalletWebServer({distRoot=process.env.WALLET_DIST||f
       }
       if(url.pathname.startsWith('/api/ton/')){
         if(req.method!=='GET')throw new HttpError(405,'Method not allowed.');const request=tonReadRequest(url);
-        active++;try{const data=await tonRead(request,AbortSignal.any([closeAbort.signal,AbortSignal.timeout(request.kind==='trace'?18000:timeoutMs)]));if(!res.destroyed)send(200,Buffer.from(JSON.stringify(data)));}finally{active--;}return;
+        active++;try{const data=await tonRead(request,AbortSignal.any([closeAbort.signal,AbortSignal.timeout(['trace','mainnet-trace'].includes(request.kind)?18000:timeoutMs)]));if(!res.destroyed)send(200,Buffer.from(JSON.stringify(data)));}finally{active--;}return;
       }
       const match=/^\/api\/watch\/(base|ethereum|sepolia)\/(rpc|tokens|transactions)$/.exec(url.pathname);let upstream,options={method:'GET'},limit=1024*1024,isYield=false,yieldTarget=null;
       if(url.pathname==='/api/watch/yields'){

@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TON_SDK,TON_BRIDGE_ORIGINS} from '../web/ton-config.mjs';
-import {parseTonAccount,prepareTonTransfer,TON_MAX_NANOTON} from '../web/ton-domain.mjs';
-import {loadTonSdk,memoryTonStorage,TonConnectPort} from '../web/ton-connect-port.mjs';
+import {parseMainnetTonAccount,prepareMainnetTonTransfer,parseTonAccount,prepareTonTransfer,TON_MAX_NANOTON} from '../web/ton-domain.mjs';
+import {MainnetTonConnectPort,loadTonSdk,memoryTonStorage,TonConnectPort} from '../web/ton-connect-port.mjs';
 import {Address,beginCell,storeMessage,normalizeExternalBoc} from '../web/ton-codec-0.63.1.mjs';
 const NOW=1800000000000,OWNER='0:'+'1'.repeat(64),OTHER='0:'+'2'.repeat(64);
 const ACCOUNT={chain:'-3',address:OWNER},RECIPIENT=parseTonAccount({chain:'-3',address:OTHER}).friendly;
@@ -68,7 +68,9 @@ test('explicit SDK loader always inserts the exact SRI script, including with an
 test('SDK integrity/load failures, missing namespace and timeout cannot fall back to ambient bypass',async t=>{
   const doc=documentFixture(),pending=loadTonSdk(doc,{TonConnectSDK:sdkFixture().sdk});doc.scripts[0].onerror();await assert.rejects(pending,/verified or loaded/);assert.equal(doc.scripts[0].removed,true);
   const absent=documentFixture(),missing=loadTonSdk(absent,{});absent.scripts[0].onload();await assert.rejects(missing,/reviewed wallet SDK/);
-  t.mock.timers.enable({apis:['setTimeout']});const timed=documentFixture(),timeout=loadTonSdk(timed,{TonConnectSDK:sdkFixture().sdk}),rejected=assert.rejects(timeout,/did not load/);t.mock.timers.tick(15001);await rejected;assert.equal(timed.scripts[0].removed,true);assert.equal(loadTonSdk(timed,{}),timeout);
+  t.mock.timers.enable({apis:['setTimeout']});const timed=documentFixture(),timeout=loadTonSdk(timed,{TonConnectSDK:sdkFixture().sdk}),rejected=assert.rejects(timeout,/did not load/);t.mock.timers.tick(15001);await rejected;assert.equal(timed.scripts[0].removed,true);const second=loadTonSdk(timed,{});
+  assert.notEqual(second,timeout);assert.equal(timed.scripts.length,2);
+  timed.scripts[1].onload();await assert.rejects(second,/reviewed wallet SDK/);
 });
 
 test('transport storage is isolated in memory and constructor starts no wallet/restore/registry requests',async()=>{
@@ -211,4 +213,41 @@ test('account changed while awaiting trace prevents late receipt verification',a
   const gate=deferred(),entered=deferred(),{port,connector}=await connected({fetchImpl:()=>{entered.resolve();return gate.promise;}});
   const checking=port.reconcile(publicRecord());await entered.promise;connector.emitWallet({chain:'-3',address:OTHER});gate.resolve(response({network:'-3',messageHash:publicRecord().messageHash,trace:null,blockHeaders:[],fetchedAt:new Date(NOW).toISOString()}));
   await assert.rejects(checking,/account changed/);assert.equal(connector.count('sendTransaction'),0);port.dispose();
+});
+
+test('mainnet fixes manifest, network, recipient, sender, native amount and explicit approval',async()=>{
+  const {sdk,instances}=sdkFixture(),reads=[];
+  assert.throws(()=>new MainnetTonConnectPort(sdk,{origin:'https://example.com'}));
+  const port=new MainnetTonConnectPort(sdk,{now:()=>NOW,fetchImpl:async url=>{
+    reads.push(url);return Response.json({network:'-239',address:OWNER,nanoTon:'9000000000'});
+  }});
+  const conn=instances[0],account={chain:'-239',address:OWNER};
+  assert.equal(conn.options.manifestUrl,'https://wallet.yldx.ai/tonconnect-mainnet.json');
+  assert.equal(conn.calls[0].argument,'-239');
+  await port.listWallets();
+  const connecting=port.connect('0');conn.emitWallet(account);await connecting;
+  const recipient=parseMainnetTonAccount({...account,address:OTHER}).friendly;
+  assert.ok(recipient.startsWith('UQ'));
+  const input={account,recipient,amount:'1.000000001',nowSeconds:NOW/1000};
+  for(const bad of [RECIPIENT,OTHER,port.account.friendly,recipient.slice(0,-1)+'!'])
+    assert.throws(()=>prepareMainnetTonTransfer({...input,recipient:bad}));
+  assert.throws(()=>prepareMainnetTonTransfer({...input,account:ACCOUNT}));
+  const {request}=prepareMainnetTonTransfer(input);
+  assert.equal((await port.readBalance(OWNER)).units,9000000000n);
+  assert.deepEqual(reads,['/api/ton/mainnet/balance?address='+encodeURIComponent(OWNER)]);
+  for(const changed of [{network:'-3'},{from:OTHER},{messages:[{address:RECIPIENT,amount:'1'}]},
+      {messages:[{...request.messages[0],payload:'AA=='}]},{validUntil:NOW/1000}])
+    await assert.rejects(port.sendTransaction({...request,...changed}));
+  assert.equal(conn.count('sendTransaction'),0);
+  await port.sendTransaction(request);
+  assert.equal(conn.count('sendTransaction'),1);
+  assert.deepEqual(conn.calls.at(-1).argument,{network:'-239',from:OWNER,validUntil:NOW/1000+60,messages:[{address:recipient,amount:'1000000001'}]});
+  port.dispose();
+});
+
+test('mainnet refuses a remote link substituted for the selected registry wallet',async()=>{
+  const {sdk,instances}=sdkFixture([{name:'Example',universalLink:'https://wallet.example/app',bridgeUrl:TON_BRIDGE_ORIGINS[0],features:FEATURES}]);
+  let opened=false;const port=new MainnetTonConnectPort(sdk,{onLink:x=>{if(x)opened=true;}});
+  await port.listWallets();instances[0].connectLink='https://other.example/app';
+  await assert.rejects(port.connect('0'));assert.equal(opened,false);port.dispose();
 });

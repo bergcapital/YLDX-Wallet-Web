@@ -90,6 +90,8 @@ export const WEB_STATIC_ASSETS=Object.freeze([
   'ton-reconciliation.mjs',
   'ton-codec-0.63.1.mjs',
   'ton-codec-0.63.1.LICENSES.txt',
+  'tonconnect-mainnet.json',
+  'app-ton-send-view.mjs',
   'tonconnect-manifest.json',
   'ton-icon-180.png',
 ]);

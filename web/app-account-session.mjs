@@ -10,6 +10,7 @@ async function bounded(response){if(!response.ok||response.headers.get('content-
 /** No cookie or commercial grant. accountId scopes local presentation only. */
 export function createAppAccountSession({window:win,onChange=()=>{},timeoutMs=8000}={}){
  if(!win||!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>8000)fail();
+ let durable=false;
  let state=Object.freeze({status:'checking',accountId:null}),revision=0,controller=null,disposed=false,lastLaunch,local=memory(),session=memory(),pending=null,telegramContext=false;
  const launch=()=>{try{const sdk=win.Telegram?.WebApp;if(!sdk)return {present:telegramContext,data:null};const data=sdk.initData;if(!telegramContext&&sdk.platform==='unknown'&&data===''&&win.parent===win)return {present:false,data:null};telegramContext=true;return {present:true,data};}catch{telegramContext=true;return {present:true,data:null};}};
  const emit=next=>{state=Object.freeze(next);try{onChange(state);}catch{}};
@@ -24,19 +25,19 @@ export function createAppAccountSession({window:win,onChange=()=>{},timeoutMs=80
   if(disposed)return state;
   if(!force&&!changed()&&state.status!=='checking')return state;
   if(!force&&!changed()&&pending)return pending;
-  const current=launch(),epoch=++revision;lastLaunch=current;controller?.abort();controller=null;local=memory();session=memory();emit({status:'checking',accountId:null});
-  if(!current.present){try{local=persistent('yldx:browser:v2:','local');session=persistent('yldx:browser:v2:','session');}catch{}emit({status:'browser',accountId:null});return state;}
+  const current=launch(),epoch=++revision;lastLaunch=current;controller?.abort();controller=null;durable=false;local=memory();session=memory();emit({status:'checking',accountId:null});
+  if(!current.present){try{local=persistent('yldx:browser:v2:','local');session=persistent('yldx:browser:v2:','session');durable=true;}catch{}emit({status:'browser',accountId:null});return state;}
   if(typeof current.data!=='string'||current.data.length<1||new TextEncoder().encode(current.data).length>8192||win.location?.origin!==ORIGIN||typeof win.fetch!=='function'){emit({status:'unavailable',accountId:null});return state;}
   const abort=new AbortController();controller=abort;
   const request=(async()=>{let timer;try{
    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{abort.abort();reject(new Error('ACCOUNT_UNAVAILABLE'));},timeoutMs);});
    const work=(async()=>{const response=await win.fetch(new URL('/api/telegram/wallet/account',ORIGIN),{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({initData:current.data}),signal:abort.signal});return bounded(response);})();
    const account=await Promise.race([work,deadline]);if(disposed||epoch!==revision||changed()||abort.signal.aborted)return state;
-   try{local=persistent('yldx:account:v1:'+account.accountId+':','local');session=persistent('yldx:account:v1:'+account.accountId+':','session');}catch{local=memory();session=memory();}
+   try{local=persistent('yldx:account:v1:'+account.accountId+':','local');session=persistent('yldx:account:v1:'+account.accountId+':','session');durable=true;}catch{local=memory();session=memory();}
    emit({status:'verified',accountId:account.accountId});return state;
   }catch{if(!disposed&&epoch===revision)emit({status:'unavailable',accountId:null});return state;}finally{clearTimeout(timer);if(controller===abort)controller=null;if(epoch===revision)pending=null;}})();pending=request;return request;
  }
  function scopedWindow(){const epoch=revision,localStorage=activeStorage('local'),sessionStorage=activeStorage('session'),prefix=state.status==='verified'?'yldx:account:v1:'+state.accountId+':':state.status==='browser'?'yldx:browser:v2:':null;const binds=new Set(['addEventListener','removeEventListener','dispatchEvent','scrollTo','queueMicrotask','setTimeout','clearTimeout']);return new Proxy(win,{get(target,key){if(key==='localStorage')return localStorage;if(key==='sessionStorage')return sessionStorage;if(key==='matchesScopedStorageEvent')return (eventKey,bareKey)=>!disposed&&epoch===revision&&!changed()&&prefix!==null&&(eventKey===null||eventKey===prefix+bareKey);if(key==='fetch')return (...args)=>disposed||epoch!==revision||changed()?Promise.reject(new Error('ACCOUNT_UNAVAILABLE')):target.fetch(...args);const value=Reflect.get(target,key,target);return binds.has(key)&&typeof value==='function'?value.bind(target):value;}});}
  function dispose(){if(disposed)return;disposed=true;revision++;controller?.abort();controller=null;lastLaunch=null;local=memory();session=memory();state=Object.freeze({status:'disposed',accountId:null});}
- return Object.freeze({snapshot,refresh,scopedWindow,changed,dispose});
+ return Object.freeze({snapshot,refresh,scopedWindow,changed,dispose,hasDurableStorage:()=>durable&&!disposed&&!changed()});
 }

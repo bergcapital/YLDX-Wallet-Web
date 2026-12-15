@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareTonTransfer} from '../web/ton-domain.mjs';
-import {verifyTonNativeReceipt,TON_RECEIPT_STATUS,TON_RECEIPT_VERIFICATION} from '../web/ton-reconciliation.mjs';
+import {prepareTonTransfer,prepareMainnetTonTransfer,parseMainnetTonAccount} from '../web/ton-domain.mjs';
+import {verifyMainnetTonNativeReceipt,verifyTonNativeReceipt,TON_RECEIPT_STATUS,TON_RECEIPT_VERIFICATION} from '../web/ton-reconciliation.mjs';
 
 const OWNER='0:'+'1'.repeat(64),RECIPIENT_RAW='0:'+'2'.repeat(64),NOW=1800000000;
 // Test-only checksummed non-bounceable/test-only basechain recipient, no signer.
@@ -201,4 +201,21 @@ test('actual raw transaction cells cannot be replaced by matching-looking DTO id
   const changed=prepareTonTransfer({account:{chain:'-3',address:OWNER},recipient:RECIPIENT,amount:'0.02',nowSeconds:s.record.createdAt});
   s.record.amount='20000000';s.record.intent=changed.intent;
   assert.equal(unconfirmed(s).reason,'MESSAGE_MISMATCH');
+});
+
+test('mainnet receipt requires linked transactions on matching blocks and a mainnet intent',()=>{
+  const {record,observation,codec,child}=sample(),input={record,observation,codec};
+  const account={chain:'-239',address:OWNER},recipient=parseMainnetTonAccount({...account,address:RECIPIENT_RAW}).friendly;
+  const review=prepareMainnetTonTransfer({account,recipient,amount:'1',nowSeconds:NOW});
+  Object.assign(record,{network:'-239',recipient,intent:review.intent});
+  observation.network='-239';
+  assert.equal(verifyMainnetTonNativeReceipt(input).status,'UNCONFIRMED');
+  observation.blockHeaders.forEach(header=>{header.global_id=-239;});
+  const result=verifyMainnetTonNativeReceipt(input);
+  assert.equal(result.status,'OBSERVED_MAINNET_RECEIPT');
+  assert.equal(result.provider,'tonapi-mainnet');
+  assert.equal(result.network,'-239');
+  assert.equal(verifyTonNativeReceipt(input).status,'UNCONFIRMED');
+  child.inMessage.value='999999999';
+  assert.equal(verifyMainnetTonNativeReceipt(input).status,'UNCONFIRMED');
 });

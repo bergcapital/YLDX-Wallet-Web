@@ -2,9 +2,9 @@
 // Synthetic public account fixtures only. NEVER FUND; no signing/network calls.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseTonAccount} from '../web/ton-domain.mjs';
-import {loadTonHistory,emptyTonHistory} from '../web/ton-journal.mjs';
-import {TonWalletRepository} from '../web/ton-wallet-repository.mjs';
+import {parseTonAccount,parseMainnetTonAccount} from '../web/ton-domain.mjs';
+import {TON_MAIN_JOURNAL,TON_TEST_JOURNAL,loadTonHistory,emptyTonHistory} from '../web/ton-journal.mjs';
+import {TonWalletRepository,MainnetTonWalletRepository} from '../web/ton-wallet-repository.mjs';
 const OWNER='0:'+'1'.repeat(64),OTHER='0:'+'2'.repeat(64),THIRD='0:'+'3'.repeat(64),NOW=1800000000000;
 const ACCOUNT={chain:'-3',address:OWNER},RECIPIENT=parseTonAccount({chain:'-3',address:OTHER}).friendly;
 const BOC=Buffer.from([0xb5,0xee,0x9c,0x72,0,1,2]).toString('base64');
@@ -233,4 +233,35 @@ test('disconnect/context invalidation during reconciliation prevents late journa
   const {repo,port,store}=await prepared();await repo.send();const gate=deferred(),entered=deferred();port.handlers.set('reconcile',record=>{entered.resolve(record);return gate.promise;});
   const checking=repo.reconcile();const record=await entered.promise;await assert.rejects(repo.disconnect(),/Disconnected locally/);gate.resolve(receipt(record));await assert.rejects(checking,/context changed/);
   assert.equal(repo.account,null);assert.equal(store.raw.records[0].status,'submitted-unverified');assert.equal(store.raw.records[0].receipt,null);assert.notEqual(repo.pending,null);assert.equal(port.count('sendTransaction'),1);
+});
+
+test('native mainnet keeps uncertain requests reserved across reload, never replays or mixes testnet',async()=>{
+  const store=journal(),account={chain:'-239',address:OWNER};
+  const recipient=parseMainnetTonAccount({...account,address:OTHER}).friendly;
+  const input={recipient,amount:'0.000000001'};
+  const connect=async()=>{
+    const port=new Port();
+    port.handlers.set('connect',async()=>{port.account=account;port.emit();return account;});
+    const repo=new MainnetTonWalletRepository(port,()=>{},store,{now:()=>NOW});
+    await repo.connect('fixture');return {port,repo};
+  };
+  const {repo,port}=await connect();
+  assert.notEqual(TON_MAIN_JOURNAL.TON_JOURNAL_KEY,TON_TEST_JOURNAL.TON_JOURNAL_KEY);
+  await repo.prepare(input);
+  assert.equal(port.count('sendTransaction'),0);
+  port.handlers.set('sendTransaction',async request=>{
+    assert.equal(store.load().records[0].status,'awaiting-wallet');
+    assert.equal(request.network,'-239');
+    assert.equal(request.messages[0].amount,'1');
+    throw Error('ambiguous');
+  });
+  const result=await Promise.allSettled([repo.send(),repo.send()]);
+  assert.deepEqual(result.map(x=>x.status),['rejected','rejected']);
+  assert.equal(port.count('sendTransaction'),1);
+  assert.equal(repo.pending.status,'unknown');repo.dispose();
+  assert.throws(()=>loadTonHistory(store.load()));
+  assert.throws(()=>TON_MAIN_JOURNAL.loadTonHistory(emptyTonHistory()));
+  const again=await connect();
+  await assert.rejects(again.repo.prepare(input),/unresolved/);
+  assert.equal(again.port.count('sendTransaction'),0);again.repo.dispose();
 });

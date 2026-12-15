@@ -36,7 +36,7 @@ function harness(handler){
 }
 function status(code){return error=>{assert.equal(error instanceof TonReadError,true);assert.equal(error.status,code);assert.ok(!/sensitive|secret|private|raw provider/i.test(error.message));return true;};}
 
-test('only exact public balance and testnet trace read routes and one canonical query field are allowed',()=>{
+test('only exact public balance and network-specific trace read routes and one canonical query field are allowed',()=>{
   assert.deepEqual(tonReadRequest(url('/api/ton/testnet/balance?address='+encodeURIComponent(ADDRESS))),balanceRequest(ADDRESS));
   assert.deepEqual(tonReadRequest(url('/api/ton/testnet/trace?messageHash='+MESSAGE_HASH)),traceRequest());
   for(const path of [
@@ -50,7 +50,7 @@ test('only exact public balance and testnet trace read routes and one canonical 
     '/api/ton/testnet/trace?messageHash='+MESSAGE_HASH.toUpperCase().replace(/^3/,'A'),
     '/api/ton/testnet/trace?messageHash=../message','/api/ton/testnet/trace?messageHash='+'f'.repeat(65),
   ])assert.throws(()=>tonReadRequest(url(path)),status(400),path);
-  for(const path of ['/api/ton/mainnet/send','/api/ton/mainnet/trace?messageHash='+MESSAGE_HASH,'/api/ton/testnet/trace/','/api/ton/testnet/send','/api/ton/testnet/sendBoc','/api/ton/testnet/%74race?messageHash='+MESSAGE_HASH])assert.throws(()=>tonReadRequest(url(path)),status(404),path);
+  for(const path of ['/api/ton/mainnet/send','/api/ton/mainnet/trace/?messageHash='+MESSAGE_HASH,'/api/ton/testnet/trace/','/api/ton/testnet/send','/api/ton/testnet/sendBoc','/api/ton/testnet/%74race?messageHash='+MESSAGE_HASH])assert.throws(()=>tonReadRequest(url(path)),status(404),path);
 });
 
 test('direct proxy capability also rejects malformed requests before any outbound fetch',async()=>{
@@ -198,4 +198,20 @@ test('mainnet balance is a distinct fixed GET with network-separated cache and n
 });
 test('mainnet balance errors and overflow never become a valid zero observation',async()=>{
  for(const response of [json({ok:true,result:'18446744073709551616'}),json({ok:true,result:0}),json({ok:false,result:'0'}),json({ok:true,result:'01'}),json({ok:true,result:'0'},{status:500})]){const read=createTonReadProxy({fetchImpl:async()=>response});await assert.rejects(read({kind:'mainnet-balance',address:ADDRESS}),status(502));}
+});
+
+test('mainnet trace pins hosts and block chain id, never downgrades to a testnet trace',async()=>{
+  const request=tonReadRequest(url('/api/ton/mainnet/trace?messageHash='+MESSAGE_HASH));
+  assert.deepEqual(request,{kind:'mainnet-trace',messageHash:MESSAGE_HASH});
+  for(const id of [-239,-3]){
+    const {read,calls}=harness(u=>json(u.pathname.startsWith('/v2/traces/')?providerTrace():{...providerHeader(),global_id:id}));
+    if(id===-239)assert.equal((await read(request)).network,'-239');
+    else await assert.rejects(read(request));
+    assert.equal(calls.length,2);
+    for(const c of calls)assert.equal(c.url.origin,'https://tonapi.io');
+    assert.equal(calls[0].url.pathname,'/v2/traces/'+MESSAGE_HASH);
+    assert.ok(calls[1].url.pathname.startsWith('/v2/blockchain/blocks/'));
+  }
+  for(const suffix of ['','?messageHash=foo','?messageHash='+MESSAGE_HASH+'&network=-3'])
+    assert.throws(()=>tonReadRequest(url('/api/ton/mainnet/trace'+suffix)));
 });
